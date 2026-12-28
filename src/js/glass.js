@@ -64,26 +64,35 @@ const Glass=(()=>{
  /* the least density that keeps every text color readable on this backdrop */
  function needed(base,texts,back,cap,want){const tl=texts.map(lum),good=a=>{for(const b of back){const y=.2126*lin(b[0]*(1-a)+base[0]*a)+.7152*lin(b[1]*(1-a)+base[1]*a)+.0722*lin(b[2]*(1-a)+base[2]*a);for(const x of tl)if((x>y?(x+.05)/(y+.05):(y+.05)/(x+.05))<want)return false}return true};for(let a=.05;a<cap;a+=.025)if(good(a))return a;return cap}
  /* large glass gets a soft map instead of one value, so only the part over a bright place is denser */
- const nc=document.createElement('canvas');nc.width=GW;nc.height=GH;const nx=nc.getContext('2d');
- function plot(base,texts){const a0=dens(base[3]),d=nx.createImageData(GW,GH),own=S.usePic&&pic,cap=own?.92:Math.max(base[3],.8),want=own?5.6:4.8,seen=new Map();if(!map)return false;
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=(y*GW+x)*4,w=innerWidth/GW,h=innerHeight/GH,b=behind({left:x*w+1,right:(x+1)*w-1,top:y*h+1,bottom:(y+1)*h-1},S.usePic&&pic?2:1),id=b.flat().map(v=>v>>3).join();let n=seen.get(id);if(n==null)seen.set(id,n=needed(base,texts,b,cap,want));d.data[k]=base[0];d.data[k+1]=base[1];d.data[k+2]=base[2];d.data[k+3]=255*clamp((n-a0)/(1-a0),0,1)}
-  nx.putImageData(d,0,0);return true}
+ const nc=document.createElement('canvas');nc.width=GW;nc.height=GH;const nx=nc.getContext('2d'),nd=nx.createImageData(GW,GH),now=new Float32Array(GW*GH),aim=new Float32Array(GW*GH);let drawn='';
+ function plot(base,texts){const a0=dens(base[3]),own=S.usePic&&pic,cap=own?.92:Math.max(base[3],.8),want=own?5.6:4.8,seen=new Map();if(!map)return false;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=(y*GW+x)*4,w=innerWidth/GW,h=innerHeight/GH,b=behind({left:x*w+1,right:(x+1)*w-1,top:y*h+1,bottom:(y+1)*h-1},S.usePic&&pic?2:1),id=b.flat().map(v=>v>>3).join();let n=seen.get(id);if(n==null)seen.set(id,n=needed(base,texts,b,cap,want));nd.data[k]=base[0];nd.data[k+1]=base[1];nd.data[k+2]=base[2];aim[y*GW+x]=clamp((n-a0)/(1-a0),0,1)}
+  const key=[base,texts,S.glass,S.dim,own&&imgOf].join();if(key!=drawn){drawn=key;now.set(aim)}ink();return true}
+ const ink=()=>{for(let i=0;i<now.length;i++)nd.data[i*4+3]=255*now[i];nx.putImageData(nd,0,0)};
  function lay(e,r){let c=e.querySelector(':scope>canvas.gn');if(!c){c=document.createElement('canvas');c.className='gn';c.setAttribute('aria-hidden','true');e.append(c)}const w=Math.max(2,Math.round(r.width/12)),h=Math.max(2,Math.round(r.height/12));if(c.width!=w||c.height!=h){c.width=w;c.height=h}
   const x=c.getContext('2d'),X=GW/innerWidth,Y=GH/innerHeight;x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(nc,r.left*X,r.top*Y,r.width*X,r.height*Y,0,0,w,h)}
  const BIG='.win:not([hidden]),#widget .card,.panel:not([hidden]),#sp:not([hidden])',bare=()=>document.querySelectorAll('canvas.gn').forEach(c=>c.remove());
  const KIND=[['.toast','card'],['#bar','dock'],['#lock:not([hidden]) .ul,#lock:not([hidden]) input','dock'],['#menu:not([hidden])','pop'],['#dlg[open]','pop']];
  /* soon(true): only something moved, the wallpaper copy is still good */
  let wait=0,again=false,plotted=false;const soon=moved=>{if(moved!==true)again=true;if(!wait)wait=requestAnimationFrame(()=>{wait=0;const f=again;again=false;fit(f)})};
- const setNeed=(e,v)=>{const s=v?v.toFixed(3):'';if((e.style.getPropertyValue('--need')||'')!=s)s?e.style.setProperty('--need',s):e.style.removeProperty('--need')};
+ const write=(e,v)=>{const s=v?v.toFixed(3):'';if((e.style.getPropertyValue('--need')||'')!=s)s?e.style.setProperty('--need',s):e.style.removeProperty('--need')};
+ /* The wallpaper moves all the time, so the density follows it in small steps. Setting it at once made the glass flicker. */
+ const goal=new Map();let gt=0;
+ const setNeed=(e,v,slow)=>{const c=parseFloat(e.style.getPropertyValue('--need'));if(!slow||!v||!c){goal.delete(e);return write(e,v)}if(Math.abs(c-v)<.002)goal.delete(e);else goal.set(e,{c,v})};
+ const glide=()=>{if(!gt)gt=setTimeout(step,50)};
+ function step(){gt=0;if(document.hidden){now.set(aim);ink();for(const[e,g]of goal)write(e,g.v);goal.clear();return}let far=0;for(let i=0;i<now.length;i++){const d=aim[i]-now[i];now[i]+=d*.07;far=Math.max(far,Math.abs(d))}
+  if(far>.004&&S.glass>50){ink();document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.querySelector(':scope>canvas.gn'))lay(e,r)})}
+  for(const[e,g]of goal){if(!e.isConnected||Math.abs(g.c-g.v)<.002){goal.delete(e);continue}g.c+=(g.v-g.c)*.07;write(e,g.c)}if(far>.004&&S.glass>50||goal.size)glide()}
+ let looked='';const texts0=()=>[last.ink,last.mute,S.wall];
  function fit(fresh=true){const T=last.T;if(!T)return;const clearer=S.glass>50,icons=S.ilook=='clear';if(!clearer&&!icons){document.querySelectorAll('[style*="--need"]').forEach(e=>setNeed(e,0));document.querySelector('.gwin')?.style.setProperty('--gneed',0);bare();return}
-  if(fresh||!map)look();
+  if(fresh||!map)look();const key=[S.glass,S.ilook,S.dim,S.usePic&&imgOf,texts0()].join(),same=key==looked;looked=key;
   const texts=[last.ink,last.mute],all=[...texts,last.l?[179,38,30]:[255,180,168]];
   if(!clearer)bare();else{const ok=fresh||!plotted?plotted=plot(T.card,all):true;document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;setNeed(e,ok?0:T.card[3]);if(ok)lay(e,r)})}
   for(const[q,k]of KIND)document.querySelectorAll(q).forEach(e=>{if(!clearer)return setNeed(e,0);const r=e.getBoundingClientRect();if(!r.width)return;let b=behind(r),base=T[k];if(!b)return setNeed(e,base[3]);if(e.id=='dlg')b=b.map(c=>c.map(v=>v*.6));
-   let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}setNeed(e,v)});
+   let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}setNeed(e,v,same)});
   /* the sample in Settings stands for the same place on the whole wallpaper */
   const g=document.querySelector('.gwin');if(g){const w=innerWidth,h=innerHeight,b=clearer&&behind({left:w*.12,right:w*.88,top:h*.14,bottom:h*.42});g.style.setProperty('--gneed',b?needed(T.card,texts,b,Math.max(T.card[3],.8),4.9).toFixed(3):0)}
-  document.querySelectorAll('.dico .orb').forEach(e=>{if(!icons)return setNeed(e,0);const b=behind(e.getBoundingClientRect(),0),base=last.l?[255,255,255]:[16,19,30];setNeed(e,b?needed(base,[last.l?[16,23,40]:[255,255,255]],b,.75,3.6):.6)})}
+  document.querySelectorAll('.dico .orb').forEach(e=>{if(!icons)return setNeed(e,0);const b=behind(e.getBoundingClientRect(),0),base=last.l?[255,255,255]:[16,19,30];setNeed(e,b?needed(base,[last.l?[16,23,40]:[255,255,255]],b,.75,3.6):.6,same)});if(clearer||icons)glide()}
  setInterval(()=>{if(!document.hidden&&S.motion&&!(S.usePic&&pic)&&Wall.moving&&(S.glass>50||S.ilook=='clear'))soon()},1500);
 
  /* dragging over glass is the heaviest moment, so it is timed too */
