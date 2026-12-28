@@ -131,14 +131,18 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';try{$x=[string](Gpu
  let auto=new Map(),autoKey='',block=new Set();
  const hit_=(a,b,g=0)=>a[0]<b[0]+b[2]+g&&b[0]<a[0]+a[2]+g&&a[1]<b[1]+b[3]+g&&b[1]<a[1]+a[3]+g;
  const at=(p,w,h,aw,ah)=>[clamp(p.r?aw-w-p.x:p.x,0,aw-w),clamp(p.b?ah-h-p.y:p.y,0,ah-h),w,h];
- function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),key=[S.style,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,...l.map(k=>[k,!!S.wgp[k],sizes[k][1]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);if(!free.length)return;
-  const o=$('desk').getBoundingClientRect(),busy_=[];for(const e of $('icons').querySelectorAll('#widget>*')){const r=e.getBoundingClientRect();if(r.width)busy_.push([r.left-o.left,r.top-o.top,r.width,r.height])}
+ function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),key=[S.style,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,...l.map(k=>[k,!!S.wgp[k],sizes[k][1]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
+  let[m,bad]=solve(l,free,sizes,aw,ah);
+  /* where the clock is in the way it moves to the left, if there it still has room */
+  if(bad&&!S.wgs&&aw-SHIFT>660){aside(true);const[n,worse]=solve(l,free,sizes,aw,ah);if(worse<bad)m=n;else aside(false)}auto=m}
+ const SHIFT=316;let left_=false;const aside=v=>{left_=v;$('desk').style.setProperty('--wr',v?SHIFT+'px':'0px')};
+ function solve(l,free,sizes,aw,ah){const auto=new Map();let bad=0;const o=$('desk').getBoundingClientRect(),busy_=[];for(const e of $('icons').querySelectorAll('#widget>*')){const r=e.getBoundingClientRect();if(r.width)busy_.push([r.left-o.left,r.top-o.top,r.width,r.height])}
   const G=layout(deskKeys(),true),cells=Object.values(G.at).map(p=>[8+p.c*G.cw,8+p.r*G.ch,G.cw-8,G.ch-8]);layout(deskKeys());
   const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
   for(const k of free){const[w,h]=sizes[k];let got=null;
    /* no room left: a touch over the edge first, then over icons, which step aside, and over the clock only at last */
-   for(const[all,gap]of[[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let y=16;y<=ah-h-8;y+=8)if(!all.some(b=>hit_([x,y,w,h],b,gap))){got=[x,y,w,h];break}if(got)break}
-   got||=[Math.max(0,aw-w-16-put.length*24),Math.min(16+put.length*24,Math.max(0,ah-h)),w,h];put.push(got);auto.set(k,edge(got,aw,ah))}}
+   for(const[all,gap]of[[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let y=16;y<=ah-h-8;y+=8)if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}if(got)break;bad++}
+   got||=[Math.max(0,aw-w-16-put.length*24),Math.min(16+put.length*24,Math.max(0,ah-h)),w,h];put.push(got);auto.set(k,edge(got,aw,ah))}return[auto,bad]}
  const edge=([x,y,w,h],aw,ah)=>{const r=x+w/2>aw/2,b=y+h/2>ah/2;return{r,b,x:Math.round(r?aw-w-x:x),y:Math.round(b?ah-h-y:y)}};
  const rects=()=>{const[aw,ah]=area(),R={};for(const k in els_)if(S.wgp[k]||auto.get(k))R[k]=at(S.wgp[k]||auto.get(k),els_[k].offsetWidth,els_[k].offsetHeight,aw,ah);return R};
  const setAt=(e,x,y)=>{e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px'};
@@ -147,7 +151,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';try{$x=[string](Gpu
   const[aw,ah]=area(),z={};for(const k in els_)z[k]=[els_[k].offsetWidth,els_[k].offsetHeight];arrange(z,aw,ah);const R=rects();for(const k in R)setAt(els_[k],R[k][0],R[k][1]);
   const[cw,ch]=cell();for(const k in R)for(let c=Math.max(0,Math.floor((R[k][0]-8)/cw));8+c*cw<R[k][0]+R[k][2];c++)for(let r=Math.max(0,Math.floor((R[k][1]-8)/ch));8+r*ch<R[k][1]+R[k][3];r++)if(hit_([8+c*cw,8+r*ch,cw-8,ch-8],R[k],-10))block.add(c+','+r);
   return[...block].join()!=was}
- const keepAll=()=>{for(const k in els_)if(!S.wgp[k]&&auto.get(k))S.wgp[k]=auto.get(k)};
+ const keepAll=()=>{S.wgs=left_;for(const k in els_)if(!S.wgp[k]&&auto.get(k))S.wgp[k]=auto.get(k)};
 
  /* ---- dragging (js/main.js): the edges of the desktop and of the other widgets pull a little ---- */
  function lift(k){const R=rects();return{r:R[k],o:Object.keys(R).filter(x=>x!=k).map(x=>R[x])}}
@@ -157,7 +161,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';try{$x=[string](Gpu
  function place(k,r){keepAll();const[aw,ah]=area();S.wgp[k]=edge(r,aw,ah);save();drawDesk()}
  const land=(d,ok)=>{if(ok&&d.at)place(d.e.dataset.wg,d.at);else drawDesk()};
  function nudge(k,dx,dy){const r=rects()[k],[aw,ah]=area();if(r)place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
- const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp;S.wgp={};autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;save();refresh()})};
+ const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp,old=S.wgs;S.wgp={};S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))}));
  const menuOf=k=>[...(k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
  function openNote(){const n=theNote();if(n)S.cur=n.id;openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
@@ -169,6 +173,8 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';try{$x=[string](Gpu
   if(on('pc')&&now>=due_&&!D&&!covered()){due_=now+(document.hasFocus()?2000:4000);measure()}
   if(on('mus')&&el('mus')&&!down)music();
   const m=clock();if(m!=min_){min_=m;if(on('cal')&&el('cal')&&!down)put_('cal',calendar());if(on('wx')&&el('wx')&&!down)DRAW.wx()}},1000);
+ /* the clock has another width once its letters have arrived */
+ document.fonts?.addEventListener('loadingdone',()=>{if(!D){autoKey='';calm(drawDesk)}});
  document.addEventListener('input',e=>{const d=e.target.dataset;if(d?.wgq!=null)seek(e.target.value);else if(d?.wgn!=null)write(e.target)});
 
  const acts={wgcity:settings,wgset:()=>{closePanels();settings()},wgtidy:tidy,wgpick(e){const c=hits_[+e.dataset.n];if(!c)return;S.wcity=c;q='';hits_=[];qst='';next=0;fails=0;save();refresh();say(t('Weather: {n}',{n:c.n}))},
