@@ -29,6 +29,7 @@ const desktop = {
   os: { platform: () => ask('platform'), homedir: () => ask('homedir') },
   shell: { openPath: p => ask('openPath', p) },
   screen: { getAllDisplays: () => ask('displays') },
+  yt: (k, a, b) => ask('yt', k, a, b),
   notification: { show: o => ask('note', o.body) }
 };
 contextBridge.exposeInMainWorld('claude', { use: async k => k == 'desktop' ? desktop : null });

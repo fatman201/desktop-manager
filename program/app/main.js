@@ -7,7 +7,11 @@ const { app, BrowserWindow, ipcMain, protocol, screen, shell, session, Menu, Tra
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const HOME = 'app://desktop/', ROOT = path.join(__dirname, 'page'), WIN = process.platform == 'win32';
 const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', png: 'image/png' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-src 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com";
+/* YouTube's own small player, for the music panel. It is a frame without any of the functions below, and the only site that may be one.
+   YouTube wants to know which program shows its player: a Referer with the id of this program */
+const YT = 'https://www.youtube-nocookie.com/embed/', REF = 'https://hu.desktopmanager.app/';
+const ytFrame = () => win && !win.isDestroyed() ? win.webContents.mainFrame.frames.find(f => f.url.startsWith(YT)) : null;
 /* a web page or an app link; never one that Windows would run as a script or open as a file */
 const SAFE = u => /^[a-z][a-z0-9+.-]{1,30}:/i.test(u) && !/^(javascript|data|vbscript|file|blob|about|view-source|filesystem|ms-msdt|search-ms|search|app|shell|ms-officecmd):/i.test(u);
 
@@ -35,7 +39,8 @@ function open(at) {
   /* links leave this window */
   w.webContents.setWindowOpenHandler(({ url }) => { if (SAFE(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' } });
   const nav = (e, url) => { if (url.startsWith(HOME)) return; e.preventDefault(); if (SAFE(url)) shell.openExternal(url).catch(() => {}) };
-  w.webContents.on('will-navigate', nav); w.webContents.on('will-frame-navigate', e => { if (!e.isMainFrame) e.preventDefault() });
+  w.webContents.on('will-navigate', nav); /* the frame of the player stays with the player; what YouTube puts inside it, such as its ads, is left alone */
+  w.webContents.on('will-frame-navigate', e => { if (!e.isMainFrame && !e.url.startsWith(YT) && (!e.frame?.parent || e.frame.parent.frameTreeNodeId == w.webContents.mainFrame.frameTreeNodeId)) e.preventDefault() });
   w.webContents.on('did-start-navigation', e => { if (e.isMainFrame && !e.isSameDocument) stop() });
   w.webContents.on('render-process-gone', () => { stop(); if (!w.isDestroyed()) w.reload() });
   w.on('closed', () => { if (win == w) win = null });
@@ -90,6 +95,19 @@ const F = {
     setTimeout(() => { moving = true; const old = win, at = old?.getBounds(); stop(); open(at); if (old && !old.isDestroyed()) old.destroy(); moving = false }, 150);
     return { applied: 'now', reloading: true, options: o };
   },
+  /* the player of YouTube. 'info': the name of a video or playlist from a link, 'do' and 'look': only for when the messages between the page and the player do not get through */
+  async yt(e, k, a, b) {
+    if (k == 'info') {
+      if (!/^[\w-]{11,70}$/.test(b)) throw Error('EINVAL: id');
+      const u = a == 'l' ? 'https://www.youtube.com/playlist?list=' + b : 'https://www.youtube.com/watch?v=' + b;
+      const r = await net.fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(u), { credentials: 'omit', signal: AbortSignal.timeout(10000) });
+      if (!r.ok) return { code: r.status }; const o = await r.json(); return { n: String(o.title || ''), a: String(o.author_name || '') };
+    }
+    const f = ytFrame(); if (!f) return null;
+    if (k == 'look') return f.executeJavaScript(`(()=>{const p=document.getElementById('movie_player');if(!p||!p.getPlayerState)return null;const g=(n,d)=>{try{return p[n]()}catch(e){return d}},v=g('getVideoData',{})||{};return{playerState:g('getPlayerState'),currentTime:g('getCurrentTime'),duration:g('getDuration'),volume:g('getVolume'),muted:!!g('isMuted'),videoData:{video_id:String(v.video_id||''),title:String(v.title||''),author:String(v.author||'')},playlist:g('getPlaylist',null)||[],playlistIndex:g('getPlaylistIndex',-1),errorCode:+v.errorCode||0}})()`);
+    if (k == 'do' && ['playVideo', 'pauseVideo', 'seekTo', 'setVolume', 'mute', 'unMute', 'nextVideo', 'previousVideo'].includes(a)) return f.executeJavaScript(`void document.getElementById('movie_player')?.${a}?.(...${JSON.stringify((Array.isArray(b) ? b : []).filter(x => typeof x == 'number' || typeof x == 'boolean'))})`);
+    throw Error('EINVAL: command');
+  },
   /* a balloon next to the clock; Windows shows it as a normal message, and nothing has to be registered for it */
   async note(e, body) {
     if (!WIN) return; if (!tray) { tray = new Tray(path.join(__dirname, 'icon.png')); tray.setToolTip('Desktop Manager'); const back = () => { if (win?.isMinimized()) win.restore(); win?.show() }; tray.on('click', back); tray.on('balloon-click', back) }
@@ -112,6 +130,7 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     });
     const ok = p => /^(clipboard-sanitized-write|fullscreen)$/.test(p);
     session.defaultSession.setPermissionRequestHandler((c, p, cb) => cb(ok(p))); session.defaultSession.setPermissionCheckHandler((c, p) => ok(p));
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [YT + '*'] }, (q, cb) => cb({ requestHeaders: { ...q.requestHeaders, Referer: REF } }));
     Update.init(app.getPath('userData'), ROOT, net.fetch); open();
     setTimeout(Update.check, 15000); setInterval(Update.check, 3 * 3600e3);
   });

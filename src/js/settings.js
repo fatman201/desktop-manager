@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.9';
+const VERSION='5.10';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -33,10 +33,10 @@ const SET=[
  {c:'desk',k:'wid',n:'Clock and important tasks',d:'The large clock on the desktop',w:'widget óra feladat'},
  {c:'desk',k:'side',n:'Taskbar position',d:'On a narrow screen it is always at the bottom',w:'tálca helye oldal',o:[['bottom','Bottom'],['top','Top'],['left','Left'],['right','Right']]},
  {c:'desk',n:'Open programs on the taskbar',d:'Windows of your programs, next to the windows of this desktop',w:'futó megnyitott programok alkalmazások ablakok tálca running apps',h:()=>runRow()},
- {c:'desk',k:'sp',n:'Spotify panel',d:'A player at the side, laid out like the phone app, in the colors of the background',w:'zene lejátszó music player oldalsáv'},
- {c:'desk',k:'spbig',n:'Large player',d:'Seek bar, shuffle and repeat stay at the bottom of the panel',w:'zene spotify lejátszó tekerés'},
- {c:'desk',k:'sprem',n:'Show the time left',d:'Instead of the length of the song',w:'zene spotify hátralévő idő'},
- {c:'desk',k:'spside',n:'Side of the Spotify panel',w:'zene bal jobb',o:[['right','Right'],['left','Left']]},
+ {c:'desk',k:'sp',n:'Music panel',d:'Spotify and YouTube at the side, laid out like a phone app, in the colors of the background',w:'spotify youtube zene lejátszó music player oldalsáv'},
+ {c:'desk',k:'spbig',n:'Large player',d:'Seek bar, shuffle and repeat stay at the bottom of the Spotify panel',w:'zene spotify lejátszó tekerés'},
+ {c:'desk',k:'sprem',n:'Show the time left',d:'Instead of the length of the song',w:'zene spotify youtube hátralévő idő'},
+ {c:'desk',k:'spside',n:'Side of the music panel',w:'spotify youtube zene bal jobb',o:[['right','Right'],['left','Left']]},
  {c:'desk',k:'clbar',n:'Claude button on the taskbar',d:'Next to the Start button',w:'claude gomb tálca'},
  {c:'desk',k:'hide',n:'Hide the taskbar automatically',d:'It returns when you point at, or tap, the edge of the screen',w:'elrejtés tálca autohide'},
  {c:'apps',n:'Windows app',w:'install telepítés exe program engedély permission indítás chrome',h:()=>winRow()},
