@@ -2,7 +2,7 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.acts,...Use.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
  open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
@@ -36,7 +36,7 @@ const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Music.acts,...Yt.a
  export:exportAll,pickimp:()=>pickOne('.json,application/json',importFile),
  rset(){const w=JSON.stringify(Object.fromEntries([...Object.keys(DEF()),'wtm','wwx','wgz','wgt'].map(k=>[k,S[k]])));Object.assign(S,DEF(),{wtm:{...WTM},wwx:{...WWX},wgz:{},wgt:{}});paint();upd();say(t('Settings are back to default'),()=>{Object.assign(S,parse(w));paint();upd()})},
  rlay(){const x=snap();S.pos={};S.wgp={};S.wgs=false;S.wins=[];S.geo={};S.desk=norm({...S,desk:null}).desk;active=null;upd();say(t('The desktop is back in order'),()=>{restore(x);redo()})},
- rall(){ask({title:t('Delete everything?'),note:t('All tasks, notes, files, apps and settings are removed from this browser. Export a backup first if you may need them.'),ok:t('Delete everything'),save:()=>{const x=snap(),old=['dm','dm-v1','dm3-damaged','dm-ok'].map(k=>[k,get(k)]);old.forEach(([k])=>put(k,null));Progs.forget();Music.forget();put('dm-spid',null);Object.keys(DR).forEach(k=>draft(k,''));CA.e='';CA.h=[];S.fs.forEach(f=>dropBlob(f.id));pic='';put('dm-pic',null);const lang=S.lang;S=norm({v:2,lang});S.lang=lang;save();redo();say(t('Everything was deleted'),()=>{old.forEach(([k,v])=>v!=null&&put(k,v));restore(x);redo()});return null}})},
+ rall(){ask({title:t('Delete everything?'),note:t('All tasks, notes, files, apps and settings are removed from this browser. Export a backup first if you may need them.'),ok:t('Delete everything'),save:()=>{const x=snap(),old=['dm','dm-v1','dm3-damaged','dm-ok','dm-clip','dm-scr'].map(k=>[k,get(k)]);old.forEach(([k])=>put(k,null));Watch.reread();Progs.forget();Music.forget();put('dm-spid',null);Object.keys(DR).forEach(k=>draft(k,''));CA.e='';CA.h=[];S.fs.forEach(f=>dropBlob(f.id));pic='';put('dm-pic',null);const lang=S.lang;S=norm({v:2,lang});S.lang=lang;save();redo();say(t('Everything was deleted'),()=>{old.forEach(([k,v])=>v!=null&&put(k,v));Watch.reread();restore(x);redo()});return null}})},
  /* dialog */
  close:()=>$('dlg').close(),fdel(){const f=form.del;$('dlg').close();f()},more:e=>{const m=form.more[+e.dataset.n];$('dlg').close();m.f()},pick(e){e.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==e))},
  ok(){const f=form,r=f.save(val());if(typeof r=='string'){$('err').textContent=r;return}$('dlg').close();if(r!==null)upd();f.after?.()}};
@@ -67,6 +67,7 @@ function ctx(g,x,y){const q=s=>g.closest?.(s);let e;
  if(e=q('[data-ic]'))return iconMenu(e.dataset.ic);
  if(e=q('[data-pc]'))return PC.itemMenu(e);
  if(e=q('[data-lk]'))return Looks.menuOf(e.dataset.lk);
+ if(e=q('[data-clp]'))return Clip.menuOf(e.dataset.clp);if(e=q('[data-alm]'))return Tmr.menuOf(e.dataset.alm);
  if(e=q('[data-sz]'))return Space.menuOf(e.dataset.sz);
  if(e=q('[data-fs]')){const w=winOf(e),s=ts(w);if(!s.sel.has(e.dataset.fs)){s.sel=new Set([e.dataset.fs]);markSel(w)}return fileMenu([...s.sel],w)}
  if((e=q('[data-tb]'))&&!narrow())return winMenu(winOf(e));
@@ -87,7 +88,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target;if(!g.closest)retur
 
  if(!g.closest('#menu'))closeMenu();if(!g.closest('.panel,#bar,#toasts,#menu,dialog'))closePanels();
  const we=g.closest('.win');if(we){if(active!=we.dataset.win)focusWin(we.dataset.win)}else if(g.closest('#icons,#wgs')&&active){active=null;S.wins.forEach(place);drawBar()}
- if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],[data-sz],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
+ if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],[data-sz],[data-clp],[data-alm],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
  const o={x:e.clientX,y:e.clientY,on:false},rz=g.closest('[data-rz]'),tb=g.closest('[data-tb]');let i;
  if(rz&&!narrow()){const w=winOf(rz),[x,y,a,b]=rect(w);D={...o,k:'rz',d:rz.dataset.rz,w,r:[x,y,a,b]}}
  else if(tb&&!g.closest('button')&&!narrow()){const w=winOf(tb);D={...o,k:'win',w,r:rect(w),was:{x:w.x,y:w.y}}}
@@ -138,7 +139,7 @@ async function openClaude(){closePanels();const web=m=>{Launcher.web('https://cl
 /* Windows' own File Explorer, or one of its folders */
 async function openExplorer(p=''){closePanels();const n=t('File Explorer'),no=(m,a)=>toast(t(m),{title:n,kind:'say',ms:9000,acts:a?[{n:t('Permissions'),p:1,f:()=>WinApp.manage()}]:[]});if(!WinApp.on)return no('This opens only from the Windows app. A browser can’t open File Explorer.');
  try{await WinApp.explorer(p)}catch(e){e.code=='denied'?no('Opening File Explorer is not allowed yet.',1):no('Windows could not open File Explorer.')}}
-const K={claude:()=>openClaude(),full:fullKey,search:()=>openStart(),start:()=>openStart(),settings:()=>openWin('settings'),lock,desk:showDesk,next:nextWin,close:()=>active&&closeWin(active),max:()=>active&&maxWin(active),down:()=>{const w=win(active);if(w)w.st!='n'?setSt(w.id,'n'):minWin(w.id)},left:()=>active&&setSt(active,'l'),right:()=>active&&setSt(active,'r')};
+const K={claude:()=>openClaude(),full:fullKey,clip:()=>openWin('clip'),search:()=>openStart(),start:()=>openStart(),settings:()=>openWin('settings'),lock,desk:showDesk,next:nextWin,close:()=>active&&closeWin(active),max:()=>active&&maxWin(active),down:()=>{const w=win(active);if(w)w.st!='n'?setSt(w.id,'n'):minWin(w.id)},left:()=>active&&setSt(active,'l'),right:()=>active&&setSt(active,'r')};
 document.addEventListener('keydown',e=>{const g=e.target;if(!e.key)return;
  /* a lone Alt is not a use: js/running.js presses it when Windows refuses to bring a program forward */
  if(e.key!='Alt'&&!e.repeat)lastUse=Date.now();
@@ -186,10 +187,12 @@ document.addEventListener('input',e=>{const g=e.target,d=g.dataset;if(!d)return;
  else if(d.setq!=null){const w=winOf(g);ts(w).q=g.value;const m=els.get(w.id).querySelector('.smain');m.innerHTML=setBody(w);m.scrollTop=0;els.get(w.id).querySelectorAll('.slist button').forEach(b=>!g.value&&b.dataset.v==(w.a.cat||'look')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
  else if(d.glass!=null){S.glass=+g.value;paint();saveSoon()}
  else if(d.ck!=null){S.cksize=+g.value;g.nextElementSibling.textContent=g.value+'%';paint();saveSoon()}
+ else if(d.tmv!=null){Tmr.setVol(+g.value);g.nextElementSibling.textContent=g.value+'%'}
+ else if(d.clq!=null)Clip.seek(winOf(g),g.value)
  else if(d.dim!=null){S.dim=+g.value;paint();saveSoon()}
  else if(d.ckf!=null){const q=fold(g.value);g.parentNode.querySelectorAll('label.ck').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none')}
  if(d.dr)draft(d.dr,g.value)});
-document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(d.tidy)Space.toggle(d.tidy,g.checked);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
+document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(d.alarm)Tmr.flip(d.alarm,g.checked);else if(d.tidy)Space.toggle(d.tidy,g.checked);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
 
 /* ---- bubble effect: a small thing grows more than a wide one, so each gains about the same few pixels (css: --bz) ---- */
 document.addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;for(let b=e.target.closest?.('button,.b,.item,.srw,.hit');b;b=b.parentElement?.closest('.item,.srw,.hit')){if(b.contains(e.relatedTarget))break;const w=Math.max(b.offsetWidth,b.offsetHeight);if(w)b.style.setProperty('--bz',(1+clamp(7/w,.012,.13)).toFixed(3))}});

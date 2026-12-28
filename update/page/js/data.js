@@ -17,7 +17,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[
    w = colored tile, white sign   l = light tile, colored sign   d = bright tile, dark sign   k = dark tile, bright sign
    js/look.js turns these into colors and pulls the hues a little toward the wallpaper. */
 const HUES={check:[22,'w',86],cal:[356,'l',74],note:[47,'d',94],folder:[207,'w',78],calc:[225,'k',10,28],grid:[268,'l',66],users:[334,'l',70],layers:[166,'d',62],tune:[218,'w',13],trash:[220,'l',9],text:[218,'l',70],image:[14,'d',88],desk:[196,'d',74],download:[142,'k',40],drive:[184,'w',80],ask:[322,'w',62],
- chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],pie:[78,'d',78],
+ chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],pie:[78,'d',78],timer:[36,'k',36],bell:[52,'l',82],clip:[256,'l',74],hour:[300,'w',56],
  a0:[14,'w',70],a1:[196,'w',84],a2:[48,'k',30],a3:[282,'l',62],a4:[160,'w',64],a5:[250,'d',86],a6:[340,'d',84],a7:[92,'k',36],a8:[24,'l',82],a9:[300,'k',34]};
 const orbVars=n=>`--c:var(--i-${n});--g:var(--g-${n});--h:var(--h-${n})`;
 /* a program without a sign of its own gets its first letter, in a color that belongs to its name */
@@ -36,7 +36,9 @@ const W={
  tasks:{n:'Tasks',i:'check',w:640,h:600,one:1},cal:{n:'Calendar',i:'cal',w:900,h:620,one:1},notes:{n:'Notes',i:'note',w:820,h:560,one:1},files:{n:'Files',i:'folder',w:860,h:560},
  calc:{n:'Calculator',i:'calc',w:330,h:520,one:1},apps:{n:'Apps',i:'grid',w:680,h:520,one:1},links:{n:'Social and websites',i:'users',w:560,h:520,one:1},ws:{n:'Workspaces',i:'layers',w:680,h:560,one:1},
  settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1},
- space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'}};   /* js/space.js */
+ space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'},   /* js/space.js */
+ time:{n:'Timer and alarm',i:'timer',w:600,h:600,one:1,s:'időzítő ébresztő stopper visszaszámláló óra timer alarm stopwatch countdown'},   /* js/time.js */
+ clip:{n:'Clipboard history',i:'clip',w:560,h:620,one:1,s:'vágólap előzmények másolás beillesztés clipboard copy paste'},use:{n:'Screen time',i:'hour',w:640,h:680,one:1,s:'képernyőidő gépidő használat statisztika screen time usage'}};   /* js/watch.js */
 /* App links are the ones these programs register on Windows. Chrome registers none. */
 const PRE=[{n:'Discord',i:'chat',l:'discord://',u:'https://discord.com/app',x:''},{n:'Steam',i:'game',l:'steam://open/main',u:'https://store.steampowered.com/',x:''},{n:'Chrome',i:'globe',l:'',u:'',x:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'},{n:'Spotify',i:'music',l:'spotify:',u:'https://open.spotify.com/',x:''},{n:'VS Code',i:'code',l:'vscode://',u:'https://vscode.dev/',x:''}];
 /* shortcuts to things outside this page: Windows' own File Explorer and the Claude app */
@@ -47,18 +49,18 @@ const SYS={explorer:{n:'File Explorer',i:'drive'},claude:{n:'Claude',i:'ask'},
  progs:{n:'Installed programs',i:'gear',x:'ms-settings:appsfeatures',w:'program eltávolítása uninstall telepített alkalmazások'},wu:{n:'Windows Update',i:'gear',x:'ms-settings:windowsupdate',w:'frissítés'}};
 const PLACES=[['shell:Downloads','Downloads','download'],['shell:Personal','Documents','text'],['shell:My Pictures','Pictures','image'],['shell:Desktop','Desktop','desk'],['shell:MyComputerFolder','This PC','drive']];
 const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'Downloads'},SYSI={root:'folder',desk:'desk',docs:'text',pics:'image',dl:'download'};
-const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C'};
+const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C',clip:'Alt+V'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wglock:false,dbl:false,lang:'hu',h12:false,
- ntOn:true,ntDue:true,dnd:false,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
+ icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
+ ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* what a saved look holds: js/looks.js */
-const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','ckdate','cktask','wid','wauto','wtm','wwx','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgp','wgs','wgz','wgt'];
-const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus'];
+const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','ckdate','cktask','wid','wauto','wtm','wwx','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
+const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus','tim','scr'];
 /* the letters of the clock: name, font, whether the digits need their usual width */
 const CKF={auto:['As the style',''],modern:['Modern','Inter'],round:['Rounded','Nunito'],soft:['Soft','Outfit'],tall:['Tall','Oswald'],classic:['Classic','Playfair Display'],mono:['Typewriter','JetBrains Mono'],digital:['Digital','Orbitron'],hand:['Handwritten','Pacifico']};
 const ACC={auto:'Match the background',blue:216,purple:266,pink:332,red:4,orange:26,green:146,teal:180};
-const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto','sun'],wauto:['off','time','wx'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left'],mus:['sp','yt'],ytrep:[0,1,2],ckfont:Object.keys(CKF),ckw:['auto','100','300','500','800'],ckc:['auto','accent',...Object.keys(ACC).slice(1)],cke:['auto','plain','fade','glow'],ckl:['auto','line','stack'],ckp:['auto','top','mid','low']};
+const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto','sun'],wauto:['off','time','wx'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],tmsnd:['bell','soft','beep'],tmsnz:[5,10,15],clkeep:[1,7,30,0],stlim:[0,2,3,4,6,8],spside:['right','left'],mus:['sp','yt'],ytrep:[0,1,2],ckfont:Object.keys(CKF),ckw:['auto','100','300','500','800'],ckc:['auto','accent',...Object.keys(ACC).slice(1)],cke:['auto','plain','fade','glow'],ckl:['auto','line','stack'],ckp:['auto','top','mid','low']};
 
 /* the city of the weather widget: a name, what it belongs to, and its place on the map */
 const cityOf=c=>{const n=String(c?.n??'').trim().slice(0,80),la=c?.la,lo=c?.lo;return n&&typeof la=='number'&&typeof lo=='number'&&Math.abs(la)<=90&&Math.abs(lo)<=180?{n,a:String(c.a??'').slice(0,120),la:+la.toFixed(2),lo:+lo.toFixed(2)}:null};
@@ -74,14 +76,18 @@ function norm(o){
  id=ids();N.links=A('links').map(x=>Array.isArray(x)?{n:x[0],u:x[1]}:x).map(x=>({id:id(x),n:str(x.n,80),u:Launcher.cleanUrl(x.u),i:icon(x.i,str(x.n),'globe')})).filter(x=>x.n&&x.u);
  id=ids();N.files=A('files').map(x=>({id:id(x),n:str(x.n,120),path:str(x.path,1000)})).filter(x=>x.n&&x.path);
  id=ids();N.yt=A('yt').slice(0,300).map(x=>({id:id(x),k:x.k=='l'?'l':'v',y:str(x.y,70),n:str(x.n,200),a:str(x.a,100)})).filter(x=>/^[\w-]{11,70}$/.test(x.y));
+ /* timers, alarms, stopwatch: js/time.js */
+ id=ids();N.tmr=A('tmr').slice(0,8).map(x=>({id:id(x),n:str(x.n,60),ms:clamp(num(x.ms,0),0,359999e3),end:Math.max(0,num(x.end,0)),left:Math.max(0,num(x.left,0))})).filter(x=>x.ms>=1000&&(x.end||x.left));
+ id=ids();N.alm=A('alm').slice(0,30).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)).map(x=>({id:id(x),t:x.t,n:str(x.n,60),d:[0,1,2,3,4,5,6].filter(i=>Array.isArray(x.d)&&x.d.includes(i)),on:!!x.on,at:Math.max(0,num(x.at,0)),z:Math.max(0,num(x.z,0))}));
+ {const w=o.sw&&typeof o.sw=='object'?o.sw:{};N.sw={at:clamp(num(w.at,0),0,Date.now()),acc:Math.max(0,num(w.acc,0)),laps:(Array.isArray(w.laps)?w.laps:[]).slice(0,99).map(v=>num(v,0))}}
  id=ids();N.ws=o.v>=2?A('ws').map(x=>({id:id(x),n:str(x.n,80),items:Array.isArray(x.items)?x.items.map(String):[]})).filter(x=>x.n):[['Work',['Editor','Mail']],['Study',['Browser']],['Relax',['Music','Games']]].map(([n,l])=>({id:uid(),n,items:N.apps.filter(a=>l.includes(a.n)).map(a=>a.id)}));
  /* first time in version 3: add the ready-made programs, or complete ones with the same name */
  if(first)for(const p of PRE){const a=N.apps.find(a=>a.n.toLowerCase()==p.n.toLowerCase());if(a){a.l=a.l||p.l;a.u=a.u||p.u;a.x=a.x||p.x}else N.apps.push({id:uid(),ok:false,...p})}
  /* settings */
  const D=DEF();for(const k in D)N[k]=typeof D[k]=='boolean'?(k in o?!!o[k]:D[k]):OPT[k]?(OPT[k].includes(o[k])?o[k]:D[k]):D[k];
  N.col=Object.values(C).includes(o.col)?o.col:C.Navy;N.shape=SHAPES.includes(o.shape)?o.shape:'Waves';N.dim=clamp(num(o.dim,0),0,80);N.cksize=clamp(Math.round(num(o.cksize,100)),50,150);N.glass=clamp(Math.round(num(o.glass,50)),0,100);
- N.ytvol=clamp(Math.round(num(o.ytvol,70)),0,100);
- N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
+ N.tmvol=clamp(Math.round(num(o.tmvol,70)),0,100);N.ytvol=clamp(Math.round(num(o.ytvol,70)),0,100);
+ N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C'],['clip','Alt+Shift+V']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
  N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;N.tidyno=[...new Set(A('tidyno').filter(k=>/^(pic|vid|mus|doc|ins|zip)$/.test(k)))];
  N.ev=Ev.cleanAll(o.ev);N.calv=['m','w','d'].includes(o.calv)?o.calv:'m';N.rem=clamp(num(o.rem,0),0,Date.now());

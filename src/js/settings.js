@@ -1,8 +1,8 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.15';
-const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
-const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
+const VERSION='5.16';
+const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
+const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
 /* c: category, k: saved setting, n: name, d: description, w: extra search words in both languages, o: choices, h: own content */
 const SET=[
@@ -39,6 +39,8 @@ const SET=[
  {c:'wid',k:'wgcal',n:'Calendar',d:'The month and what comes next',w:'naptár hónap widget'},
  {c:'wid',k:'wgnote',n:'Note',d:'Write a note right on the desktop',w:'jegyzet widget'},
  {c:'wid',k:'wgmus',n:'Music',d:'What plays now, with buttons',w:'zene lejátszó spotify youtube widget'},
+ {c:'wid',k:'wgtim',n:'Timer',d:'Start one with a click, and see the next alarm',w:'időzítő ébresztő widget'},
+ {c:'wid',k:'wgscr',n:'Screen time',d:'Today’s time and the three most used programs',w:'képernyőidő gépidő widget'},
  {c:'wid',n:'Size and color',d:'Of all widgets, or only of the one you choose here',w:'widget méret nagyság szín kicsi nagy',h:()=>Widgets.lookRow()},
  {c:'wid',k:'wglock',n:'Lock the widgets in place',d:'They can’t be moved by accident',w:'rögzítés zárolás widget'},
  {c:'wid',n:'Arrange widgets',d:'Drag a widget to move it. This button puts all of them back in order.',w:'elrendezés hely widget',h:()=>`<div><button data-act="wgtidy">${ic('grid')}${t('Arrange widgets')}</button></div>`},
@@ -59,6 +61,13 @@ const SET=[
  {c:'notif',k:'ntOn',n:'Notifications',dh:'They appear here. Reminders also show up in Windows while another program is in front.',d:'They appear inside this page, not in Windows',w:'értesítés'},
  {c:'notif',k:'ntDue',n:'Due tasks',d:'Once a day, tells you what is due or overdue',w:'feladat határidő emlékeztető reminder'},
  {c:'notif',k:'dnd',n:'Do not disturb',d:'Notifications are collected without popping up',w:'ne zavarjanak csend quiet'},
+ {c:'time',k:'tmsnd',n:'Alarm sound',d:'For timers and alarms',w:'ébresztő időzítő hang csengés timer',o:[['bell','Bell'],['soft','Gentle'],['beep','Beeping']]},
+ {c:'time',n:'Volume of the alarm',d:'It begins quietly and gets louder. The volume of Windows counts too.',w:'ébresztő időzítő hangerő',h:()=>Tmr.volRow()},
+ {c:'time',k:'tmsnz',n:'Snooze',w:'szundi ébresztő',o:[[5,'5 min'],[10,'10 min'],[15,'15 min']]},
+ {c:'time',k:'clip',n:'Clipboard history',d:'Keeps the text you copy, on this computer. Works only in the Windows app.',w:'vágólap előzmények másolás clipboard'},
+ {c:'time',k:'clkeep',n:'Keep copied texts for',d:'Pinned ones stay',w:'vágólap törlés',o:[[1,'1 day'],[7,'7 days'],[30,'30 days'],[0,'No limit']]},
+ {c:'time',k:'scr',n:'Screen time',d:'Measures how long you use which program. Works only in the Windows app.',w:'képernyőidő gépidő mérés'},
+ {c:'time',k:'stlim',n:'Tell me after this much time',d:'One message a day',w:'képernyőidő figyelmeztetés korlát limit',o:[[0,'Never'],[2,'2 hours'],[3,'3 hours'],[4,'4 hours'],[6,'6 hours'],[8,'8 hours']]},
  {c:'keys',n:'Keyboard shortcuts',w:'billentyű gyorsbillentyű hotkey ctrl alt',d:'Click one, then press the new keys. Escape cancels.',h:()=>`<div>${Object.keys(KN).map(k=>`<div class="item"><span class="t"><span>${t(KN[k])}</span></span><button class="kbd" data-act="rec" data-v="${k}">${RK==k?t('Press the keys'):keyName(S.keys[k])}</button></div>`).join('')}</div><div><button data-act="keysreset">${ic('undo')}${t('Default shortcuts')}</button></div>`},
  {c:'lock',n:'PIN code',w:'jelszó password zárolás',d:'Covers the screen from a glance. It does not encrypt your data.',h:()=>`<div class="row wrap">${S.pin?`<button data-act="setpin">${ic('lock')}${t('Change PIN')}</button><button data-act="nopin">${ic('trash')}${t('Remove PIN')}</button>`:`<button data-act="setpin">${ic('lock')}${t('Set a PIN')}</button>`}<button data-act="lock">${t('Lock now')}</button></div>`},
  {c:'lock',k:'lockStart',n:'Lock at startup',w:'induláskor zárolás'},

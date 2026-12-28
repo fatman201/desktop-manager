@@ -5,6 +5,7 @@
    wx    weather for one chosen city      note  one note, written in place
    pc    how busy the computer is         mus   what plays now
    cal   the month and what comes next
+   tim   timers and the next alarm        scr   screen time today (js/time.js, js/watch.js)
 
    S.wgwx, S.wgpc, ... on or off      S.wgp    where the user put them
    S.wgwxl  a line under the clock    S.wcity  the city {n,a,la,lo}
@@ -21,7 +22,7 @@
    ===================================================================== */
 Object.assign(I,{cloud:'M7.500 18.500a4 4 0 0 1-.6-7.950 5.300 5.300 0 0 1 10.300-.9 4.450 4.450 0 0 1-.4 8.850z',widget:'M5 5h6v7.500H5zM13.500 5H19v4h-5.500zM13.500 11.500H19V19h-5.500zM5 15h6v4H5z'});
 const Widgets=(()=>{
- const box=$('wgs'),KIND={wx:['Weather','cloud'],pc:['Computer monitor','pulse'],cal:['Calendar','cal'],note:['Note','note'],mus:['Music','music']},ALL=Object.keys(KIND);
+ const box=$('wgs'),KIND={wx:['Weather','cloud'],pc:['Computer monitor','pulse'],cal:['Calendar','cal'],note:['Note','note'],mus:['Music','music'],tim:['Timer','timer'],scr:['Screen time','hour']},ALL=Object.keys(KIND);
  const on=k=>S['wg'+k],demo=()=>!WinApp.on,can=()=>WinApp.on&&WinApp.perm=='granted',shut=()=>document.hidden||S.locked,num=v=>v===null||v===''||!Number.isFinite(+v)?null:+v;
  const els_={},drawn={},el=k=>els_[k];
  /* true when the card was written again */
@@ -141,7 +142,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   <div class="accs">${COLS.map(k=>`<button data-act="wgcol" data-v="${k}" aria-pressed="${k==c}"><i style="background:${k=='glass'?'linear-gradient(135deg,var(--tile),var(--line))':k=='accent'?'var(--accent)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='glass'?'Glass':k=='accent'?'Accent color':k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`}
 
  /* ================= on the desktop ================= */
- const DRAW={wx:()=>put_('wx',weather()),pc:stats,cal:()=>put_('cal',calendar()),note,mus:music};
+ const DRAW={wx:()=>put_('wx',weather()),pc:stats,cal:()=>put_('cal',calendar()),note,mus:music,tim:()=>put_('tim',Tmr.card()),scr:()=>put_('scr',Use.card())};
  function ready(){for(const k of ALL){if(!on(k)){if(els_[k]){sized.unobserve(els_[k]);els_[k].remove();delete els_[k];delete drawn[k];auto.delete(k)}continue}
    if(!els_[k]){const e=els_[k]=document.createElement('section');e.className='card wg w-'+k;e.dataset.wg=k;e.tabIndex=0;e.innerHTML='<div class="wgb"></div>';sized.observe(e)}const e=els_[k];if(e.parentNode!=box)box.append(e);e.setAttribute('aria-label',t(KIND[k][0]));dress(e,k);DRAW[k]()}}
  /* the widgets of a narrow screen scroll together with the icons */
@@ -187,7 +188,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  function nudge(k,dx,dy){const r=rects()[k],[aw,ah]=area();if(r)place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
  const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp,old=S.wgs;S.wgp={};S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))}));
- const menuOf=k=>[...(k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},...['s','m','l'].map((z,i)=>({n:t(['Small','Medium','Large'][i]),on:(S.wgz[k]||'m')==z,f:()=>size([k],z)})),{n:t('Color'),i:'image',f(){who=k;settings();const w=S.wins.find(w=>w.app=='settings');flash(w,{n:'Size and color'})}},'-',{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
+ const menuOf=k=>[...(k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:k=='tim'?[{n:t('New alarm'),i:'bell',f:()=>Tmr.acts.aledit({dataset:{}})},{n:t('Open timer'),i:'timer',f:()=>Tmr.open('t')}]:k=='scr'?[{n:t('Open screen time'),i:'hour',f:()=>openWin('use')}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},...['s','m','l'].map((z,i)=>({n:t(['Small','Medium','Large'][i]),on:(S.wgz[k]||'m')==z,f:()=>size([k],z)})),{n:t('Color'),i:'image',f(){who=k;settings();const w=S.wins.find(w=>w.app=='settings');flash(w,{n:'Size and color'})}},'-',{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
  function openNote(){const n=theNote();if(n)S.cur=n.id;openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
 
  /* ---- once a second: values that change by themselves ---- */
@@ -206,5 +207,5 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   wgnotes(e){const r=e.getBoundingClientRect(),n=theNote();menu(r.left,r.bottom+4,[...sorted().slice(0,10).map(x=>({n:noteName(x),on:x==n,f:()=>{S.wgn=x.id;save();note()}})),'-',{n:t('Open notes'),i:'note',f:openNote}])},
   wgnew(){const n={id:uid(),title:'',body:'',pin:false,at:Date.now()};S.notes.push(n);S.wgn=n.id;save();refresh();el('note')?.querySelector('textarea')?.focus()},
   wgpanel:panel,wgmus(e){const v=e.dataset.v;if(yt()){panel();Yt.acts['yt'+v]()}else Music.acts['sp'+v]();music()}};
- return{lookRow,sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
+ return{lookRow,redo(k){if(on(k)&&el(k))DRAW[k]()},sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
 })();

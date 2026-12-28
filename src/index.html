@@ -1,7 +1,7 @@
 <!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desktop manager prototype</title>
-<meta name="claude:search" content="A web desktop that works like an operating system, in dark or light frosted glass with seven styles and nine moving wallpapers, in Hungarian or English. It has movable icons, a taskbar, a Start menu with search, and windows that move, resize and snap. Inside are tasks, a calendar, notes, a file manager like the one in Windows (sample files in a browser, the real ones in the Windows app), a phone-style Spotify player at the side, a calculator, a lock screen, an app launcher and a full settings window. Installed as a Windows app, it also starts programs.">
+<meta name="claude:search" content="A web desktop that works like an operating system, in dark or light frosted glass with seven styles and nine moving wallpapers, in Hungarian or English. It has movable icons, a taskbar, a Start menu with search, and windows that move, resize and snap. Inside are tasks, a calendar, notes, a file manager like the one in Windows (sample files in a browser, the real ones in the Windows app), a phone-style Spotify player at the side, a calculator, timers, alarms and a stopwatch, clipboard history and screen time (samples in a browser), a lock screen, an app launcher and a full settings window. Installed as a Windows app, it also starts programs.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..800&family=Outfit:wght@200..600&family=Nunito:wght@300..800&family=Manrope:wght@200..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..800&family=Oswald:wght@200..700&family=JetBrains+Mono:wght@100..800&family=Orbitron:wght@400..900&family=Pacifico&text=0123456789:&display=swap">
 <link rel="stylesheet" href="css/desktop.css">
@@ -20,6 +20,7 @@
 <div id="menu" role="menu" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="lock" hidden></div>
+<dialog id="ring" aria-live="assertive"></dialog>
 <input type="file" id="up" multiple hidden tabindex="-1">
 <script src="js/launcher.js"></script>
 <script src="js/i18n.js"></script>
@@ -40,6 +41,8 @@
 <script src="js/update.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/space.js"></script>
+<script src="js/time.js"></script>
+<script src="js/watch.js"></script>
 <script src="js/spotify.js"></script>
 <script src="js/youtube.js"></script>
 <script src="js/widgets.js"></script>
