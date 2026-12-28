@@ -168,11 +168,15 @@ const WinApp = (() => {
       bring(ANY, was, used);
     } catch (e) { if (/^EPERM: (?!a program)/.test(e.message)) e.code = 'denied'; throw e } finally { check() }
   }
-  /* an app link with an address in it, such as spotify:search:..., for a program that is installed */
-  async function openLink(u, exe) {
-    const was = look(), used = lastUse;
-    try { if (!await registered(u)) throw err('missing'); await hand(u); bring({ win: [exe] }, was, used) }
-    catch (e) { if (/^EPERM/.test(e.message)) e.code = 'denied'; throw e } finally { check() }
+  /* starts Spotify without bringing it to the front: only its sound is needed */
+  async function spotify() {
+    try {
+      const p = await expand(KNOWN.spotify.f[0]);
+      if (await d.fs.exists(p)) { await Promise.race([d.childProcess.exec(`start "" /min "${p}" --minimized`), nap(4000)]); return }
+      const a = (await installed()).find(a => fold(a.n) == 'spotify' && a.x); if (!a) throw err('missing');
+      const was = look(); await hand(a.x);   /* the Store version can't start small, so its window is put away once it appears */
+      for (let i = 0; i < 25; i++) { await nap(500); const x = Running.raw().find(x => !was.has(x.id) && /^spotify$/i.test(x.exe) && !x.min); if (x) { Running.small(x.id); return } }
+    } catch (e) { if (/^EPERM/.test(e.message)) e.code = 'perm'; throw e } finally { check() }
   }
 
   function icon() {
@@ -338,7 +342,7 @@ const WinApp = (() => {
 
   const api = {
     ready, trusted, trust, cleanFile, installed, report, install: null,
-    openFile, openLink, get desk() { return d }, get on() { return !!d }, get perm() { return perm }, get inst() { return inst }, get os() { return os },
+    openFile, spotify, get desk() { return d }, get on() { return !!d }, get perm() { return perm }, get inst() { return inst }, get os() { return os },
     async setup(open) { const r = await api.install[open ? 'open' : 'request']().catch(() => 'failed'); inst = await api.install.state().catch(() => inst); refresh(); return r },
     async allow() { await d.permissions.request(['full-access']).catch(() => {}); await check() },
     async manage() { await d.permissions.manage().catch(() => {}); await check() },

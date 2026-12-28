@@ -73,9 +73,6 @@ function norm(o){
  N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
  N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;
- /* Spotify: links the person saved, and the songs played last with a tiny cover */
- id=ids();N.sps=A('sps').map(x=>({id:id(x),n:str(x.n,120),u:str(x.u,60)})).filter(x=>x.n&&/^spotify:(track|album|playlist|artist|show|episode):[A-Za-z0-9]{22}$/.test(x.u)).slice(0,200);
- id=ids();N.spr=A('spr').map(x=>({id:id(x),n:str(x.n,200),a:str(x.a,200),c:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,20000}$/.test(x.c)?x.c:''})).filter(x=>x.n).slice(0,12);
  N.ev=Ev.cleanAll(o.ev);N.calv=['m','w','d'].includes(o.calv)?o.calv:'m';N.rem=clamp(num(o.rem,0),0,Date.now());
  N.use={};for(const[k,v]of Object.entries(o.use&&typeof o.use=='object'?o.use:{}).slice(0,300))if(Array.isArray(v)&&v[0]>0&&Number.isFinite(v[0])&&Number.isFinite(v[1]))N.use[k.slice(0,400)]=[v[0],v[1]];
  /* virtual files: folders, texts, pictures (picture data lives under its own key) */
