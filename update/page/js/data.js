@@ -92,7 +92,7 @@ function norm(o){
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};
  const ST=['n','max','l','r','tl','tr','bl','br'],geo=(x,a)=>({x:num(x.x,60),y:num(x.y,40),w:Math.max(280,num(x.w,W[a].w)),h:Math.max(200,num(x.h,W[a].h)),st:ST.includes(x.st)?x.st:'n'});
  /* widgets: distance from the left (r: right) and the top (b: bottom) edge of the desktop */
- N.wgp={};for(const k of['wx','pc','cal','note','mus']){const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wcity=cityOf(o.wcity);N.wgn=str(o.wgn,20);
+ N.wgp={};for(const k of['wx','pc','cal','note','mus']){const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wgs=!!o.wgs;N.wcity=cityOf(o.wcity);N.wgn=str(o.wgn,20);
  N.geo={};for(const[a,v]of Object.entries(o.geo||{}))if(W[a]&&v)N.geo[a]=geo(v,a);
  id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
  id=ids();N.log=A('log').slice(0,50).map(x=>({id:id(x),k:str(x.k,300),p:x.p&&typeof x.p=='object'?x.p:{},go:str(x.go,40),at:num(x.at,Date.now()),read:!!x.read}));

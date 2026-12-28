@@ -68,18 +68,31 @@ function Run($a){if($a[1] -ne 'get' -or $a[2] -notmatch '^https://(api|geocoding
  function seek(v){q=v;clearTimeout(qt);const s=q.trim();hits_=[];qst=s.length>1?'Searching':'';showFound();if(s.length<2)return;qt=setTimeout(async()=>{let l=[],bad='';
    if(demo())l=SOME.filter(c=>fold(c[0]).includes(fold(s))).map(([n,a,la,lo])=>({n,a,la,lo}));
    else if(!can())bad='Starting programs has to be allowed first.';
-   else try{const r=await ask_(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=8&language=${S.lang}&format=json`);l=(Array.isArray(r.results)?r.results:[]).map(x=>place_({n:x.name,a:[x.admin1,x.country].filter(y=>y&&y!=x.name).join(', '),la:x.latitude,lo:x.longitude})).filter(Boolean)}catch(e){bad='The search did not answer. Check the internet.'}
+   else try{const r=await ask_(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=8&language=${S.lang}&format=json`);l=(Array.isArray(r.results)?r.results:[]).map(x=>place_({n:x.name,a:[x.admin1,x.country].filter(y=>y&&y!=x.name).join(', '),la:x.latitude,lo:x.longitude})).filter((c,i,l)=>c&&l.findIndex(o=>o&&o.n==c.n&&o.a==c.a)==i)}catch(e){bad='The search did not answer. Check the internet.'}
    if(s!=q.trim())return;hits_=l;qst=bad||(l.length?'':demo()?'Only a few sample cities are here. The Windows app finds every city.':'No such city. Check the spelling.');showFound()},demo()?120:450)}
  const place_=cityOf;
 
  /* ================= the computer ================= */
- const STAT=String.raw`Add-Type -AssemblyName Microsoft.VisualBasic;$m=New-Object Microsoft.VisualBasic.Devices.ComputerInfo;$c=$null;$g=$null;$old=@{};
-foreach($n in 'Processor Information','Processor'){if(-not $c){try{$c=New-Object Diagnostics.PerformanceCounter $n,'% Processor Time','_Total',$true;[void]$c.NextValue()}catch{$c=$null}}};
-try{$g=New-Object Diagnostics.PerformanceCounterCategory 'GPU Engine';[void]$g.ReadCategory()}catch{$g=$null};
-function Cpu{if($c){return [Math]::Round($c.NextValue())};[Math]::Round((Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter 'Name=''_Total''').PercentProcessorTime)};
-function Gpu{if(-not $g){return ''};$s=@{};$new=@{};$d=$g.ReadCategory()['Utilization Percentage'];if(-not $d){return ''};foreach($i in $d.Values){$n=$i.InstanceName;$new[$n]=$i.Sample;if($script:old.ContainsKey($n)){$v=[Diagnostics.CounterSample]::Calculate($script:old[$n],$i.Sample);if($v -gt 0){$k=$n -replace '^pid_\d+_','';$s[$k]=$v+$s[$k]}}};$script:old=$new;$x=0;foreach($v in $s.Values){if($v -gt $x){$x=$v}};[Math]::Round([Math]::Min(100,$x))};
+ /* Asks Windows itself (GetSystemTimes, pdh.dll) and not .NET's PerformanceCounter: that one needs the list of counter names, which is
+    damaged on some computers. ~ stands for a double quote, which a command may not hold. */
+ const STAT=String.raw`Add-Type -AssemblyName Microsoft.VisualBasic;$m=New-Object Microsoft.VisualBasic.Devices.ComputerInfo;
+Add-Type -TypeDefinition ('using System;using System.Collections.Generic;using System.Runtime.InteropServices;
+public static class DmStat{
+[DllImport(~kernel32.dll~)] static extern bool GetSystemTimes(out long i,out long k,out long u);
+[DllImport(~pdh.dll~,CharSet=CharSet.Unicode)] static extern uint PdhOpenQueryW(string s,IntPtr d,out IntPtr q);
+[DllImport(~pdh.dll~,CharSet=CharSet.Unicode)] static extern uint PdhAddEnglishCounterW(IntPtr q,string p,IntPtr d,out IntPtr c);
+[DllImport(~pdh.dll~)] static extern uint PdhCollectQueryData(IntPtr q);
+[DllImport(~pdh.dll~)] static extern uint PdhGetFormattedCounterArrayW(IntPtr c,uint f,ref uint z,ref uint n,IntPtr b);
+static long I,K,U;static IntPtr Q,C;static bool G;
+public static void Init(){GetSystemTimes(out I,out K,out U);G=PdhOpenQueryW(null,IntPtr.Zero,out Q)==0&&PdhAddEnglishCounterW(Q,~\\GPU Engine(*)\\Utilization Percentage~,IntPtr.Zero,out C)==0;if(G)PdhCollectQueryData(Q);}
+public static int Cpu(){long i,k,u;GetSystemTimes(out i,out k,out u);double t=(k-K)+(u-U),d=i-I;I=i;K=k;U=u;return t<=0?0:(int)Math.Round(Math.Max(0,Math.Min(100,100*(1-d/t))));}
+public static string Gpu(){if(!G||PdhCollectQueryData(Q)!=0)return ~~;uint z=0,n=0;if(PdhGetFormattedCounterArrayW(C,0x200,ref z,ref n,IntPtr.Zero)!=0x800007D2)return ~~;IntPtr b=Marshal.AllocHGlobal((int)z);try{if(PdhGetFormattedCounterArrayW(C,0x200,ref z,ref n,b)!=0)return ~~;
+Dictionary<string,double> s=new Dictionary<string,double>();double x=0;int w=IntPtr.Size==8?24:16,o=IntPtr.Size==8?16:8;
+for(int j=0;j<n;j++){IntPtr p=new IntPtr(b.ToInt64()+j*w);if((uint)Marshal.ReadInt32(p,IntPtr.Size)>1)continue;double v=BitConverter.Int64BitsToDouble(Marshal.ReadInt64(p,o));string k=Marshal.PtrToStringUni(Marshal.ReadIntPtr(p));int e=k.IndexOf(~luid~);if(e>0)k=k.Substring(e);double y;s.TryGetValue(k,out y);y+=v;s[k]=y;if(y>x)x=y;}
+return Math.Round(Math.Min(100,x)).ToString();}finally{Marshal.FreeHGlobal(b);}}}' -replace '~',[string][char]34);
+[DmStat]::Init();
 function Disk{(@([IO.DriveInfo]::GetDrives() | Where-Object {$_.DriveType -eq 'Fixed' -and $_.IsReady} | ForEach-Object {$_.Name.Substring(0,2)+[string]$_.AvailableFreeSpace+'/'+[string]$_.TotalSize}) -join ';')};
-function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';try{$x=[string](Gpu)}catch{};$t=[double]$m.TotalPhysicalMemory;(@([string](Cpu),[string]($t-$m.AvailablePhysicalMemory),[string]$t,$x,$(if($a[2]){Disk}else{''})) -join $u)};`;
+function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmStat]::Gpu()}catch{};if($a[2]){try{$d=Disk}catch{}};$t=[double]$m.TotalPhysicalMemory;(@([string][DmStat]::Cpu(),[string]($t-$m.AvailablePhysicalMemory),[string]$t,$x,$d) -join $u)};`;
  let mon=null,st=null,due_=0,asking=false,bad_=0,disks=[],dat=0;const GB=2**30,gb=n=>(n/GB).toLocaleString(locale(),{maximumFractionDigits:n/GB<10?1:0});
  function fake(){const w=(v,a,b,s)=>clamp((v??(a+b)/2)+(Math.random()-.5)*s,a,b);disks=[{n:'C:',f:214*GB,t:931*GB},{n:'D:',f:1240*GB,t:1863*GB}];st={cpu:w(st?.cpu,6,46,14),gpu:w(st?.gpu,3,38,12),mt:32*GB,mu:w(st?.mu,11*GB,14*GB,.5*GB)};stats()}
  async function measure(){if(asking)return;if(demo())return fake();if(!can())return;asking=true;const full=Date.now()-dat>3e4;

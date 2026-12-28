@@ -17,7 +17,7 @@ app.whenReady().then(async () => {
     await js(`S.wcity=cityOf({n:'Budapest',a:'',la:47.4979,lo:19.0402});S.wgcal=S.wgnote=S.wgmus=true;save();refresh()`); await W(9000);
     R.cards = await js(`Object.fromEntries([...document.querySelectorAll('.wg')].map(e=>[e.dataset.wg,e.innerText]))`); R.line = await js(`document.querySelector('.wxl')?.innerText`); await shot('desk.png');
     await js(`openWin('settings',{cat:'wid'});(()=>{const i=document.querySelector('[data-wgq]');i.value='Szeged';i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await W(3500);
-    R.found = await js(`document.querySelector('.wfound').innerText`); await js(`document.querySelector('.wfound button')?.click()`); await W(4000); R.city = await js(`[S.wcity,document.querySelector('[data-wg=wx]').innerText,ERR,[...MISS]]`); await shot('settings.png');
+    R.found = await js(`document.querySelector('.wfound').innerText`); await js(`document.querySelector('.wfound button')?.click()`); await W(4000); R.pc = await js(`document.querySelector('[data-wg=pc]').innerText`); R.city = await js(`[S.wcity,document.querySelector('[data-wg=wx]').innerText,ERR,[...MISS]]`); await shot('settings.png');
   } catch (e) { R.err = String(e.stack) }
   save(); app.quit();
 });
