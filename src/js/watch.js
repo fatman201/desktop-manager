@@ -65,7 +65,8 @@ const Clip=(()=>{
  /* pinned ones stay; of the others the newest, as many as fit in the space a page has */
  function prune(){const old=S.clkeep?Date.now()-S.clkeep*864e5:0;let n=0,z=0;L=L.filter(x=>{if(x.pin){z+=x.t.length;return true}z+=x.t.length;return x.at>=old&&++n<=MAX&&z<=8e5})}
  function store(){prune();if(demo())return;while(!put('dm-clip',J_(L))){const i=L.findLastIndex(x=>!x.pin);if(i<0)break;L.splice(i,1)}}
- function add(x,s=''){if(!S.clip||!x.trim())return;const l=list(),o=l.find(y=>y.t==x);if(o){o.at=Date.now();L=[o,...l.filter(y=>y!=o)]}else L=[{id:uid(),t:x,at:Date.now(),s:s.slice(0,80),pin:false},...l];store();redraw()}
+ /* Windows ends a line in another way than this page, and one text must not count as two */
+ function add(x,s=''){x=x.replace(/\r\n?/g,'\n');if(!S.clip||!x.trim())return;const l=list(),o=l.find(y=>y.t==x);if(o){o.at=Date.now();L=[o,...l.filter(y=>y!=o)]}else L=[{id:uid(),t:x,at:Date.now(),s:s.slice(0,80),pin:false},...l];store();redraw()}
  const one=id=>list().find(x=>x.id==id),kind=x=>/^https?:\/\/\S+$/i.test(x)?'globe':/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x)?'mail':'text',color=x=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x)?x:'';
  async function take(x){if(!x)return;await copy(x.t);const o=one(x.id);if(o){o.at=Date.now();L=[o,...L.filter(y=>y!=o)];store();redraw()}}
  const back=l=>()=>{L=l;store();redraw()},del=x=>{if(!x)return;const l=[...list()];L=l.filter(y=>y!=x);store();redraw();say(t('Deleted'),back(l))},pin=x=>{if(x){x.pin=!x.pin;store();redraw()}};

@@ -21,7 +21,7 @@ app.whenReady().then(async () => {
       R.exact = await js(`Clip.list.some(x=>x.t=='árvíztűrő tükörfúrógép\\nmásodik sor 😀')`);
       /* what a password manager does */
       ps(`$d=New-Object Windows.Forms.DataObject;$d.SetText('dm-secret');$d.SetData('ExcludeClipboardContentFromMonitorProcessing',$false,(New-Object IO.MemoryStream (,[byte[]](1,0,0,0))));[Windows.Forms.Clipboard]::SetDataObject($d,$true)`); await W(2600); R.secretOnBoard = await clipboard.readText() == 'dm-secret'; R.secretKept = await js(`Clip.list.some(x=>x.t=='dm-secret')`);
-      w.focus(); await js(`openWin('clip');0`); await W(300); await js(`document.querySelector('.clr:last-child [data-act=clcopy]').click()`); await W(700); R.copied = await clipboard.readText() == 'árvíztűrő tükörfúrógép\nmásodik sor 😀'; await shot('clip.png'); await js(`S.clip=false;save()`);
+      w.focus(); await js(`openWin('clip');0`); await W(300); await js(`document.querySelector('.clr:last-child [data-act=clcopy]').click()`); await W(700); R.copied = (await clipboard.readText()).replace(/\r\n/g, '\n') == 'árvíztűrő tükörfúrógép\nmásodik sor 😀'; R.once = await js(`Clip.list.filter(x=>/^árv/.test(x.t)).length`); await shot('clip.png'); await js(`S.clip=false;save()`);
     } else R.clip = 'left out'; save();
     /* the program in front, then this window put away while an alarm comes due */
     const s0 = await js(`Object.values(Use.data.d[T()]?.a||{}).reduce((a,x)=>a+x,0)`); await W(12000); R.use = await js(`[Object.keys(Use.data.d[T()]?.a||{}).length,Object.values(Use.data.d[T()]?.a||{}).reduce((a,x)=>a+x,0)-${s0},Object.keys(Use.data.d[T()]?.a||{}).filter(k=>/electron|desktop/.test(k)),Use.data.n.electron]`);
