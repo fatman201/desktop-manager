@@ -26,7 +26,7 @@ const Yt=(()=>{
  const ORG='https://www.youtube-nocookie.com',post=o=>{try{frame?.contentWindow?.postMessage(JSON.stringify({...o,id:'dm',channel:'widget'}),ORG)}catch(e){}};
  function tell(func,...args){if(isDemo()||!frame)return;if(live)post({event:'command',func,args});else WinApp.desk.yt('do',func,args).catch(()=>{})}
  function end(){clearTimeout(later);clearTimeout(watch);clearInterval(asking);frame?.remove();frame=null;live=false}
- function play(x,back){if(!x||!shell())return;clearTimeout(later);if(p&&!back&&p.x!=x)past=[...past.slice(-49),p.x.id];Music.quiet();const same=frame&&live&&p?.x.k=='v'&&x.k=='v'&&p.st!='err';
+ function play(x,back){if(!x||!shell())return;clearTimeout(later);if(p&&!back&&p.x!=x)past=[...past.slice(-49),p.x.id];Music.quiet();if(!x.n)name(x);const same=frame&&live&&p?.x.k=='v'&&x.k=='v'&&p.st!='err';
   p={x,st:'load',t:0,d:x.d||0,at:Date.now(),n:x.n,a:x.a,v:x.k=='v'?x.y:'',i:0,c:0,old:same,err:''};
   if(isDemo()){p.st='play';if(!p.d)p.d=240;return draw()}
   if(same){tell('loadVideoById',x.y);guard()}else make(x);draw()}
