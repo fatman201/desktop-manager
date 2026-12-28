@@ -49,13 +49,15 @@ const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'
 const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,dbl:false,lang:'hu',h12:false,
+ icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wglock:false,dbl:false,lang:'hu',h12:false,
  ntOn:true,ntDue:true,dnd:false,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* the letters of the clock: name, font, whether the digits need their usual width */
 const CKF={auto:['As the style',''],modern:['Modern','Inter'],round:['Rounded','Nunito'],soft:['Soft','Outfit'],tall:['Tall','Oswald'],classic:['Classic','Playfair Display'],mono:['Typewriter','JetBrains Mono'],digital:['Digital','Orbitron'],hand:['Handwritten','Pacifico']};
 const ACC={auto:'Match the background',blue:216,purple:266,pink:332,red:4,orange:26,green:146,teal:180};
 const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left'],mus:['sp','yt'],ytrep:[0,1,2],ckfont:Object.keys(CKF),ckw:['auto','100','300','500','800'],ckc:['auto','accent',...Object.keys(ACC).slice(1)],cke:['auto','plain','fade','glow'],ckl:['auto','line','stack'],ckp:['auto','top','mid','low']};
 
+/* the city of the weather widget: a name, what it belongs to, and its place on the map */
+const cityOf=c=>{const n=String(c?.n??'').trim().slice(0,80),la=c?.la,lo=c?.lo;return n&&typeof la=='number'&&typeof lo=='number'&&Math.abs(la)<=90&&Math.abs(lo)<=180?{n,a:String(c.a??'').slice(0,120),la:+la.toFixed(2),lo:+lo.toFixed(2)}:null};
 /* Accepts what any earlier version (or a backup file) saved and returns clean data. */
 function norm(o){
  o=o&&typeof o=='object'?o:{};const first=o.v!==3;
@@ -89,6 +91,8 @@ function norm(o){
  if(o.sk!==1)for(const k of['sys:explorer','sys:claude'])if(!N.desk.includes(k))N.desk.push(k);N.sk=1;
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};
  const ST=['n','max','l','r','tl','tr','bl','br'],geo=(x,a)=>({x:num(x.x,60),y:num(x.y,40),w:Math.max(280,num(x.w,W[a].w)),h:Math.max(200,num(x.h,W[a].h)),st:ST.includes(x.st)?x.st:'n'});
+ /* widgets: distance from the left (r: right) and the top (b: bottom) edge of the desktop */
+ N.wgp={};for(const k of['wx','pc','cal','note','mus']){const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wcity=cityOf(o.wcity);N.wgn=str(o.wgn,20);
  N.geo={};for(const[a,v]of Object.entries(o.geo||{}))if(W[a]&&v)N.geo[a]=geo(v,a);
  id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
  id=ids();N.log=A('log').slice(0,50).map(x=>({id:id(x),k:str(x.k,300),p:x.p&&typeof x.p=='object'?x.p:{},go:str(x.go,40),at:num(x.at,Date.now()),read:!!x.read}));

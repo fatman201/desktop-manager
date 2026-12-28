@@ -132,7 +132,7 @@ while($true){try{Look}catch{};if($t.Wait(900)){$l=$t.Result;if($null -eq $l){bre
  /* ---- what plays now ---- */
  function line(l){if(l=='N'){st='idle';now=null;full=false;return calm(draw)}if(l=='F'){say(t('Spotify did not accept this.'));return}
   if(l[0]!='S')return;const ran=now?.play;const[n,a,al,p,dur,sh,rep,ps]=l.slice(1).split('\x1f');if(!n)return;const old=now&&key(now);now={n,a,al,play:p=='1',dur:+dur,sh:sh=='1',rep:+rep,pos:clamp(+ps,0,+dur||0),at:Date.now()};st='ok';if(now.play&&!ran&&Date.now()-hush>3000)Yt.pause();if(key(now)!=old)probe(1500);calm(draw)}
- function sync(){const want=WinApp.on&&S.sp&&WinApp.perm=='granted';if(!want){if(proc){const p=proc;proc=null;p.stop()}if(WinApp.on){st=WinApp.perm=='granted'?'off':'perm';now=null}return}
+ function sync(){const want=WinApp.on&&(S.sp||S.wgmus)&&WinApp.perm=='granted';if(!want){if(proc){const p=proc;proc=null;p.stop()}if(WinApp.on){st=WinApp.perm=='granted'?'off':'perm';now=null}return}
   if(proc||later||st=='fail')return;st='wait';let t0=Date.now();const p=proc=Psh(PS,{line:l=>{if(proc==p){tries=0;line(l)}},gone:()=>{if(proc!=p)return;proc=null;now=null;if(Date.now()-t0<60000)tries++;else tries=0;if(tries>2){st='fail';return calm(draw)}later=setTimeout(()=>{later=0;sync()},1500*tries+500)}});
   p.start().then(()=>{if(proc==p&&st=='wait'){st='idle';calm(draw)}},()=>{})}
  /* one of the two players at a time */

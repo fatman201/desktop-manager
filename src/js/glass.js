@@ -71,7 +71,7 @@ const Glass=(()=>{
  const ink=()=>{for(let i=0;i<now.length;i++)nd.data[i*4+3]=255*now[i];nx.putImageData(nd,0,0)};
  function lay(e,r){let c=e.querySelector(':scope>canvas.gn');if(!c){c=document.createElement('canvas');c.className='gn';c.setAttribute('aria-hidden','true');e.append(c)}const w=Math.max(2,Math.round(r.width/12)),h=Math.max(2,Math.round(r.height/12));if(c.width!=w||c.height!=h){c.width=w;c.height=h}
   const x=c.getContext('2d'),X=GW/innerWidth,Y=GH/innerHeight;x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(nc,r.left*X,r.top*Y,r.width*X,r.height*Y,0,0,w,h)}
- const BIG='.win:not([hidden]),#widget .card,.panel:not([hidden]),#sp:not([hidden])',bare=()=>document.querySelectorAll('canvas.gn').forEach(c=>c.remove());
+ const BIG='.win:not([hidden]),#widget .card,#wgs .card,.panel:not([hidden]),#sp:not([hidden])',bare=()=>document.querySelectorAll('canvas.gn').forEach(c=>c.remove());
  const KIND=[['.toast','card'],['#bar','dock'],['#lock:not([hidden]) .ul,#lock:not([hidden]) input','dock'],['#menu:not([hidden])','pop'],['#dlg[open]','pop']];
  /* soon(true): only something moved, the wallpaper copy is still good */
  let wait=0,again=false,plotted=false;const soon=moved=>{if(moved!==true)again=true;if(!wait)wait=requestAnimationFrame(()=>{wait=0;const f=again;again=false;fit(f)})};

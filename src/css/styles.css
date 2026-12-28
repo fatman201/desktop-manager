@@ -29,7 +29,7 @@
 [data-c=mist]{--r:32px;--rb:20px}[data-c=mist] body{font-family:Nunito,Inter,sans-serif;font-weight:500}
 [data-c=mist] :is(.bigclock,.date){font-family:Nunito,Inter,sans-serif}[data-c=mist] :is(h1,h2,.date,.tb header){font-weight:700}
 [data-c=mist] .bigclock{display:grid;font-weight:300;line-height:.82;letter-spacing:-.04em;font-size:clamp(96px,min(16vw,27vh),240px)}
-[data-c=mist] #widget{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:56px;text-align:left}[data-c=mist] #widget .bigclock{grid-area:2/1;justify-self:start}[data-c=mist] #widget .date{grid-area:1/1;justify-self:start;margin:0 0 16px}[data-c=mist] .ltop{gap:16px}[data-c=mist] #widget .card{grid-area:1/2/3/3;align-self:center;width:390px;margin:0}
+[data-c=mist] #widget{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:56px;text-align:left}[data-c=mist] #widget .bigclock{grid-area:2/1;justify-self:start}[data-c=mist] #widget .date{grid-area:1/1;justify-self:start;margin:0 0 16px}[data-c=mist] .ltop{gap:16px}[data-c=mist] #widget .wxl{grid-area:3/1;justify-self:start;margin:14px 0 0 -8px}[data-c=night] #widget .wxl{margin-left:-8px}[data-c=mist] #widget .card{grid-area:1/2/4/3;align-self:center;width:390px;margin:0}
 [data-c=mist] .orb{border-radius:38%}[data-c=mist].dark .orb:where([data-t=w]){background:color-mix(in srgb,var(--c) 84%,#2a2748)}
 [data-c=mist] #bar{border-radius:32px;padding:0 10px}[data-c=mist] .ltop .bigclock{font-size:clamp(120px,min(24vw,30vh),300px)}
 /* ---- Horizon: dock on the left edge, small calm clock in the sky ---- */
@@ -47,7 +47,7 @@
 [data-c=sand] #bar{border-radius:30px 30px 22px 22px;padding:0 14px;background-image:var(--rip);background-position:50% 100%;background-repeat:repeat-x}[data-c=sand] :is([data-side=left],[data-side=right]) #bar{background-image:none;border-radius:26px;padding:12px 0}
 [data-c=sand] .win>.tb{background:var(--rip) 0 100%/180px 36px repeat-x}[data-c=sand] .win{border-radius:28px 28px 20px 20px}[data-c=sand] .win.full{border-radius:20px}
 /* phones keep one simple column */
-@media(max-width:699px){[data-c] #widget{display:grid;grid-template-columns:minmax(0,1fr);inset:auto;padding:8px 0;justify-items:center;text-align:center}[data-c] #widget .card{position:static;grid-area:auto;width:100%;margin-top:16px}[data-c=mist] #widget .bigclock{display:block;justify-self:center}[data-c=mist] #widget .date{justify-self:center}}
+@media(max-width:699px){[data-c] #widget{display:grid;grid-template-columns:minmax(0,1fr);inset:auto;padding:8px 0;justify-items:center;text-align:center}[data-c] #widget .card{position:static;grid-area:auto;width:100%;margin-top:16px}[data-c=mist] #widget .bigclock{display:block;justify-self:center}[data-c=mist] #widget .date{justify-self:center}[data-c] #widget .wxl{grid-area:auto;justify-self:center;margin:4px 0 0}}
 
 /* dark mode: a soft shade behind desktop labels and the lock clock keeps white text readable */
 .dk #os::before{content:"";position:fixed;inset:0 auto 0 0;width:min(430px,34%);background:linear-gradient(90deg,#00000094,#0000007a 34%,#0003 72%,#0000);pointer-events:none}.dark #lock .ul{background:#0a0d16d6}
@@ -128,7 +128,7 @@ html:not([data-c=drops]) :is([data-side=left],[data-side=right]) #bar{padding:10
 @media(hover:hover){
 .bub :is(button,.b,.item,.srw,.hit){transition:background .2s,color .2s,box-shadow .2s,scale .38s cubic-bezier(.3,1.9,.5,1)}
 .bub :is(button,.b,.item,.srw,.hit):hover{scale:var(--bz,1.03)}.bub :is(button,.b):active{scale:.96;transition-duration:.2s,.2s,.2s,.1s}
-.bub :is(button:disabled,.dico,#bar .open button,.srw .sr,.srw:has(>.ic:hover),.prev button,.seg button[aria-pressed=true]){scale:none}
+.bub :is(button:disabled,.dico,.wh,.wtt,.wask,.wev,#bar .open button,.srw .sr,.srw:has(>.ic:hover),.prev button,.seg button[aria-pressed=true]){scale:none}
 .bub :is(button,.b):hover>.orb{transform:scale(1.13)}.bub :is(button,.b):active>.orb{transform:scale(.93)}.bub .orb{transition:transform .38s cubic-bezier(.3,1.9,.5,1),background .4s}
 .bub .prev button i{transition:transform .38s cubic-bezier(.3,1.9,.5,1)}.bub .prev button:hover i{transform:scale(1.05)}.bub .ctl .go:hover{transform:none}
 .bub .spv,.bub .slist{overflow-x:hidden}.bub .slist{padding:2px 5px;margin-inline:-5px}

@@ -1,7 +1,7 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.12';
-const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
+const VERSION='5.13';
+const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
 /* c: category, k: saved setting, n: name, d: description, w: extra search words in both languages, o: choices, h: own content */
@@ -30,6 +30,15 @@ const SET=[
  {c:'desk',n:'Full screen',d:'Without a title bar, over the Windows taskbar',w:'teljes képernyő fullscreen kilépés tálca keret windows taskbar',h:()=>fullRow()},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
  {c:'desk',k:'dbl',n:'Open icons with a double click',d:'When off, one click opens them',w:'dupla kattintás egér mouse'},
+ {c:'wid',k:'wgwx',n:'Weather',d:'Now, today and the next five days',w:'időjárás hőmérséklet eső widget'},
+ {c:'wid',k:'wgwxl',n:'Weather under the clock',d:'One short line below the large clock',w:'időjárás óra widget'},
+ {c:'wid',n:'City',d:'The weather comes from Open-Meteo. Only the city is sent there.',w:'város hely időjárás',h:()=>Widgets.cityRow()},
+ {c:'wid',k:'wgpc',n:'Computer monitor',d:'Processor, memory, graphics card and free space',w:'gépfigyelő processzor memória videokártya cpu ram gpu lemez hely widget'},
+ {c:'wid',k:'wgcal',n:'Calendar',d:'The month and what comes next',w:'naptár hónap widget'},
+ {c:'wid',k:'wgnote',n:'Note',d:'Write a note right on the desktop',w:'jegyzet widget'},
+ {c:'wid',k:'wgmus',n:'Music',d:'What plays now, with buttons',w:'zene lejátszó spotify youtube widget'},
+ {c:'wid',k:'wglock',n:'Lock the widgets in place',d:'They can’t be moved by accident',w:'rögzítés zárolás widget'},
+ {c:'wid',n:'Arrange widgets',d:'Drag a widget to move it. This button puts all of them back in order.',w:'elrendezés hely widget',h:()=>`<div><button data-act="wgtidy">${ic('grid')}${t('Arrange widgets')}</button></div>`},
  {c:'desk',k:'wid',n:'Clock and important tasks',d:'The large clock on the desktop',w:'widget óra feladat'},
  {c:'desk',k:'side',n:'Taskbar position',d:'On a narrow screen it is always at the bottom',w:'tálca helye oldal',o:[['bottom','Bottom'],['top','Top'],['left','Left'],['right','Right']]},
  {c:'desk',n:'Open programs on the taskbar',d:'Windows of your programs, next to the windows of this desktop',w:'futó megnyitott programok alkalmazások ablakok tálca running apps',h:()=>runRow()},
