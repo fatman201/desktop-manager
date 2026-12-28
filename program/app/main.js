@@ -1,0 +1,118 @@
+'use strict';
+/* Desktop Manager as a program of its own. It shows the page in app/page and gives it the same small set of
+   Windows functions the Claude app gave it: start programs, look whether a file exists, size of the window.
+   Only that page gets them; anything else opens in the normal browser. */
+const Update = require('./update');
+const { app, BrowserWindow, ipcMain, protocol, screen, shell, session, Menu, Tray, nativeImage, net } = require('electron');
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
+const HOME = 'app://desktop/', ROOT = path.join(__dirname, 'page'), WIN = process.platform == 'win32';
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', png: 'image/png' };
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-src 'none'";
+/* a web page or an app link; never one that Windows would run as a script or open as a file */
+const SAFE = u => /^[a-z][a-z0-9+.-]{1,30}:/i.test(u) && !/^(javascript|data|vbscript|file|blob|about|view-source|filesystem|ms-msdt|search-ms|search|app|shell|ms-officecmd):/i.test(u);
+
+if (process.env.DM_DATA) app.setPath('userData', process.env.DM_DATA);
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+app.commandLine.appendSwitch('disable-component-update');
+app.setAppUserModelId('hu.desktopmanager.app');
+let win = null, moving = false, tray = null, icon = null;
+
+/* ---- the window: its look is kept between starts, because Windows cannot change the frame of an open window ---- */
+const FIRST = { frame: false, dragHeight: 0, resizable: false, hasShadow: false, roundedCorners: false, backgroundColor: '#05070f' };
+const file = () => path.join(app.getPath('userData'), 'window.json');
+let look = null;
+const read = () => { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); return o && typeof o == 'object' ? o : FIRST } catch (e) { return FIRST } };
+const KEYS = { frame: 'boolean', dragHeight: 'number', resizable: 'boolean', hasShadow: 'boolean', roundedCorners: 'boolean', alwaysOnTop: 'boolean', backgroundColor: 'string', width: 'number', height: 'number' };
+const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => typeof v == KEYS[k]));
+
+function open(at) {
+  look ||= clean(read());
+  const { dragHeight, ...o } = look, full = o.frame === false, d = at ? screen.getDisplayMatching(at) : screen.getPrimaryDisplay();
+  const size = full ? d.bounds : { width: Math.min(o.width || 1280, d.workArea.width), height: Math.min(o.height || 820, d.workArea.height) };
+  const w = new BrowserWindow({ ...o, ...size, center: !full, show: false, title: 'Desktop Manager', icon: path.join(__dirname, 'icon.png'), backgroundColor: o.backgroundColor || '#05070f',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, spellcheck: false, backgroundThrottling: true } });
+  w.once('ready-to-show', () => { if (full) w.setBounds(d.bounds); w.show() });
+  /* links leave this window */
+  w.webContents.setWindowOpenHandler(({ url }) => { if (SAFE(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' } });
+  const nav = (e, url) => { if (url.startsWith(HOME)) return; e.preventDefault(); if (SAFE(url)) shell.openExternal(url).catch(() => {}) };
+  w.webContents.on('will-navigate', nav); w.webContents.on('will-frame-navigate', e => { if (!e.isMainFrame) e.preventDefault() });
+  w.webContents.on('did-start-navigation', e => { if (e.isMainFrame && !e.isSameDocument) stop() });
+  w.webContents.on('render-process-gone', () => { stop(); if (!w.isDestroyed()) w.reload() });
+  w.on('closed', () => { if (win == w) win = null });
+  /* a page that came as an update has to show its desktop; if it does not, the one before is used again */
+  w.webContents.on('did-finish-load', () => setTimeout(async () => {
+    if (w.isDestroyed()) return; const ok = await w.webContents.executeJavaScript("document.querySelectorAll('#bar button').length > 2 && !!document.querySelector('#icons')").catch(() => false);
+    if (Update.judge(ok)) w.webContents.reload();
+  }, 5000));
+  w.loadURL(HOME); return win = w;
+}
+
+/* ---- child processes ---- */
+const kids = new Map();
+/* a hidden start would also hide the program that explorer.exe opens */
+const quiet = c => !/^explorer(\.exe)?$/i.test(path.win32.basename(c));
+function end(p) { try { p.stdin?.end() } catch (e) {} if (p.exitCode === null && p.pid) { if (WIN) cp.execFile('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true }, () => {}); else p.kill() } }
+function stop() { for (const p of kids.values()) if (p.dmHelper) end(p); kids.clear() }
+
+const F = {
+  async exec(e, cmd, o = {}) {
+    if (typeof cmd != 'string' || !cmd) throw Error('EINVAL: command');
+    return new Promise(done => cp.exec(cmd, { timeout: Math.min(+o.timeout || 0, 120000), encoding: 'buffer', maxBuffer: 16e6, windowsHide: true, cwd: os.homedir() }, (x, out, err) =>
+      done({ stdout: String(out), stderr: String(err), code: !x ? 0 : typeof x.code == 'number' ? x.code : null, signal: x?.signal || null, truncated: x?.code == 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' })));
+  },
+  async spawn(e, id, cmd, args = []) {
+    const to = e.sender, say = (...a) => { if (!to.isDestroyed()) to.send('kid', id, ...a) }; let p;
+    if (typeof cmd != 'string' || !Array.isArray(args) || /\.(cmd|bat)$/i.test(cmd)) throw Error('EINVAL: command');
+    try { p = cp.spawn(cmd, args.map(String), { windowsHide: quiet(cmd), cwd: os.homedir() }) } catch (x) { return say('error', x.message) }
+    p.dmHelper = /powershell/i.test(cmd); kids.set(id, p); p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8'); p.stdin.on('error', () => {});
+    p.stdout.on('data', s => say('out', s)); p.stderr.on('data', s => say('err', s));
+    p.on('error', x => { kids.delete(id); say('error', x.message) }); p.on('exit', (c, s) => { kids.delete(id); say('exit', c, s) });
+  },
+  async write(e, id, s) { const p = kids.get(id); if (!p) throw Error('ESRCH: it has ended'); p.stdin.write(String(s)) },
+  async close(e, id) { kids.get(id)?.stdin.end() },
+  async kill(e, id) { const p = kids.get(id); if (p) end(p) },
+  async exists(e, p) { return typeof p == 'string' && fs.promises.access(p.replace(/^~(?=[\\/])/, os.homedir())).then(() => true, () => false) },
+  async openPath(e, p) {
+    if (/\.(exe|com|bat|cmd|msi|ps1|vbs|js|jse|wsf|wsh|hta|scr|pif|reg|lnk|url|cpl|msc)$/i.test(p)) throw Error('EPERM: a program');
+    const m = await shell.openPath(p); if (m) throw Error('EIO: ' + m);
+  },
+  async platform() { return process.env.DM_OS || process.platform },
+  async homedir() { return os.homedir() },
+  async displays() { return screen.getAllDisplays().map(({ id, label, bounds, workArea, size, workAreaSize, scaleFactor, rotation, internal }) => ({ id, label, bounds, workArea, size, workAreaSize, scaleFactor, rotation, internal })) },
+  async getBounds() { return win.getBounds() },
+  async setBounds(e, b) { win.setBounds(Object.fromEntries(['x', 'y', 'width', 'height'].filter(k => Number.isFinite(b?.[k])).map(k => [k, Math.round(b[k])]))) },
+  async hide() { win.minimize() },
+  async getOptions() { return { options: look, applied: look } },
+  async setOptions(e, o) {
+    o = clean(o); if (JSON.stringify(Object.entries(o).sort()) == JSON.stringify(Object.entries(look).sort())) return { applied: 'now', reloading: false, options: look };
+    look = o; try { fs.writeFileSync(file(), JSON.stringify(o)) } catch (x) {}
+    /* the answer has to arrive before the page goes away */
+    setTimeout(() => { moving = true; const old = win, at = old?.getBounds(); stop(); open(at); if (old && !old.isDestroyed()) old.destroy(); moving = false }, 150);
+    return { applied: 'now', reloading: true, options: o };
+  },
+  /* a balloon next to the clock; Windows shows it as a normal message, and nothing has to be registered for it */
+  async note(e, body) {
+    if (!WIN) return; if (!tray) { tray = new Tray(path.join(__dirname, 'icon.png')); tray.setToolTip('Desktop Manager'); const back = () => { if (win?.isMinimized()) win.restore(); win?.show() }; tray.on('click', back); tray.on('balloon-click', back) }
+    tray.displayBalloon({ title: 'Desktop Manager', content: String(body).slice(0, 250), icon, iconType: 'custom', noSound: false });
+    clearTimeout(tray.dm); tray.dm = setTimeout(() => { tray?.destroy(); tray = null }, 30000);
+  }
+};
+for (const [k, f] of Object.entries(F)) ipcMain.handle(k, (e, ...a) => { if (!win || e.sender != win.webContents || !e.senderFrame?.url.startsWith(HOME)) throw Error('EPERM: not this page'); return f(e, ...a) });
+
+if (!app.requestSingleInstanceLock()) app.quit(); else {
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } });
+  app.on('window-all-closed', () => { if (!moving) app.quit() }); app.on('will-quit', stop);
+  app.on('web-contents-created', (e, c) => c.on('will-attach-webview', x => x.preventDefault()));
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null); icon = nativeImage.createFromPath(path.join(__dirname, 'icon.png'));
+    protocol.handle('app', async q => {
+      const u = new URL(q.url), base = Update.dir(), p = path.normalize(path.join(base, decodeURIComponent(u.pathname == '/' ? '/index.html' : u.pathname)));
+      if (u.host != 'desktop' || !p.startsWith(base + path.sep)) return new Response('', { status: 404 });
+      try { return new Response(await fs.promises.readFile(p), { headers: { 'content-type': TYPE[path.extname(p).slice(1)] || 'application/octet-stream', 'content-security-policy': CSP, 'cache-control': 'no-store' } }) } catch (x) { return new Response('', { status: 404 }) }
+    });
+    const ok = p => /^(clipboard-sanitized-write|fullscreen)$/.test(p);
+    session.defaultSession.setPermissionRequestHandler((c, p, cb) => cb(ok(p))); session.defaultSession.setPermissionCheckHandler((c, p) => ok(p));
+    Update.init(app.getPath('userData'), ROOT, net.fetch); open();
+    setTimeout(Update.check, 15000); setInterval(Update.check, 3 * 3600e3);
+  });
+}

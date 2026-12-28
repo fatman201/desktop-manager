@@ -1,0 +1,54 @@
+{
+ "name": "desktop-manager",
+ "version": "5.5.0",
+ "private": true,
+ "main": "main.js",
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ },
+ "author": "Desktop Manager",
+ "description": "Desktop Manager",
+ "build": {
+  "appId": "hu.desktopmanager.app",
+  "productName": "Desktop Manager",
+  "directories": {
+   "app": "app",
+   "output": "out"
+  },
+  "asar": true,
+  "compression": "maximum",
+  "electronVersion": "45.8.2",
+  "electronLanguages": [
+   "hu",
+   "en-US"
+  ],
+  "npmRebuild": false,
+  "publish": null,
+  "win": {
+   "target": [
+    {
+     "target": "nsis",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "icon.ico"
+  },
+  "nsis": {
+   "oneClick": true,
+   "perMachine": false,
+   "createDesktopShortcut": true,
+   "createStartMenuShortcut": true,
+   "runAfterFinish": true,
+   "deleteAppDataOnUninstall": false,
+   "artifactName": "Desktop-Manager-telepito-${version}.exe",
+   "installerLanguages": [
+    "hu_HU",
+    "en_US"
+   ],
+   "differentialPackage": false
+  }
+ }
+}

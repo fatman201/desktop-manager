@@ -1,0 +1,37 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desktop manager prototype</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/styles.css">
+</head><body>
+<div id="bg"></div><div id="dim"></div>
+<div id="os">
+ <main id="desk"><div id="icons" data-drop="desk"></div><div id="wins"></div><div id="snap"></div></main>
+ <nav id="bar"></nav>
+ <section id="start" class="panel" hidden></section>
+ <section id="center" class="panel" hidden></section>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="menu" role="menu" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="lock" hidden></div>
+<input type="file" id="up" multiple hidden tabindex="-1">
+<script src="js/launcher.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/wall.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/events.js"></script>
+<script src="js/data.js"></script>
+<script src="js/look.js"></script>
+<script src="js/glass.js"></script>
+<script src="js/running.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/search.js"></script>
+<script src="js/files.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/windows-app.js"></script>
+<script src="js/main.js"></script>
+</body></html>

@@ -1,0 +1,108 @@
+/* The six looks. Each one changes shapes, letters, icons and the dock on top of desktop.css. */
+/* ---- Glass petals: jelly icons, clear glass, round clock ---- */
+[data-c=petal]{--r:30px;--rb:16px}
+[data-c=petal] :is(.bigclock,.date,h1){font-family:Outfit,Inter,sans-serif}[data-c=petal] .bigclock{font-weight:300;letter-spacing:-.05em}
+[data-c=petal] .date{font-weight:500}
+[data-c=petal] .orb{border-radius:42% 42% 42% 16%}
+[data-c=petal] #bar{border-radius:32px;padding:0 12px}
+[data-c=petal] #widget{inset:0 44% 0 min(210px,15.5%)}
+/* ---- Midnight: black glass, dark tiles with colored signs, clock low on the left ---- */
+[data-c=night]{--r:20px;--rb:10px}
+[data-c=night].dark{--rim:#ffffff26;--line:#ffffff17;--ink:#f4f6fa;--solid:#0f1116}
+[data-c=night].dark .orb{background:color-mix(in srgb,var(--h) 24%,#1a1d24);color:color-mix(in srgb,var(--h) 48%,#fff)}
+[data-c=night].light .orb{background:color-mix(in srgb,var(--h) 5%,#fff);color:color-mix(in srgb,var(--h) 60%,#000)}
+[data-c=night] #widget{align-content:end;justify-items:start;text-align:left;inset:0 0 0 min(250px,22%);padding:0 28px 34px}[data-c=night] #widget .bigclock{font-weight:100;font-size:clamp(84px,min(15vw,30vh),230px);margin-left:-.05em}
+[data-c=night] #widget .card{position:absolute;right:28px;bottom:44px;width:min(400px,40%);margin:0}
+[data-c=night] .ltop .bigclock{font-weight:100}
+/* ---- Drops: the dock breaks into separate drops, tall clock ---- */
+[data-c=drops]{--r:28px;--rb:18px}
+[data-c=drops] .bigclock{font-weight:600;letter-spacing:-.06em;transform:scaleY(1.22);transform-origin:50% 100%;margin-top:.24em;background:linear-gradient(#fff,#ffffffb8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 8px #0005)}
+[data-c=drops]:not(.dk) .bigclock{background-image:linear-gradient(var(--dink),color-mix(in srgb,var(--dink) 84%,#0000));filter:drop-shadow(0 1px 6px #fff9)}
+[data-c=drops] .orb{border-radius:50%}
+[data-c=drops] #bar{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:8px;padding:0}
+[data-c=drops] #bar>*:not(.sd):not(.open:empty){height:56px;border-radius:28px;background:var(--dock);box-shadow:0 6px 20px -8px var(--shade);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+[data-c=drops] #bar>.ic{width:56px}[data-c=drops] #bar .open{padding:0 10px}[data-c=drops] #bar .clk{padding:0 20px;align-items:center;justify-content:center}[data-c=drops] #bar .sd{height:28px;width:10px;background:var(--dock)}
+/* at the side the windows and programs need their full height, not that of one drop */
+[data-c=drops] :is([data-side=left],[data-side=right]) #bar{width:64px}
+[data-c=drops] :is([data-side=left],[data-side=right]) #bar>:is(.open:not(:empty),.clk){height:auto;width:64px;padding:8px 0}[data-c=drops] :is([data-side=left],[data-side=right]) #bar>.srch{width:56px}[data-c=drops] :is([data-side=left],[data-side=right]) #bar .sd{width:28px;height:10px}
+/* ---- Mist: rounded letters, stacked clock on the left, pale frosted glass ---- */
+[data-c=mist]{--r:32px;--rb:20px}[data-c=mist] body{font-family:Nunito,Inter,sans-serif;font-weight:500}
+[data-c=mist] :is(.bigclock,.date){font-family:Nunito,Inter,sans-serif}[data-c=mist] :is(h1,h2,.date,.tb header){font-weight:700}
+[data-c=mist] .bigclock{display:grid;font-weight:300;line-height:.82;letter-spacing:-.04em;font-size:clamp(96px,min(16vw,27vh),240px)}
+[data-c=mist] #widget{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:56px;text-align:left}[data-c=mist] #widget .bigclock{grid-area:2/1;justify-self:start}[data-c=mist] #widget .date{grid-area:1/1;justify-self:start;margin:0 0 16px}[data-c=mist] .ltop{gap:16px}[data-c=mist] #widget .card{grid-area:1/2/3/3;align-self:center;width:390px;margin:0}
+[data-c=mist] .orb{border-radius:38%}[data-c=mist].dark .orb:where([data-t=w]){background:color-mix(in srgb,var(--c) 84%,#2a2748)}
+[data-c=mist] #bar{border-radius:32px;padding:0 10px}[data-c=mist] .ltop .bigclock{font-size:clamp(120px,min(24vw,30vh),300px)}
+/* ---- Horizon: dock on the left edge, small calm clock in the sky ---- */
+[data-c=dunes]{--r:18px;--rb:9px}[data-c=dunes] body{font-family:Manrope,Inter,sans-serif}[data-c=dunes] :is(.bigclock,.date){font-family:Manrope,Inter,sans-serif}
+[data-c=dunes] .bigclock{font-weight:200;letter-spacing:-.06em}[data-c=dunes] .orb{border-radius:22%}
+[data-c=dunes] #widget{align-content:start;padding-top:7vh}[data-c=dunes] #bar{border-radius:20px}
+[data-c=dunes] #widget .card{margin-top:18px}
+/* phones keep one simple column */
+@media(max-width:699px){[data-c] #widget{display:grid;grid-template-columns:minmax(0,1fr);inset:auto;padding:8px 0;justify-items:center;text-align:center}[data-c] #widget .card{position:static;grid-area:auto;width:100%;margin-top:16px}[data-c=mist] #widget .bigclock{display:block;justify-self:center}[data-c=mist] #widget .date{justify-self:center}}
+
+/* dark mode: a soft shade behind desktop labels and the lock clock keeps white text readable */
+.dk #os::before{content:"";position:fixed;inset:0 auto 0 0;width:min(430px,34%);background:linear-gradient(90deg,#00000094,#0000007a 34%,#0003 72%,#0000);pointer-events:none}.dark #lock .ul{background:#0a0d16d6}
+/* the wallpaper moves, so white text also has its own soft shade: bright parts may drift behind it */
+@media(min-width:700px){.dk #widget::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(48% 40% at 50% 42%,#0000008c,#0006 45%,#0000)}[data-c=mist].dk #widget::before{background:radial-gradient(40% 52% at 34% 50%,#0000008c,#0006 50%,#0000)}[data-c=dunes].dk #widget::before{background:radial-gradient(48% 36% at 50% 20%,#0006,#0000)}[data-c=night].dk #widget::before{content:none}}
+.dk #lock{background:linear-gradient(#00000094,#0006 42%,#0000 66%,#0005)}
+.dk .lb{text-shadow:0 0 2px #000a,0 1px 6px #000a}
+
+/* Start opens above the middle of the dock, notifications at its corner */
+@media(min-width:700px){#start,#center{--g:12px}:is([data-side=bottom],[data-side=top]) #start{left:0;right:0;margin-inline:auto}[data-side=bottom] :is(#start,#center){bottom:var(--bb)}[data-side=top] :is(#start,#center){top:var(--bt)}:is([data-side=left],[data-side=right]) :is(#start,#center){--g:0px;bottom:12px}}
+/* style and accent pickers */
+.prev i{display:grid;place-items:center;border-radius:16px;overflow:hidden;transition:transform .2s}.prev button:hover i{transform:scale(1.02)}.prev i b{color:var(--dink);text-shadow:var(--dsh);font-size:34px}.light .prev i b{color:#111c2c;text-shadow:none}.dark .prev i b{color:#fff}
+.accs{display:flex;flex-wrap:wrap;gap:6px}.accs button{padding:0 14px 0 8px;gap:10px;border-radius:20px}.accs i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;--auto:conic-gradient(#ff5f6d,#ffc371,#5fe08c,#4bb8ff,#8f7bff,#ff5f6d)}.accs [aria-pressed=true]{background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* snapped and full windows keep their corners; on a phone they fill the screen */
+.win.full{border-radius:calc(var(--r)*.7)}@media(max-width:699px){.win.full{border-radius:0 0 22px 22px}#icons.flow{padding-bottom:28px;-webkit-mask:linear-gradient(#000 calc(100% - 28px),#0000);mask:linear-gradient(#000 calc(100% - 28px),#0000)}}
+/* the edges a window is resized by reach a little outside, so round corners are easy to grab */
+.win.full .body{border-radius:0 0 calc(var(--r)*.7) calc(var(--r)*.7)}
+.rz.s{bottom:-5px;height:11px}.rz.n{top:-5px;height:9px}.rz.e{right:-5px;width:11px}.rz.w{left:-5px;width:11px}.rz.nw{left:-6px;top:-6px}.rz.ne{right:-6px;top:-6px;width:18px;height:18px}.rz.sw{left:-6px;bottom:-6px;width:26px;height:26px}.rz.se{right:-6px;bottom:-6px;width:26px;height:26px}
+/* a hidden dock answers along the whole edge, and stays open while the pointer is in the gap below it */
+.hide #bar::before{content:"";position:absolute;z-index:-1}
+.hide[data-side=bottom] #bar::before{inset:0 -100vw -14px}.hide[data-side=bottom] #bar:hover::before{top:100%}
+.hide[data-side=top] #bar::before{inset:-14px -100vw 0}.hide[data-side=top] #bar:hover::before{bottom:100%}
+.hide[data-side=left] #bar::before{inset:-100vh 0 -100vh -14px}.hide[data-side=left] #bar:hover::before{right:100%}
+.hide[data-side=right] #bar::before{inset:-100vh -14px -100vh 0}.hide[data-side=right] #bar:hover::before{left:100%}
+.bigclock i{display:none;font-style:normal}
+@media(max-width:699px){[data-c=mist] #widget .bigclock i{display:inline}[data-c=drops] #bar>.srch{width:56px;min-width:44px}[data-c=drops] #bar{gap:6px}}
+/* a second row in Start while the app fills the screen */
+#start footer.fs{border:0;padding:0;margin-top:-8px}#start footer.fs .out{background:var(--tile)}
+/* switches inside a settings row line up on the right */
+.swr{min-height:40px;cursor:pointer}
+
+/* ---- glass: each piece has its own density, so only the one over a bright place gets denser (js/glass.js) ---- */
+.gn{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}.win,.card,.panel{isolation:isolate}#widget .card{position:relative}[data-c=night] #widget .card{position:absolute}
+.win,.card,.panel,.toast{--card:rgb(var(--cardt)/max(var(--carda),var(--need,0)));transition:background-color .5s}
+#bar,#lock .ul,#lock input,#lock button{--dock:rgb(var(--dockt)/max(var(--docka),var(--need,0)))}
+#menu,dialog{--pop:rgb(var(--popt)/max(var(--popa),var(--need,0)))}
+/* Claude next to Start, and the two shortcuts on top of the Start menu */
+#bar .cla svg{width:23px;height:23px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:var(--1)}.quick button{gap:12px;min-height:60px;padding:8px 14px 8px 10px;border-radius:20px;background:var(--tile);font-weight:600;min-width:0}.quick button:hover{box-shadow:inset 0 0 0 1px var(--rim)}.quick .orb{width:42px;height:42px}
+/* ---- the look of the icons: data-i on the page, data-l on a sample in Settings ---- */
+html[data-i=dark] .orb:not([data-l]),html[data-c] .orb[data-l=dark]{background:linear-gradient(#2a2e3a,#14161e);color:color-mix(in srgb,var(--h) 52%,#fff);box-shadow:inset 0 0 0 1px #ffffff1f}
+html[data-i=tint] .orb:not([data-l]),html[data-c] .orb[data-l=tint]{background:var(--tb);color:var(--ts);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ts) 22%,#0000)}
+html[data-i=clear] .orb:not([data-l]),html[data-c] .orb[data-l=clear]{--need:0;background:rgb(var(--og)/max(var(--oa),var(--need)));color:var(--os);backdrop-filter:var(--lens,) blur(3px) saturate(150%);-webkit-backdrop-filter:blur(6px) saturate(150%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),inset 1.5px 1.5px 2px -.5px rgb(255 255 255/.75),inset -1.5px -1.5px 2px -.5px rgb(255 255 255/.42),0 4px 14px -6px #0006;transition:transform .22s cubic-bezier(.3,1.4,.5,1),background-color .5s}
+/* inside a window or the taskbar there is glass behind them already */
+html[data-i=clear] :is(.win,.panel,#bar,dialog) .orb:not([data-l]){background:var(--tile);color:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-c] .orb[data-l=clear]{backdrop-filter:blur(2px) saturate(150%)}html[data-c] .orb[data-l=color]{backdrop-filter:none}
+html[data-tier="1"][data-i=clear] .dico .orb{backdrop-filter:blur(4px)}html[data-tier="2"][data-i=clear] .dico .orb{backdrop-filter:none;-webkit-backdrop-filter:none}
+.looks i{display:flex!important;align-items:center;justify-content:center;gap:7px}.looks .orb{width:30px;height:30px}
+.gset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}.gprev{position:relative;aspect-ratio:16/10;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.gwin{position:absolute;inset:14% 12% auto;display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:rgb(var(--cardt)/max(var(--carda),var(--gneed,0)));box-shadow:var(--edge);backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px)}
+.gbar{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:16px;background:rgb(var(--dockt)/var(--docka));box-shadow:var(--edge);backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px)}.gbar .orb{width:28px;height:28px}
+.gset input[type=range]{width:100%}@container(max-width:640px){.gset{grid-template-columns:minmax(0,1fr)}.gprev{max-width:340px}.snav input{background:var(--solid)}}
+@media(max-width:699px){.quick button{padding:8px 10px 8px 8px;gap:9px}.quick .cut{white-space:normal;text-align:left;line-height:1.2;font-size:var(--s)}.quick .orb{width:36px;height:36px}}
+/* ---- signs in layers (js/icons.js). --k is the color of the details: always that of the tile under them ---- */
+svg.g{display:block;overflow:visible;fill:currentColor;color:inherit;flex:none}.gb{opacity:.5}.gk{fill:var(--k)}.gs{fill:none;stroke:var(--k);stroke-linecap:round;stroke-linejoin:round}.j{stroke:currentColor;stroke-linejoin:round}
+.orb{--k:color-mix(in srgb,var(--c) 90%,#000);background-image:linear-gradient(#ffffff14,#fff0 34%,#00000024);box-shadow:inset 0 0 0 1px #ffffff29}.orb>svg.g{width:80%;height:80%}.orb>svg.g .gf{filter:drop-shadow(0 1.2px 1.1px color-mix(in srgb,var(--c) 45%,#0009))}.orb[data-t=l],.orb[data-t=d]{--k:var(--c)}.orb[data-t=l]{box-shadow:inset 0 0 0 1px #0b153018}.orb[data-t=l] .gb{opacity:.42}.orb[data-t=k]{box-shadow:inset 0 0 0 1px #ffffff2e}.orb text{fill:currentColor;font-family:inherit;letter-spacing:0}
+[data-c=drops] .orb>svg.g{width:70%;height:70%}[data-c=petal] .orb>svg.g{width:74%;height:74%}[data-c=mist] .orb>svg.g{width:76%;height:76%}
+[data-c=night].dark .orb{--k:color-mix(in srgb,var(--h) 24%,#1a1d24)}[data-c=night].light .orb{--k:#fff;background-image:none;box-shadow:inset 0 0 0 1px #0b153012}[data-c=mist].dark .orb:where([data-t=w]){--k:color-mix(in srgb,var(--c) 78%,#1d1a33)}
+html[data-i=dark] .orb:not([data-l]),html[data-c] .orb[data-l=dark]{--k:#1b1e27}html[data-i=tint] .orb:not([data-l]),html[data-c] .orb[data-l=tint]{--k:var(--tb);background-image:none}
+html[data-i=clear] .orb:not([data-l]),html[data-c] .orb[data-l=clear]{--k:var(--ok);background-image:none}html[data-i=clear] .orb:not([data-l]) .gf,.orb[data-l=clear] .gf{filter:none}
+.pick .ic{--k:var(--solid)}.pick .ic[aria-pressed=true]{--k:var(--deep)}.pick svg.g{width:30px;height:30px}
+/* programs of Windows on the taskbar: a thin line keeps them apart from this desktop's own windows */
+.num{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#10131f;font:600 11px/18px Inter,sans-serif;text-align:center}.light .num{color:#fff}
+html:not([data-c=drops]) .open:not(:empty)+.run:not(:empty){box-shadow:-1px 0 var(--line);padding-left:6px;margin-left:2px}html:not([data-c=drops]) :is([data-side=left],[data-side=right]) .open:not(:empty)+.run:not(:empty){box-shadow:0 -1px var(--line);padding:6px 0 0;margin:2px 0 0}
+#bar .open:not(.run){flex-shrink:4}#bar .open:not(:empty){min-width:60px}
+html:not([data-c=drops]) :is([data-side=left],[data-side=right]) #bar{padding:10px 0}:is([data-side=left],[data-side=right]) #bar .open:not(:empty){min-width:0;min-height:62px}:is([data-side=left],[data-side=right]) #bar>*:not(.open){flex:none}
+:is([data-side=left],[data-side=right]) .num{right:0;top:-3px}
