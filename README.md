@@ -34,5 +34,5 @@ npx electron-builder --win --x64
 Új telepítő csak akkor kell, ha a `program/` mappa változik. A YouTube lejátszóhoz legalább az 5.10-es telepítő kell; régebbi
 programban a YouTube fül ezt írja ki, a többi rész ugyanúgy működik.
 
-`npx electron test` kipróbálja a zene oldalsávot az igazi YouTube-bal (saját adatmappával, másfél perc alatt), és az
+`npx electron test` (és `npx electron test/wall.js` a háttérkép mozgásához) kipróbálja a zene oldalsávot az igazi YouTube-bal (saját adatmappával, másfél perc alatt), és az
 eredményt a `DM_OUT` mappába írja.
