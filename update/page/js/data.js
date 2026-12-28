@@ -9,8 +9,9 @@ const I={home:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',check:'M4 12a8 8 0 1 0 16 0 8 8 0 
  start:'M4.0 5.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M10.5 5.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M17.0 5.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M4.0 12a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M10.5 12a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M17.0 12a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M4.0 18.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M10.5 18.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0M17.0 18.5a1.5 1.5 0 1 0 3.0 0 1.5 1.5 0 1 0-3.0 0',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',bell:'M6 17h12l-1.5-2.5V11a4.5 4.5 0 0 0-9 0v3.5zM10.5 20h3',calc:'M6 4h12v16H6zM9 8h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
  dots:'M4.6 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M17.4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',rep:'M5 11a5 5 0 0 1 5-5h8M15 3l3 3-3 3M19 13a5 5 0 0 1-5 5H6M9 21l-3-3 3-3',restart:'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',moon:'M18.5 14.500A7.500 7.500 0 0 1 9.500 5.500a7.500 7.500 0 1 0 9 9z',out:'M10 5H5v14h5M10 12h10M16 8l4 4-4 4',pulse:'M4 12h4l2.500-6 4 12 2.500-6h3',panel:'M5 5h14v14H5zM9 15v-3M12 15V9M15 15v-4',
  min:'M6 12h12',max:'M6 6h12v12H6z',unmax:'M6 9h9v9H6zM9 9V6h9v9h-3',up:'M12 19V5M6 11l6-6 6 6',upload:'M12 16V5M7.5 9.5L12 5l4.5 4.5M5 16v3h14v-3',download:'M12 5v11M7.5 11.5L12 16l4.5-4.5M5 16v3h14v-3',
- text:'M6 4h8l5 5v11H6zM14 4v5h5M9 12h7M9 15h7M9 18h4',keys:'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M14 10.5h.01M17.5 10.5h.01M8 14h8',info:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 11v5M12 8h.01',warn:'M12 4.5 21 19H3zM12 10v4.5M12 17h.01',undo:'M9 6 4.5 10.5 9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3',list:'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01',save:'M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5',cut:'M6 6l12 10M18 6 6 16M4 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',power:'M12 4v8M7.5 7a7 7 0 1 0 9 0',desk:'M4 5h16v11H4zM9 20h6M12 16v4'};
+ text:'M6 4h8l5 5v11H6zM14 4v5h5M9 12h7M9 15h7M9 18h4',keys:'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M14 10.5h.01M17.5 10.5h.01M8 14h8',info:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 11v5M12 8h.01',warn:'M12 4.5 21 19H3zM12 10v4.5M12 17h.01',undo:'M9 6 4.5 10.5 9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3',list:'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01',save:'M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5',cut:'M6 6l12 10M18 6 6 16M4 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',power:'M12 4v8M7.5 7a7 7 0 1 0 9 0',desk:'M4 5h16v11H4zM9 20h6M12 16v4',down:'M6 9.500l6 6 6-6',shuf:'M4 7h3.500l8 10H20M4 17h3.500l2.300-2.900M13.200 9.900L15.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500'};
 const PICK=['app','globe','mail','code','music','play','game','camera','chat','phone','users','star','heart','book','work','folder','image','note'];
+Object.assign(I,{chup:'M6 14.500l6-6 6 6',vol:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',mute:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5'});
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.app}"/></svg>`;
 /* Every icon: [hue, kind of tile, strength of the color, hue of the sign].
    w = colored tile, white sign   l = light tile, colored sign   d = bright tile, dark sign   k = dark tile, bright sign
@@ -40,7 +41,7 @@ const PRE=[{n:'Discord',i:'chat',l:'discord://',u:'https://discord.com/app',x:''
 /* shortcuts to things outside this page: Windows' own File Explorer and the Claude app */
 const SYS={explorer:{n:'File Explorer',i:'drive'},claude:{n:'Claude',i:'ask'},
  wset:{n:'Windows Settings',i:'gear',x:'ms-settings:',w:'gépház beállítások settings',same:['settings','gephaz','beallitasok']},taskmgr:{n:'Task Manager',i:'pulse',x:'%windir%\\System32\\Taskmgr.exe',e:'Taskmgr',w:'taskmgr'},
- control:{n:'Control Panel',i:'panel',x:'shell:ControlPanelFolder',e:'explorer'},dl:{n:'Downloads',i:'download',x:'shell:Downloads',e:'explorer',w:'letöltés mappa download folder'},
+ control:{n:'Control Panel',i:'panel',x:'shell:ControlPanelFolder',e:'explorer'},bin:{n:'Windows Recycle Bin',i:'trash',x:'shell:RecycleBinFolder',e:'explorer',w:'windows lomtár kuka recycle bin'},dl:{n:'Downloads',i:'download',x:'shell:Downloads',e:'explorer',w:'letöltés mappa download folder'},
  display:{n:'Display settings',i:'gear',x:'ms-settings:display',w:'képernyő felbontás monitor fényerő'},sound:{n:'Sound settings',i:'gear',x:'ms-settings:sound',w:'hangerő mikrofon hangszóró volume'},bt:{n:'Bluetooth settings',i:'gear',x:'ms-settings:bluetooth',w:'eszközök'},net:{n:'Network settings',i:'gear',x:'ms-settings:network',w:'wifi wi-fi internet hálózat'},
  progs:{n:'Installed programs',i:'gear',x:'ms-settings:appsfeatures',w:'program eltávolítása uninstall telepített alkalmazások'},wu:{n:'Windows Update',i:'gear',x:'ms-settings:windowsupdate',w:'frissítés'}};
 const PLACES=[['shell:Downloads','Downloads','download'],['shell:Personal','Documents','text'],['shell:My Pictures','Pictures','image'],['shell:Desktop','Desktop','desk'],['shell:MyComputerFolder','This PC','drive']];
@@ -48,10 +49,10 @@ const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'
 const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',hide:false,wid:true,dbl:false,lang:'hu',h12:false,
+ icon:'m',side:'bottom',sp:true,spside:'right',spbig:true,sprem:false,hide:false,wid:true,dbl:false,lang:'hu',h12:false,
  ntOn:true,ntDue:true,dnd:false,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 const ACC={auto:'Match the background',blue:216,purple:266,pink:332,red:4,orange:26,green:146,teal:180};
-const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30]};
+const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left']};
 
 /* Accepts what any earlier version (or a backup file) saved and returns clean data. */
 function norm(o){
@@ -72,6 +73,7 @@ function norm(o){
  N.col=Object.values(C).includes(o.col)?o.col:C.Navy;N.shape=SHAPES.includes(o.shape)?o.shape:'Waves';N.dim=clamp(num(o.dim,0),0,80);N.glass=clamp(Math.round(num(o.glass,50)),0,100);
  N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
+ N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;
  N.ev=Ev.cleanAll(o.ev);N.calv=['m','w','d'].includes(o.calv)?o.calv:'m';N.rem=clamp(num(o.rem,0),0,Date.now());
  N.use={};for(const[k,v]of Object.entries(o.use&&typeof o.use=='object'?o.use:{}).slice(0,300))if(Array.isArray(v)&&v[0]>0&&Number.isFinite(v[0])&&Number.isFinite(v[1]))N.use[k.slice(0,400)]=[v[0],v[1]];
  /* virtual files: folders, texts, pictures (picture data lives under its own key) */
@@ -84,7 +86,7 @@ function norm(o){
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};
  const ST=['n','max','l','r','tl','tr','bl','br'],geo=(x,a)=>({x:num(x.x,60),y:num(x.y,40),w:Math.max(280,num(x.w,W[a].w)),h:Math.max(200,num(x.h,W[a].h)),st:ST.includes(x.st)?x.st:'n'});
  N.geo={};for(const[a,v]of Object.entries(o.geo||{}))if(W[a]&&v)N.geo[a]=geo(v,a);
- id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,20)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
+ id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
  id=ids();N.log=A('log').slice(0,50).map(x=>({id:id(x),k:str(x.k,300),p:x.p&&typeof x.p=='object'?x.p:{},go:str(x.go,40),at:num(x.at,Date.now()),read:!!x.read}));
  return N}
 const FRESH=()=>({tasks:[{t:'Pay the internet bill',d:T(1)},{t:'Back up photos',d:T(3)}],notes:['Ideas for the app'],apps:[],links:[['Facebook','https://www.facebook.com'],['Instagram','https://www.instagram.com'],['YouTube','https://www.youtube.com'],['TikTok','https://www.tiktok.com'],['X','https://x.com'],['Reddit','https://www.reddit.com'],['WhatsApp','https://web.whatsapp.com'],['Gmail','https://mail.google.com']]});
