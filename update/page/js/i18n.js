@@ -105,10 +105,10 @@ Object.assign(HU,{'Folders':'Mappák',
 'Files of the computer can’t be moved here.':'A gép fájljait ide nem lehet áthelyezni.',
 'To take this out to the computer, use Save to computer.':'Ha a gépre szeretnéd menteni, használd a Mentés a gépre gombot.',
 'Copy it in Windows and paste it there, or drop it on My files.':'Másold be a Windowsban, vagy húzd a Saját fájlok közé.',
-'Spotify panel':'Spotify oldalsáv',
-'Hide the Spotify panel':'Spotify oldalsáv elrejtése',
+'Music panel':'Zene oldalsáv',
+'Hide the music panel':'Zene oldalsáv elrejtése',
 'A player at the side, laid out like the phone app, in the colors of the background':'Lejátszó az oldalán, mint a telefonos alkalmazás, a háttér színeiben',
-'Side of the Spotify panel':'Spotify oldalsáv helye',
+'Side of the music panel':'Zene oldalsáv helye',
 'Spotify did not accept this.':'A Spotify ezt nem fogadta el.',
 'Song':'Dal',
 'Album':'Album',
@@ -195,6 +195,13 @@ Object.assign(HU,{'Folders':'Mappák',
 'Options':'Lehetőségek','Sleep timer':'Elalvási időzítő','{n} min':'{n} perc','End of song':'A dal végén','Turn off the timer':'Időzítő kikapcsolása','The sleep timer stopped the music':'Az elalvási időzítő leállította a zenét',
 'Large player':'Nagy lejátszó','Seek bar, shuffle and repeat stay at the bottom of the panel':'A tekerősáv, a keverés és az ismétlés mindig ott van a panel alján','Show the time left':'Hátralévő idő mutatása','Instead of the length of the song':'A dal hossza helyett',
 'Move to the left side':'Áthelyezés a bal oldalra','Move to the right side':'Áthelyezés a jobb oldalra','Player settings':'Lejátszó beállításai','Timer':'Időzítő','Sample':'Minta','Open the player':'Lejátszó megnyitása',
-'Back 10 seconds':'Vissza 10 másodpercet','Forward 10 seconds':'Előre 10 másodpercet','Mute':'Némítás','Sound on':'Hang be','Volume':'Hangerő'});
+'Back 10 seconds':'Vissza 10 másodpercet','Forward 10 seconds':'Előre 10 másodpercet','Mute':'Némítás','Sound on':'Hang be','Volume':'Hangerő',
+/* the YouTube side of the panel */
+'Spotify and YouTube at the side, laid out like a phone app, in the colors of the background':'Spotify és YouTube az oldalon, telefonos elrendezésben, a háttér színeiben','Seek bar, shuffle and repeat stay at the bottom of the Spotify panel':'A tekerősáv, a keverés és az ismétlés mindig ott van a Spotify panel alján',
+'That is not a YouTube link.':'Ez nem YouTube link.','The list is full.':'A lista megtelt.','{n} added to the list':'{n} felkerült a listára','Added to the list':'Felkerült a listára','It is already in the list':'Már rajta van a listán','YouTube video':'YouTube videó',
+'This video is not there any more.':'Ez a videó már nem elérhető.','The owner does not allow this video outside YouTube.':'A tulajdonosa csak a YouTube oldalán engedi lejátszani.','YouTube can’t play this video.':'A YouTube nem tudja lejátszani ezt a videót.','YouTube refused the player (153).':'A YouTube visszautasította a lejátszót (153).','YouTube did not answer. Check the internet.':'A YouTube nem válaszolt. Nézd meg az internetet.',
+'Removed from the list':'Lekerült a listáról','Clear the list':'Lista ürítése','Clear the list?':'Kiüríted a listát?','{n} links are removed.':'{n} link törlődik.','Clear':'Ürítés','Open on YouTube':'Megnyitás a YouTube-on','Copy the link':'Link másolása','Remove from the list':'Levétel a listáról',
+'The player needs the new installer of the program once. Your settings and your list stay.':'Ehhez egyszer telepíteni kell a program új változatát. A beállításaid megmaradnak.','Sample without picture and sound. In the Windows app YouTube’s own player is here.':'Minta kép és hang nélkül. A Windows-programban itt a YouTube saját lejátszója van.','Choose a video from the list.':'Válassz egy videót a listából.','Paste a YouTube link below, and it starts here.':'Illessz be lent egy YouTube linket, és itt elindul.',
+'Position in the video':'Hely a videóban','Repeat this video':'Videó ismétlése','End of the video':'A videó vége','Paste a YouTube link':'YouTube link beillesztése','My list':'Saját lista','Move up':'Mozgatás feljebb','Move down':'Mozgatás lejjebb','Copy a link on YouTube, and paste it above. A whole playlist works too.':'Másolj ki egy linket a YouTube-on, és illeszd be fent. Egész lejátszási lista is jó.'});
 const MISS=new Set();
 function t(s,p){if(!s)return'';let r=s;if(S.lang=='hu'){if(s in HU)r=HU[s];else MISS.add(s)}return p?r.replace(/\{(\w)\}/g,(m,k)=>p[k]??m):r}

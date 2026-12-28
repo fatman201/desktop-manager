@@ -49,12 +49,12 @@ const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'
 const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,hide:false,wid:true,dbl:false,lang:'hu',h12:false,
+ icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,dbl:false,lang:'hu',h12:false,
  ntOn:true,ntDue:true,dnd:false,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* the letters of the clock: name, font, whether the digits need their usual width */
 const CKF={auto:['As the style',''],modern:['Modern','Inter'],round:['Rounded','Nunito'],soft:['Soft','Outfit'],tall:['Tall','Oswald'],classic:['Classic','Playfair Display'],mono:['Typewriter','JetBrains Mono'],digital:['Digital','Orbitron'],hand:['Handwritten','Pacifico']};
 const ACC={auto:'Match the background',blue:216,purple:266,pink:332,red:4,orange:26,green:146,teal:180};
-const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left'],ckfont:Object.keys(CKF),ckw:['auto','100','300','500','800'],ckc:['auto','accent',...Object.keys(ACC).slice(1)],cke:['auto','plain','fade','glow'],ckl:['auto','line','stack'],ckp:['auto','top','mid','low']};
+const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left'],mus:['sp','yt'],ytrep:[0,1,2],ckfont:Object.keys(CKF),ckw:['auto','100','300','500','800'],ckc:['auto','accent',...Object.keys(ACC).slice(1)],cke:['auto','plain','fade','glow'],ckl:['auto','line','stack'],ckp:['auto','top','mid','low']};
 
 /* Accepts what any earlier version (or a backup file) saved and returns clean data. */
 function norm(o){
@@ -67,12 +67,14 @@ function norm(o){
  id=ids();N.apps=A('apps').map(x=>typeof x=='string'?{n:x}:x).map(x=>({id:id(x),n:str(x.n,80),u:Launcher.cleanUrl(x.u),l:Launcher.cleanLink(x.l),x:str(x.x,500),i:icon(x.i,str(x.n),'app'),ok:!!x.ok})).filter(x=>x.n);
  id=ids();N.links=A('links').map(x=>Array.isArray(x)?{n:x[0],u:x[1]}:x).map(x=>({id:id(x),n:str(x.n,80),u:Launcher.cleanUrl(x.u),i:icon(x.i,str(x.n),'globe')})).filter(x=>x.n&&x.u);
  id=ids();N.files=A('files').map(x=>({id:id(x),n:str(x.n,120),path:str(x.path,1000)})).filter(x=>x.n&&x.path);
+ id=ids();N.yt=A('yt').slice(0,300).map(x=>({id:id(x),k:x.k=='l'?'l':'v',y:str(x.y,70),n:str(x.n,200),a:str(x.a,100)})).filter(x=>/^[\w-]{11,70}$/.test(x.y));
  id=ids();N.ws=o.v>=2?A('ws').map(x=>({id:id(x),n:str(x.n,80),items:Array.isArray(x.items)?x.items.map(String):[]})).filter(x=>x.n):[['Work',['Editor','Mail']],['Study',['Browser']],['Relax',['Music','Games']]].map(([n,l])=>({id:uid(),n,items:N.apps.filter(a=>l.includes(a.n)).map(a=>a.id)}));
  /* first time in version 3: add the ready-made programs, or complete ones with the same name */
  if(first)for(const p of PRE){const a=N.apps.find(a=>a.n.toLowerCase()==p.n.toLowerCase());if(a){a.l=a.l||p.l;a.u=a.u||p.u;a.x=a.x||p.x}else N.apps.push({id:uid(),ok:false,...p})}
  /* settings */
  const D=DEF();for(const k in D)N[k]=typeof D[k]=='boolean'?(k in o?!!o[k]:D[k]):OPT[k]?(OPT[k].includes(o[k])?o[k]:D[k]):D[k];
  N.col=Object.values(C).includes(o.col)?o.col:C.Navy;N.shape=SHAPES.includes(o.shape)?o.shape:'Waves';N.dim=clamp(num(o.dim,0),0,80);N.cksize=clamp(Math.round(num(o.cksize,100)),50,150);N.glass=clamp(Math.round(num(o.glass,50)),0,100);
+ N.ytvol=clamp(Math.round(num(o.ytvol,70)),0,100);
  N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
  N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;
