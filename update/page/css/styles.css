@@ -1,4 +1,4 @@
-/* The six looks. Each one changes shapes, letters, icons and the dock on top of desktop.css. */
+/* The seven looks. Each one changes shapes, letters, icons and the dock on top of desktop.css. */
 /* ---- Glass petals: jelly icons, clear glass, round clock ---- */
 [data-c=petal]{--r:30px;--rb:16px}
 [data-c=petal] :is(.bigclock,.date,h1){font-family:Outfit,Inter,sans-serif}[data-c=petal] .bigclock{font-weight:300;letter-spacing:-.05em}
@@ -37,13 +37,22 @@
 [data-c=dunes] .bigclock{font-weight:200;letter-spacing:-.06em}[data-c=dunes] .orb{border-radius:22%}
 [data-c=dunes] #widget{align-content:start;padding-top:7vh}[data-c=dunes] #bar{border-radius:20px}
 [data-c=dunes] #widget .card{margin-top:18px}
+/* ---- Dunes: pebble icons, a warm engraved clock in the sky, ripples of the wind on windows and dock ---- */
+[data-c=sand]{--r:24px;--rb:14px;--rip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='36'%3E%3Cg fill='none' stroke='%23f3ae66' stroke-width='1.3'%3E%3Cpath stroke-opacity='0.085' d='M0 8c45 0 45 6 90 6s45-6 90-6'/%3E%3Cpath stroke-opacity='0.17' d='M0 16c45 0 45 7 90 7s45-7 90-7'/%3E%3Cpath stroke-opacity='0.255' d='M0 24c45 0 45 8 90 8s45-8 90-8'/%3E%3Cpath stroke-opacity='0.34' d='M0 32c45 0 45 9 90 9s45-9 90-9'/%3E%3C/g%3E%3C/svg%3E")}[data-c=sand].light{--rip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='36'%3E%3Cg fill='none' stroke='%23a4622c' stroke-width='1.3'%3E%3Cpath stroke-opacity='0.075' d='M0 8c45 0 45 6 90 6s45-6 90-6'/%3E%3Cpath stroke-opacity='0.15' d='M0 16c45 0 45 7 90 7s45-7 90-7'/%3E%3Cpath stroke-opacity='0.225' d='M0 24c45 0 45 8 90 8s45-8 90-8'/%3E%3Cpath stroke-opacity='0.3' d='M0 32c45 0 45 9 90 9s45-9 90-9'/%3E%3C/g%3E%3C/svg%3E")}
+[data-c=sand] :is(.date,h1,h2,.tb header){font-family:Outfit,Inter,sans-serif}[data-c=sand] .date{font-weight:500;letter-spacing:.01em}
+[data-c=sand] .bigclock{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.025em;line-height:1.08;padding-inline:.06em;background:linear-gradient(#fff9ee 22%,#f6c78c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 10px #0006)}
+[data-c=sand]:not(.dk) .bigclock{background-image:linear-gradient(var(--dink) 25%,#8f4f22);filter:drop-shadow(0 1px 8px #fff8)}
+[data-c=sand] .orb{border-radius:54% 46% 50% 50%/60% 56% 44% 40%}[data-c=sand] .orb>svg.g{width:70%;height:70%}
+[data-c=sand] #widget{align-content:start;padding-top:6vh}[data-c=sand] #widget .card{margin-top:22px}
+[data-c=sand] #bar{border-radius:30px 30px 22px 22px;padding:0 14px;background-image:var(--rip);background-position:50% 100%;background-repeat:repeat-x}[data-c=sand] :is([data-side=left],[data-side=right]) #bar{background-image:none;border-radius:26px;padding:12px 0}
+[data-c=sand] .win>.tb{background:var(--rip) 0 100%/180px 36px repeat-x}[data-c=sand] .win{border-radius:28px 28px 20px 20px}[data-c=sand] .win.full{border-radius:20px}
 /* phones keep one simple column */
 @media(max-width:699px){[data-c] #widget{display:grid;grid-template-columns:minmax(0,1fr);inset:auto;padding:8px 0;justify-items:center;text-align:center}[data-c] #widget .card{position:static;grid-area:auto;width:100%;margin-top:16px}[data-c=mist] #widget .bigclock{display:block;justify-self:center}[data-c=mist] #widget .date{justify-self:center}}
 
 /* dark mode: a soft shade behind desktop labels and the lock clock keeps white text readable */
 .dk #os::before{content:"";position:fixed;inset:0 auto 0 0;width:min(430px,34%);background:linear-gradient(90deg,#00000094,#0000007a 34%,#0003 72%,#0000);pointer-events:none}.dark #lock .ul{background:#0a0d16d6}
 /* the wallpaper moves, so white text also has its own soft shade: bright parts may drift behind it */
-@media(min-width:700px){.dk #widget::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(48% 40% at 50% 42%,#0000008c,#0006 45%,#0000)}[data-c=mist].dk #widget::before{background:radial-gradient(40% 52% at 34% 50%,#0000008c,#0006 50%,#0000)}[data-c=dunes].dk #widget::before{background:radial-gradient(48% 36% at 50% 20%,#0006,#0000)}[data-c=night].dk #widget::before{content:none}}
+@media(min-width:700px){.dk #widget::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(48% 40% at 50% 42%,#0000008c,#0006 45%,#0000)}[data-c=mist].dk #widget::before{background:radial-gradient(40% 52% at 34% 50%,#0000008c,#0006 50%,#0000)}html:is([data-c=dunes],[data-c=sand]).dk #widget::before{background:radial-gradient(48% 36% at 50% 20%,#0006,#0000)}[data-c=night].dk #widget::before{content:none}}
 .dk #lock{background:linear-gradient(#00000094,#0006 42%,#0000 66%,#0005)}
 .dk .lb{text-shadow:0 0 2px #000a,0 1px 6px #000a}
 
@@ -131,7 +140,7 @@ html:not([data-ckfont=auto]) .bigclock{transform:none;margin-top:0;letter-spacin
 [data-ckfont=modern] .bigclock{font-family:Inter,sans-serif;letter-spacing:-.045em!important}[data-ckfont=round] .bigclock{font-family:Nunito,Inter,sans-serif}[data-ckfont=soft] .bigclock{font-family:Outfit,Inter,sans-serif}[data-ckfont=tall] .bigclock{font-family:Oswald,Inter,sans-serif}[data-ckfont=classic] .bigclock{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}[data-ckfont=mono] .bigclock{font-family:"JetBrains Mono",Consolas,monospace;letter-spacing:-.07em!important}[data-ckfont=digital] .bigclock{font-family:Orbitron,Inter,sans-serif;font-size:clamp(60px,min(9.5vw,20vh),150px)}[data-ckfont=hand] .bigclock{font-family:Pacifico,cursive;padding-inline:.1em;line-height:1.5}
 html[data-ckw="100"] body .bigclock{font-weight:100}html[data-ckw="300"] body .bigclock{font-weight:300}html[data-ckw="500"] body .bigclock{font-weight:500}html[data-ckw="800"] body .bigclock{font-weight:800}
 html:not([data-ckc=auto]) .bigclock{color:var(--ckc)}
-html:is([data-c=drops]:not([data-ckc=auto])[data-cke=auto],[data-cke=fade]) .bigclock{color:transparent;background:linear-gradient(var(--ckc),color-mix(in srgb,var(--ckc) 58%,#0000));-webkit-background-clip:text;background-clip:text;text-shadow:none}
+html:is(:is([data-c=drops],[data-c=sand]):not([data-ckc=auto])[data-cke=auto],[data-cke=fade]) .bigclock{color:transparent;background:linear-gradient(var(--ckc),color-mix(in srgb,var(--ckc) 58%,#0000));-webkit-background-clip:text;background-clip:text;text-shadow:none}
 html:is([data-cke=plain],[data-cke=glow]) .bigclock{color:var(--ckc);background:none;filter:none;text-shadow:var(--dsh)}
 html[data-cke=glow] .bigclock{text-shadow:0 0 .06em color-mix(in srgb,var(--ckc) 70%,#0000),0 0 .22em color-mix(in srgb,var(--ckc) 75%,#0000),0 0 .5em color-mix(in srgb,var(--ckc) 50%,#0000)}
 html[data-ckl=stack] .bigclock{display:grid;line-height:.95}html[data-ckl=stack]:not([data-c=mist]) .bigclock{zoom:calc(var(--ckz,1)*.84)}html[data-ckl=line] .bigclock{display:block}html[data-c=drops][data-ckl=stack][data-ckfont=auto] .bigclock{line-height:.86;margin-top:.44em}
