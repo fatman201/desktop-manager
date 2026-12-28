@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.5';
+const VERSION='5.6';
 const CATS=[['look','Appearance','image'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -21,6 +21,8 @@ const SET=[
  {c:'desk',k:'wid',n:'Clock and important tasks',d:'The large clock on the desktop',w:'widget óra feladat'},
  {c:'desk',k:'side',n:'Taskbar position',d:'On a narrow screen it is always at the bottom',w:'tálca helye oldal',o:[['bottom','Bottom'],['top','Top'],['left','Left'],['right','Right']]},
  {c:'desk',n:'Open programs on the taskbar',d:'Windows of your programs, next to the windows of this desktop',w:'futó megnyitott programok alkalmazások ablakok tálca running apps',h:()=>runRow()},
+ {c:'desk',k:'sp',n:'Spotify panel',d:'A player at the side, laid out like the phone app, in the colors of the background',w:'zene lejátszó music player oldalsáv'},
+ {c:'desk',k:'spside',n:'Side of the Spotify panel',w:'zene bal jobb',o:[['right','Right'],['left','Left']]},
  {c:'desk',k:'clbar',n:'Claude button on the taskbar',d:'Next to the Start button',w:'claude gomb tálca'},
  {c:'desk',k:'hide',n:'Hide the taskbar automatically',d:'It returns when you point at, or tap, the edge of the screen',w:'elrejtés tálca autohide'},
  {c:'apps',n:'Windows app',w:'install telepítés exe program engedély permission indítás chrome',h:()=>winRow()},
@@ -40,7 +42,7 @@ const SET=[
  {c:'reset',n:'Reset settings',w:'alapértelmezett visszaállítás default',d:'Puts every setting back. Tasks, notes, files and apps stay.',h:()=>`<div><button data-act="rset">${ic('undo')}${t('Reset settings')}</button></div>`},
  {c:'reset',n:'Reset the desktop layout',w:'ikonok ablakok elrendezés layout windows',d:'Closes the windows and puts the icons back in order.',h:()=>`<div><button data-act="rlay">${ic('grid')}${t('Reset the desktop layout')}</button></div>`},
  {c:'reset',n:'Delete everything',w:'minden törlése gyári wipe factory',d:'Removes all tasks, notes, files, apps and settings from this browser.',h:()=>`<div><button class="hi" data-act="rall">${ic('trash')}${t('Delete everything')}</button></div>`},
- {c:'about',n:'Version and storage',w:'about névjegy verzió version',h:()=>`<dl><dt>${t('Name')}</dt><dd>Desktop manager prototype</dd><dt>${t('Version')}</dt><dd>${VERSION}</dd><dt>${t('Storage used')}</dt><dd>${used()}</dd><dt>${t('Program launcher')}</dt><dd>${Launcher.hostName?esc(Launcher.hostName):t('Browser: app links and web addresses only')}</dd></dl><p class="mute">${Launcher.hostName?t('This is an app inside Windows, not a real operating system. It starts programs, but its folders are its own, not the ones on your disk.'):t('This is a web page, not a real operating system. It can’t see your real files, run .exe programs or tell whether a program started.')}</p>`}];
+ {c:'about',n:'Version and storage',w:'about névjegy verzió version',h:()=>`<dl><dt>${t('Name')}</dt><dd>Desktop manager prototype</dd><dt>${t('Version')}</dt><dd>${VERSION}</dd><dt>${t('Storage used')}</dt><dd>${used()}</dd><dt>${t('Program launcher')}</dt><dd>${Launcher.hostName?esc(Launcher.hostName):t('Browser: app links and web addresses only')}</dd></dl><p class="mute">${Launcher.hostName?t('This is an app inside Windows, not a real operating system. It starts programs and shows the files of your computer. My files and Trash belong to this desktop only.'):t('This is a web page, not a real operating system. It can’t see your real files, run .exe programs or tell whether a program started.')}</p>`}];
 function used(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dm/.test(k))n+=k.length+localStorage.getItem(k).length}}catch(e){return t('Unknown')}return t('{n} KB of about 5000 KB',{n:Math.round(n/1024)})}
 const dsc=r=>Launcher.hostName&&r.dh||r.d;
 const setMatch=(r,q)=>fold([r.n,t(r.n),t(dsc(r)),r.w||'',(r.o||[]).map(o=>t(o[1])).join(' '),t(CATS.find(c=>c[0]==r.c)[1])].join(' ')).includes(q);

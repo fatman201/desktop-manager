@@ -8,7 +8,7 @@ let down=false,downAt=0;const later_=new Set(),flush_=()=>{const l=[...later_];l
 /* ---- redraw a part without losing focus, cursor or scroll ---- */
 function keep(box,html){
  const a=document.activeElement;let f='',sel=null;
- if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
+ if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text','pc','pcaddr','spq','spk'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
   const i=own&&`[data-id="${CSS.escape(own.dataset.id)}"]`;f=own==a?i+q:(i&&box.contains(own)?i+' ':'')+(q||(own?'':''));if(!q&&own!=a)f='';try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}}
  const at=[...box.querySelectorAll('[data-scroll]')].map(e=>e.scrollTop),top=box.scrollTop;
  /* removing a half changed field reports its change, which may redraw this box in between */
@@ -54,6 +54,7 @@ function closeMenu(back){if($('menu').hidden)return false;$('menu').hidden=true;
 function info(key){const[k,id]=key.split(/:(.*)/s);
  if(key=='trash')return{key,n:t('Trash'),i:'trash',full:S.fs.some(f=>f.del)};
  if(k=='sys')return SYS[id]?{key,n:t(SYS[id].n),i:SYS[id].i,bad:id!='claude'&&!WinApp.on}:null;
+ if(k=='pc')return{key,n:PC.name(key),i:PC.sign(key)=='folder'&&/\.[a-z0-9]{2,5}$/i.test(id)?guess(id,/\.(exe|lnk)$/i.test(id)?'app':/\.(jpe?g|png|gif|webp)$/i.test(id)?'image':'text'):PC.sign(key),x:{k:'pc'}};
  if(k=='win')return W[id]&&!W[id].hid?{key,n:t(W[id].n),i:W[id].i}:null;
  if(k=='app'){const x=find('apps',id);return x&&{key,n:x.n,i:x.i,bad:Launcher.plan(x)=='none',x}}
  if(k=='link'){const x=find('links',id);return x&&{key,n:x.n,i:x.i,x}}
@@ -62,7 +63,7 @@ function info(key){const[k,id]=key.split(/:(.*)/s);
 const badText=x=>x.key=='sys:explorer'?t('File Explorer opens only from the Windows app.'):x.key.startsWith('sys:')?t('This opens only from the Windows app.'):Launcher.hostName?t('{n}: no program set',{n:x.n}):t('{n}: can’t be started from a browser',{n:x.n});
 const find=(k,id)=>S[k].find(x=>x.id==id);
 function openKey(key){const[k,id]=key.split(/:(.*)/s);closePanels();if(k=='cal')return calGo(id);if(/^(app|sys|win|link|trash)$/.test(k))useKey(key);
- if(key=='trash')openWin('files',{dir:'trash'});else if(k=='sys')id=='claude'?openClaude():id=='explorer'?openExplorer():openPart(id);else if(k=='win')openWin(id);else if(k=='app')run(find('apps',id));else if(k=='link')Launcher.web(find('links',id).u);else if(k=='fs')fopen(id)}
+ if(key=='trash')openWin('files',{dir:'trash'});else if(k=='sys')id=='claude'?openClaude():id=='explorer'?openExplorer():openPart(id);else if(k=='pc')PC.open(id);else if(k=='win')openWin(id);else if(k=='app')run(find('apps',id));else if(k=='link')Launcher.web(find('links',id).u);else if(k=='fs')fopen(id)}
 
 /* ================= windows ================= */
 const els=new Map(),TS={};let active=null;
@@ -81,15 +82,16 @@ function drawWins(){for(const[id,e]of els)if(!win(id)){e.remove();els.delete(id)
    e.innerHTML='<div class="tb"></div><div class="body" data-body></div>'+['n','s','e','w','nw','ne','sw','se'].map(d=>`<i class="rz ${d}" data-rz="${d}"></i>`).join('');$('wins').append(e);els.set(w.id,e);drawBody(w)}
   place(w)}}
 function drawTitle(w){const e=els.get(w.id);if(e){keep(e.querySelector('.tb'),TB(w));e.setAttribute('aria-label',wtitle(w))}}
-function drawBody(w){const e=els.get(w.id);if(!e)return;drawTitle(w);keep(e.querySelector('.body'),V[w.app](w));if(w.app=='cal')calAfter(w)}
+function drawBody(w){const e=els.get(w.id);if(!e)return;drawTitle(w);keep(e.querySelector('.body'),V[w.app](w));if(w.app=='cal')calAfter(w);else if(w.app=='files'&&PC.is(w.a.dir))PC.after(w)}
 const top_=()=>S.wins.filter(w=>!w.min).sort((a,b)=>b.z-a.z)[0];
 function focusWin(id,grab){const w=win(id);if(!w)return;const z=Math.max(0,...S.wins.map(x=>x.z));w.min=false;if(w.z<z||!w.z)w.z=z+1;active=id;
  if(w.z>900){S.wins.sort((a,b)=>a.z-b.z).forEach((x,i)=>x.z=i+1)}
  S.wins.forEach(place);drawBar();saveSoon();if(grab&&!els.get(id).contains(document.activeElement))els.get(id).focus({preventScroll:true})}
-function openWin(app,a={}){if(!W[app])return;closePanels();
+function openWin(app,a={}){if(!W[app])return;closePanels();const plain_=!Object.keys(a).length;
  let w=W[app].one?S.wins.find(w=>w.app==app):app=='files'?S.wins.filter(w=>w.app=='files'&&(!a.dir||w.a.dir==a.dir)).sort((x,y)=>y.z-x.z)[0]:S.wins.find(w=>w.app==app&&w.a.id==a.id);
  if(w){Object.assign(w.a,a);if(Object.keys(a).length)drawBody(w)}
  else{const[aw,ah]=area(),g=S.geo[app],n=S.wins.length%6;let ww=Math.min(W[app].w,aw-24),hh=Math.min(W[app].h,ah-24);
+  if(app=='files'&&plain_)a={dir:'pc:'};   /* the computer comes first, as in Windows */
   w={id:uid(),app,a,...(g||{w:Math.max(280,ww),h:Math.max(200,hh),x:Math.round(clamp((aw-ww)/2+n*26-40,8,aw-ww)),y:Math.round(clamp((ah-hh)/2+n*22-40,8,ah-hh)),st:'n'}),z:0,min:false};
   if(g){const taken=S.wins.filter(x=>x.app==app).length;w.x+=taken*28;w.y+=taken*28}
   S.wins.push(w);drawWins();anim(els.get(w.id),[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],180)}
@@ -120,13 +122,13 @@ function drawDesk(){const keys=deskKeys(),n=narrow(),g=layout(keys);
  const all=S.tasks.filter(x=>!x.done&&(x.p==2||x.d&&x.d<=T(3))).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||b.p-a.p);
  const wid=S.wid?`<div id="widget"><p class="date">${long(T(),{weekday:'long',month:'long',day:'numeric'})}</p><div class="bigclock" data-clock="big">${bigClock()}</div><section class="card"><h2>${t('Important')}</h2><div>${all.slice(0,5).map(x=>task(x)).join('')||none(t('Nothing urgent. Tasks that are high priority or due within three days show up here.'))}</div>${all.length>5?`<button data-act="open" data-v="win:tasks">${t('See {n} more',{n:all.length-5})}</button>`:''}</section></div>`:'';
  $('icons').className='sz-'+S.icon+(n?' flow':'');
- keep($('icons'),wid+`<div class="grid">`+keys.map(k=>{const x=info(k),p=g.at[k];return`<button class="dico" data-ic="${k}" ${k=='trash'?'data-drop="trash"':x.x?.k=='dir'?`data-drop="${x.x.id}"`:''} style="${n?'':`left:${8+p.c*g.cw}px;top:${8+p.r*g.ch}px;`}width:${g.cw-8}px;height:${g.ch-8}px"${x.bad?` aria-description="${esc(badText(x))}"`:''}>${orb(x.i,x.bad?`<em>${ic('warn')}</em>`:x.full?'<em class="dot"></em>':'',x.n)}<span class="lb">${esc(x.n)}</span></button>`}).join('')+'</div>');Glass.soon()}
+ keep($('icons'),wid+`<div class="grid">`+keys.map(k=>{const x=info(k),p=g.at[k];return`<button class="dico" data-ic="${esc(k)}" ${k=='trash'?'data-drop="trash"':x.x?.k=='dir'?`data-drop="${x.x.id}"`:''} style="${n?'':`left:${8+p.c*g.cw}px;top:${8+p.r*g.ch}px;`}width:${g.cw-8}px;height:${g.ch-8}px"${x.bad?` aria-description="${esc(badText(x))}"`:''}>${orb(x.i,x.bad?`<em>${ic('warn')}</em>`:x.full?'<em class="dot"></em>':'',x.n)}<span class="lb">${esc(x.n)}</span></button>`}).join('')+'</div>');Glass.soon()}
 /* put an icon on the cell nearest to a point, or swap to the closest free one */
 function dropIcon(key,x,y){const r=$('icons').getBoundingClientRect(),g=GRID,c=clamp(Math.floor((x-r.left-8)/g.cw),0,g.cols-1),w=clamp(Math.floor((y-r.top-8)/g.ch),0,g.rows-1);moveIcon(key,c,w)}
 function moveIcon(key,c,r){const g=layout(deskKeys());for(const k in g.at)S.pos[k]={c:g.at[k].c,r:g.at[k].r};
  let best=null,bd=1e9;for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++){const u=g.used[i+','+j];if(u&&u!=key)continue;const d=(i-c)**2+(j-r)**2;if(d<bd){bd=d;best={c:i,r:j}}}
  if(best)S.pos[key]=best;save();drawDesk()}
-function sortDesk(){const rank=k=>k=='trash'?1:{win:0,sys:0,app:2,link:3,fs:4}[k.split(':')[0]];S.pos={};const l=deskKeys().sort((a,b)=>rank(a)-rank(b)||info(a).n.localeCompare(info(b).n,S.lang));const g=layout(l);for(const k in g.at)S.pos[k]={c:g.at[k].c,r:g.at[k].r};save();drawDesk()}
+function sortDesk(){const rank=k=>k=='trash'?1:{win:0,sys:0,app:2,link:3,pc:3,fs:4}[k.split(':')[0]];S.pos={};const l=deskKeys().sort((a,b)=>rank(a)-rank(b)||info(a).n.localeCompare(info(b).n,S.lang));const g=layout(l);for(const k in g.at)S.pos[k]={c:g.at[k].c,r:g.at[k].r};save();drawDesk()}
 const onDesk=k=>S.desk.includes(k),toggleDesk=k=>{if(onDesk(k)){S.desk=S.desk.filter(x=>x!=k);delete S.pos[k]}else S.desk.push(k);save();refresh()};
 function deskMenu(x,y){const sz=(v,n)=>({n:t(n),on:S.icon==v,f:()=>set('icon',v)});
  return[{n:t('New folder'),i:'folder',f:()=>newItem('dir','desk',x,y)},{n:t('New text file'),i:'text',f:()=>newItem('txt','desk',x,y)},{n:t('Paste'),i:'copy',dis:!CB,f:()=>paste('desk')},'-',sz('s','Small icons'),sz('m','Medium icons'),sz('l','Large icons'),'-',{n:t('Arrange icons'),i:'grid',dis:narrow(),f:sortDesk},{n:t('Clock and important tasks'),on:S.wid,f:()=>set('wid',!S.wid)},{n:t('Add app'),i:'plus',f:()=>editTile('apps')},{n:t('Change background'),i:'image',f:()=>openWin('settings',{cat:'look'})},{n:t('Settings'),i:'tune',f:()=>openWin('settings')}]}
@@ -142,7 +144,7 @@ const ampm=h=>S.lang=='hu'?(h<12?'de.':'du.'):h<12?'AM':'PM';
 function clock(d=new Date()){const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return S.h12?(S.lang=='hu'?`${ampm(h)} ${h%12||12}:${m}`:`${h%12||12}:${m} ${ampm(h)}`):`${String(h).padStart(2,'0')}:${m}`}
 function bigClock(){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');if(S.style=='mist')return`<span>${String(S.h12?h%12||12:h).padStart(2,'0')}</span><i>:</i><span>${m}${S.h12?`<small>${ampm(h)}</small>`:''}</span>`;return S.h12?`${h%12||12}:${m}<small>${ampm(h)}</small>`:clock(d)}
 function drawBar(){const n=S.log.filter(x=>!x.read).length,o=$('os');o.dataset.side=side();o.classList.toggle('hide',S.hide);$('bar').setAttribute('aria-label',t('Taskbar'));
- keep($('bar'),`<button class="ic go" data-act="start" aria-label="${t('Start menu')}" aria-expanded="${!$('start').hidden}">${ic('start')}</button>${S.clbar?`<button class="ic cla" data-act="claude" aria-label="${t('Open Claude')}">${ic('ask')}</button>`:''}<button class="srch" data-act="find" aria-label="${t('Search')}">${ic('search')}<span>${t('Search')}</span></button><div class="open" data-scroll>${S.wins.map(w=>`<button data-act="task" data-v="${w.id}" class="${w.min?'min':''}" aria-pressed="${active==w.id}" aria-label="${esc(wtitle(w))}">${orb(W[w.app].i)}<span class="cut">${esc(wtitle(w))}</span></button>`).join('')}</div><div class="open run" data-scroll>${Running.html()}</div><button class="ic bell" data-act="center" aria-label="${t('Notifications')}${n?', '+n:''}" aria-expanded="${!$('center').hidden}">${ic('bell')}${n?`<b>${n}</b>`:''}</button><button class="clk" data-act="open" data-v="win:cal" aria-description="${long(T(),{weekday:'long',year:'numeric',month:'long',day:'numeric'})}" aria-label="${t('Calendar')}"><b data-clock="bar">${clock()}</b><span>${long(T(),{month:'short',day:'numeric'})}</span></button><button class="sd" data-act="showdesk" aria-label="${t('Show desktop')}"></button>`);$('bar').querySelector('.open [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});Glass.soon()}
+ keep($('bar'),`<button class="ic go" data-act="start" aria-label="${t('Start menu')}" aria-expanded="${!$('start').hidden}">${ic('start')}</button>${S.clbar?`<button class="ic cla" data-act="claude" aria-label="${t('Open Claude')}">${ic('ask')}</button>`:''}<button class="srch" data-act="find" aria-label="${t('Search')}">${ic('search')}<span>${t('Search')}</span></button><div class="open" data-scroll>${S.wins.map(w=>`<button data-act="task" data-v="${w.id}" class="${w.min?'min':''}" aria-pressed="${active==w.id}" aria-label="${esc(wtitle(w))}">${orb(W[w.app].i)}<span class="cut">${esc(wtitle(w))}</span></button>`).join('')}</div><div class="open run" data-scroll>${Running.html()}</div><button class="ic mus" data-act="spot" aria-label="${t('Spotify panel')}" aria-pressed="${!$('sp').hidden}">${ic('music')}</button><button class="ic bell" data-act="center" aria-label="${t('Notifications')}${n?', '+n:''}" aria-expanded="${!$('center').hidden}">${ic('bell')}${n?`<b>${n}</b>`:''}</button><button class="clk" data-act="open" data-v="win:cal" aria-description="${long(T(),{weekday:'long',year:'numeric',month:'long',day:'numeric'})}" aria-label="${t('Calendar')}"><b data-clock="bar">${clock()}</b><span>${long(T(),{month:'short',day:'numeric'})}</span></button><button class="sd" data-act="showdesk" aria-label="${t('Show desktop')}"></button>`);$('bar').querySelector('.open [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});Glass.soon()}
 
 /* ================= Start menu and search ================= */
 let hits=[],hi=0,startQ='';
@@ -173,4 +175,4 @@ async function tryPin(){const i=$('pincode'),v=i.value;if(!v||waitEnd)return;if(
 function forgot(){if(waitEnd)return;waitEnd=Date.now()+30000}
 function pinTick(){if(!waitEnd||!$('perr'))return;const s=Math.ceil((waitEnd-Date.now())/1000);if(s>0){$('perr').textContent=t('The PIN is removed in {n} seconds.',{n:s});return}S.pin='';unlock();refresh();say(t('PIN removed. You can set a new one in Settings.'))}
 
-function refresh(){drawBar();drawDesk();S.wins.forEach(drawBody);drawWins();drawStart();drawCenter()}
+function refresh(){Music.sync();Music.draw();drawBar();drawDesk();S.wins.forEach(drawBody);drawWins();drawStart();drawCenter()}

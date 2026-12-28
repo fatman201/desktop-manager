@@ -156,6 +156,25 @@ const WinApp = (() => {
   const can = a => !!d && !/denied|unavailable/.test(perm) && !!(cleanFile(a.x) || a.l || KNOWN[fold(a.n)]);
   async function check() { const p = await d.permissions.state('full-access').catch(() => 'unavailable'); if (p != perm) { perm = p; refresh() } Running.sync(d, perm) }
 
+  /* opens a file the way a double click in Windows does */
+  async function openFile(p) {
+    const was = look(), used = lastUse;
+    try {
+      if (!await d.fs.exists(p)) throw err('missing');
+      if (/\.(exe|com|bat|cmd|msi|ps1|vbs|js|jse|wsf|wsh|hta|scr|pif|reg|lnk|url|cpl|msc)$/i.test(p)) {
+        /* explorer splits its argument at commas; the other way can't take a percent sign */
+        if (/,/.test(p)) { if (/%/.test(p)) throw err('', 'path'); await Promise.race([d.childProcess.exec(`start "" "${p}"`), nap(4000)]) } else await hand(p);
+      } else await d.shell.openPath(p);
+      bring(ANY, was, used);
+    } catch (e) { if (/^EPERM: (?!a program)/.test(e.message)) e.code = 'denied'; throw e } finally { check() }
+  }
+  /* an app link with an address in it, such as spotify:search:..., for a program that is installed */
+  async function openLink(u, exe) {
+    const was = look(), used = lastUse;
+    try { if (!await registered(u)) throw err('missing'); await hand(u); bring({ win: [exe] }, was, used) }
+    catch (e) { if (/^EPERM/.test(e.message)) e.code = 'denied'; throw e } finally { check() }
+  }
+
   function icon() {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 256);
     g.addColorStop(0, '#4a63c8'); g.addColorStop(1, '#141c3a'); x.fillStyle = g; x.beginPath(); x.roundRect(8, 8, 240, 240, 54); x.fill();
@@ -319,7 +338,7 @@ const WinApp = (() => {
 
   const api = {
     ready, trusted, trust, cleanFile, installed, report, install: null,
-    get on() { return !!d }, get perm() { return perm }, get inst() { return inst }, get os() { return os },
+    openFile, openLink, get desk() { return d }, get on() { return !!d }, get perm() { return perm }, get inst() { return inst }, get os() { return os },
     async setup(open) { const r = await api.install[open ? 'open' : 'request']().catch(() => 'failed'); inst = await api.install.state().catch(() => inst); refresh(); return r },
     async allow() { await d.permissions.request(['full-access']).catch(() => {}); await check() },
     async manage() { await d.permissions.manage().catch(() => {}); await check() },
