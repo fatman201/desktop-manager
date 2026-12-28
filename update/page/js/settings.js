@@ -1,7 +1,7 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.6';
-const CATS=[['look','Appearance','image'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
+const VERSION='5.7';
+const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
 /* c: category, k: saved setting, n: name, d: description, w: extra search words in both languages, o: choices, h: own content */
@@ -14,7 +14,19 @@ const SET=[
  {c:'look',n:'Accent color',w:'color szín kiemelőszín kék lila piros zöld narancs rózsaszín',h:()=>`<div class="accs">${Object.keys(ACC).map(k=>`<button data-act="setacc" data-v="${k}" aria-pressed="${k==S.acc}"><i style="background:${k=='auto'?'var(--auto)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='auto'?ACC.auto:k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
  {c:'look',n:'Dim background',w:'sötétítés fényerő brightness',h:()=>`<input type="range" data-dim min="0" max="80" value="${S.dim}" aria-label="${t('Dim background')}">`},
  {c:'look',k:'size',n:'Text size',w:'font betű méret nagy kicsi',o:[[.9,'Small'],[1,'Normal'],[1.15,'Large'],[1.3,'Largest']]},
+ {c:'look',k:'bub',n:'Bubble effect',d:'What the mouse points at grows a little, then goes back',w:'buborék nagyítás egér hover'},
  {c:'look',k:'motion',n:'Animations',d:'Flowing background and smooth transitions',w:'motion mozgás'},
+ {c:'clock',n:'Preview',w:'óra előnézet',h:()=>`<div class="ckprev" style="background-image:${esc(wallImg())}"><div class="bigclock" data-clock="big">${bigClock()}</div></div>`},
+ {c:'clock',n:'Letters',w:'óra betűtípus karakter font clock',h:()=>`<div class="prev ckf">${Object.entries(CKF).map(([k,[n,f]])=>`<button data-act="seg" data-k="ckfont" data-v="${k}" aria-pressed="${k==S.ckfont}"><i><b style="font-family:${f?`'${f}',`:''}Inter,sans-serif">10:09</b></i>${t(n)}</button>`).join('')}</div>`},
+ {c:'clock',n:'Clock size',w:'óra nagyság méret',h:()=>`<div class="row"><input type="range" data-ck min="50" max="150" step="5" value="${S.cksize}" aria-label="${t('Clock size')}"><span class="mute small">${S.cksize}%</span></div>`},
+ {c:'clock',k:'ckw',n:'Thickness',w:'óra vastagság vékony vastag',o:[['auto','As the style'],['100','Thin'],['300','Light weight'],['500','Medium'],['800','Bold']]},
+ {c:'clock',n:'Clock color',w:'óra szín',h:()=>`<div class="accs">${OPT.ckc.map(k=>`<button data-act="seg" data-k="ckc" data-v="${k}" aria-pressed="${k==S.ckc}"><i style="background:${k=='auto'?'var(--dink)':k=='accent'?'var(--accent)':`hsl(${ACC[k]} 85% 66%)`}"></i>${t(k=='auto'?'As the style':k=='accent'?'Accent color':k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
+ {c:'clock',k:'cke',n:'Effect',w:'óra stílus hatás ragyogás neon',o:[['auto','As the style'],['plain','Plain'],['fade','Fading'],['glow','Glowing']]},
+ {c:'clock',k:'ckl',n:'Hours and minutes',w:'óra elrendezés egymás alatt',o:[['auto','As the style'],['line','Side by side'],['stack','One above the other']]},
+ {c:'clock',k:'ckp',n:'Clock position',w:'óra helye fent lent középen',o:[['auto','As the style'],['top','Top'],['mid','Middle'],['low','Bottom']]},
+ {c:'clock',k:'cksec',n:'Show seconds',w:'óra másodperc'},
+ {c:'clock',k:'ckdate',n:'Show the date',w:'óra dátum nap'},
+ {c:'clock',k:'cktask',n:'Show important tasks',d:'The card under the clock',w:'óra feladat kártya'},
  {c:'desk',n:'Full screen',d:'Without a title bar, over the Windows taskbar',w:'teljes képernyő fullscreen kilépés tálca keret windows taskbar',h:()=>fullRow()},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
  {c:'desk',k:'dbl',n:'Open icons with a double click',d:'When off, one click opens them',w:'dupla kattintás egér mouse'},
@@ -44,6 +56,7 @@ const SET=[
  {c:'reset',n:'Reset settings',w:'alapértelmezett visszaállítás default',d:'Puts every setting back. Tasks, notes, files and apps stay.',h:()=>`<div><button data-act="rset">${ic('undo')}${t('Reset settings')}</button></div>`},
  {c:'reset',n:'Reset the desktop layout',w:'ikonok ablakok elrendezés layout windows',d:'Closes the windows and puts the icons back in order.',h:()=>`<div><button data-act="rlay">${ic('grid')}${t('Reset the desktop layout')}</button></div>`},
  {c:'reset',n:'Delete everything',w:'minden törlése gyári wipe factory',d:'Removes all tasks, notes, files, apps and settings from this browser.',h:()=>`<div><button class="hi" data-act="rall">${ic('trash')}${t('Delete everything')}</button></div>`},
+ {c:'about',n:'Update',w:'frissítés újraindítás új verzió update restart',h:()=>Upd.row()},
  {c:'about',n:'Version and storage',w:'about névjegy verzió version',h:()=>`<dl><dt>${t('Name')}</dt><dd>Desktop manager prototype</dd><dt>${t('Version')}</dt><dd>${VERSION}</dd><dt>${t('Storage used')}</dt><dd>${used()}</dd><dt>${t('Program launcher')}</dt><dd>${Launcher.hostName?esc(Launcher.hostName):t('Browser: app links and web addresses only')}</dd></dl><p class="mute">${Launcher.hostName?t('This is an app inside Windows, not a real operating system. It starts programs and shows the files of your computer. My files and Trash belong to this desktop only.'):t('This is a web page, not a real operating system. It can’t see your real files, run .exe programs or tell whether a program started.')}</p>`}];
 function used(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dm/.test(k))n+=k.length+localStorage.getItem(k).length}}catch(e){return t('Unknown')}return t('{n} KB of about 5000 KB',{n:Math.round(n/1024)})}
 const dsc=r=>Launcher.hostName&&r.dh||r.d;
