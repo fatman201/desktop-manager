@@ -1,7 +1,7 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.16';
-const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
+const VERSION='5.17';
+const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['game','Game mode','game'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
 /* c: category, k: saved setting, n: name, d: description, w: extra search words in both languages, o: choices, h: own content */
@@ -68,6 +68,11 @@ const SET=[
  {c:'time',k:'clkeep',n:'Keep copied texts for',d:'Pinned ones stay',w:'vágólap törlés',o:[[1,'1 day'],[7,'7 days'],[30,'30 days'],[0,'No limit']]},
  {c:'time',k:'scr',n:'Screen time',d:'Measures how long you use which program. Works only in the Windows app.',w:'képernyőidő gépidő mérés'},
  {c:'time',k:'stlim',n:'Tell me after this much time',d:'One message a day',w:'képernyőidő figyelmeztetés korlát limit',o:[[0,'Never'],[2,'2 hours'],[3,'3 hours'],[4,'4 hours'],[6,'6 hours'],[8,'8 hours']]},
+ {c:'game',k:'gm',n:'Game mode by itself',d:'When a game is in front. Works only in the Windows app.',w:'játék mód gaming fps automatikus'},
+ {c:'game',k:'gmbg',n:'Stop the moving background',d:'It starts again when you come back',w:'játék háttér mozgás'},
+ {c:'game',k:'gmnt',n:'Hold back messages',d:'You get them after the game. Timers and alarms still ring.',w:'játék értesítés némítás'},
+ {c:'game',k:'gmlow',n:'Give the game more room',d:'Widgets stop measuring, and this program lets others go first',w:'játék teljesítmény fps gyorsítás'},
+ {c:'game',n:'My games',d:'Which programs count as a game',w:'játékok lista',h:()=>`<div class="row wrap"><button data-act="open" data-v="win:game">${ic('game')}${t('Open game mode')}</button><button data-act="open" data-v="win:vol">${ic('vol')}${t('Volume by program')}</button></div>`},
  {c:'keys',n:'Keyboard shortcuts',w:'billentyű gyorsbillentyű hotkey ctrl alt',d:'Click one, then press the new keys. Escape cancels.',h:()=>`<div>${Object.keys(KN).map(k=>`<div class="item"><span class="t"><span>${t(KN[k])}</span></span><button class="kbd" data-act="rec" data-v="${k}">${RK==k?t('Press the keys'):keyName(S.keys[k])}</button></div>`).join('')}</div><div><button data-act="keysreset">${ic('undo')}${t('Default shortcuts')}</button></div>`},
  {c:'lock',n:'PIN code',w:'jelszó password zárolás',d:'Covers the screen from a glance. It does not encrypt your data.',h:()=>`<div class="row wrap">${S.pin?`<button data-act="setpin">${ic('lock')}${t('Change PIN')}</button><button data-act="nopin">${ic('trash')}${t('Remove PIN')}</button>`:`<button data-act="setpin">${ic('lock')}${t('Set a PIN')}</button>`}<button data-act="lock">${t('Lock now')}</button></div>`},
  {c:'lock',k:'lockStart',n:'Lock at startup',w:'induláskor zárolás'},

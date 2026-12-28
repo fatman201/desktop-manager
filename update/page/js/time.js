@@ -55,7 +55,7 @@ const Tmr=(()=>{
  /* ================= ringing ================= */
  /* the card is a second dialog, so it lies over the lock screen, and over an open question too */
  let Q=[];const box=()=>$('ring');
- function ring(o){Q.push({...o,since:Date.now()});play(true);WinApp.ping(S.locked?t(o.k=='t'?'Timer':'Alarm'):`${t(o.k=='t'?'Time is up':'Alarm')}: ${o.n}`);show()}
+ function ring(o){Q.push({...o,since:Date.now()});play(true);WinApp.ping(S.locked?t(o.k=='t'?'Timer':'Alarm'):`${t(o.k=='t'?'Time is up':'Alarm')}: ${o.n}`,true);show()}
  const miss=(k,n,at)=>{notify(k,{n,w:at_(at)},'win:time',[],{title:t('Missed'),stay:true,kind:'miss'+at})};
  function show(){const d=box();if(!Q.length){hush();if(d.open)d.close();return}
   d.innerHTML=Q.map((o,i)=>`<section>${orb(o.k=='t'?'timer':'bell')}<h2 class="cut">${esc(o.k=='t'?t('Time is up'):o.n)}</h2><b class="rt">${esc(o.k=='t'?o.n:clock())}</b><div class="row"><button data-act="${o.k=='t'?'tmagain':'tmsnooze'}" data-n="${i}">${ic(o.k=='t'?'plus':'moon')}<span>${o.k=='t'?t('1 more minute'):t('Snooze, {n} min',{n:S.tmsnz})}</span></button><button class="p" data-act="tmstop" data-n="${i}">${ic('check')}<span>${t('Stop')}</span></button></div></section>`).join('');

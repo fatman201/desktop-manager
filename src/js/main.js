@@ -2,7 +2,7 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.acts,...Use.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.acts,...Mixer.acts,...Game.acts,...Use.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
  open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
@@ -188,11 +188,12 @@ document.addEventListener('input',e=>{const g=e.target,d=g.dataset;if(!d)return;
  else if(d.glass!=null){S.glass=+g.value;paint();saveSoon()}
  else if(d.ck!=null){S.cksize=+g.value;g.nextElementSibling.textContent=g.value+'%';paint();saveSoon()}
  else if(d.tmv!=null){Tmr.setVol(+g.value);g.nextElementSibling.textContent=g.value+'%'}
+ else if(d.mxs!=null)Mixer.slide(g)
  else if(d.clq!=null)Clip.seek(winOf(g),g.value)
  else if(d.dim!=null){S.dim=+g.value;paint();saveSoon()}
  else if(d.ckf!=null){const q=fold(g.value);g.parentNode.querySelectorAll('label.ck').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none')}
  if(d.dr)draft(d.dr,g.value)});
-document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(d.alarm)Tmr.flip(d.alarm,g.checked);else if(d.tidy)Space.toggle(d.tidy,g.checked);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
+document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(d.gmx)Game.flip(d.gmx,g.checked);else if(d.alarm)Tmr.flip(d.alarm,g.checked);else if(d.tidy)Space.toggle(d.tidy,g.checked);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
 
 /* ---- bubble effect: a small thing grows more than a wide one, so each gains about the same few pixels (css: --bz) ---- */
 document.addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;for(let b=e.target.closest?.('button,.b,.item,.srw,.hit');b;b=b.parentElement?.closest('.item,.srw,.hit')){if(b.contains(e.relatedTarget))break;const w=Math.max(b.offsetWidth,b.offsetHeight);if(w)b.style.setProperty('--bz',(1+clamp(7/w,.012,.13)).toFixed(3))}});
@@ -207,7 +208,7 @@ window.addEventListener('launcher-host',()=>refresh());
 /* in the Windows app the wallpaper rests while another program is in front */
 /* the background comes to rest when another program has been in front for long. Asked by time: a click into YouTube's player takes the
    focus from this page although its window is still in front, and coming back to the player gives no event */
-let gone=0;const here=()=>{gone=0;Wall.rest(false)};window.addEventListener('focus',here);setInterval(()=>{if(!WinApp.on||document.hasFocus())here();else if(++gone>=45)Wall.rest(true)},1000);
+let gone=0;const here=()=>{gone=0;Wall.rest(Game.man&&S.gmbg)};window.addEventListener('focus',here);setInterval(()=>{if(!WinApp.on||document.hasFocus())here();else if(++gone>=45||Game.still)Wall.rest(true)},1000);
 let day=T(),wasNarrow=narrow();
 new ResizeObserver(()=>{if(D)return;drawDesk();S.wins.forEach(place);if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar()}}).observe($('desk'));
 window.addEventListener('resize',()=>{if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar();S.wins.forEach(place)}});

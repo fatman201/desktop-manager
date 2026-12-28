@@ -1,8 +1,8 @@
 'use strict';
 /* =====================================================================
-   WATCH: clipboard history and screen time.
+   WATCH: clipboard history and screen time, and the eyes of game mode.
 
-   One hidden PowerShell (js/psh.js) serves both, and runs only while one
+   One hidden PowerShell (js/psh.js) serves all, and runs only while one
    of them is switched on. Once a second it looks at
      the number Windows gives the clipboard; the text is read only when it
        changed. What a password manager marks as not for the history is
@@ -20,7 +20,18 @@ const Watch=(()=>{
  const EYE=String.raw`Add-Type -AssemblyName System.Windows.Forms;Add-Type -TypeDefinition ('using System;using System.Text;using System.Collections.Generic;using System.Diagnostics;using System.Runtime.InteropServices;
 public static class DmEye{
 [StructLayout(LayoutKind.Sequential)] struct LI{public uint s;public uint t;}
+[StructLayout(LayoutKind.Sequential)] struct RC{public int l,t,r,b;}
+[StructLayout(LayoutKind.Sequential)] struct MI{public int s;public RC m,w;public uint f;}
 delegate bool P(IntPtr h,IntPtr l);
+[DllImport(~user32.dll~)] static extern bool IsZoomed(IntPtr h);
+[DllImport(~user32.dll~)] static extern bool GetWindowRect(IntPtr h,out RC r);
+[DllImport(~user32.dll~)] static extern IntPtr MonitorFromWindow(IntPtr h,uint f);
+[DllImport(~user32.dll~)] static extern bool GetMonitorInfoW(IntPtr m,ref MI i);
+[DllImport(~user32.dll~,CharSet=CharSet.Unicode)] static extern int GetClassNameW(IntPtr h,StringBuilder s,int n);
+[DllImport(~shell32.dll~)] static extern int SHQueryUserNotificationState(out int s);
+[DllImport(~kernel32.dll~)] static extern IntPtr OpenProcess(uint a,bool i,uint p);
+[DllImport(~kernel32.dll~,CharSet=CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(IntPtr h,uint f,StringBuilder s,ref int n);
+[DllImport(~kernel32.dll~)] static extern bool CloseHandle(IntPtr h);
 [DllImport(~user32.dll~)] static extern uint GetClipboardSequenceNumber();
 [DllImport(~user32.dll~)] static extern IntPtr GetForegroundWindow();
 [DllImport(~user32.dll~)] static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
@@ -32,27 +43,33 @@ static Dictionary<uint,string[]> names=new Dictionary<uint,string[]>();static Di
 static Stopwatch W=Stopwatch.StartNew();static long last;
 static string Clean(string s){StringBuilder b=new StringBuilder();foreach(char c in s??~~)b.Append(char.IsControl(c)?(char)32:c);return b.ToString().Trim();}
 public static uint Seq(){return GetClipboardSequenceNumber();}
-static string[] Of(uint p){string[] r;if(names.TryGetValue(p,out r))return r;r=new string[]{~~,~~};try{using(Process q=Process.GetProcessById((int)p)){r[0]=Clean(q.ProcessName);try{r[1]=Clean(q.MainModule.FileVersionInfo.FileDescription);}catch(Exception){}}}catch(Exception){}if(names.Count>200)names.Clear();names[p]=r;return r;}
-public static string[] Who(){IntPtr h=GetForegroundWindow();if(h==IntPtr.Zero)return new string[]{~~,~~};uint p;GetWindowThreadProcessId(h,out p);string[] r=Of(p);
+static string[] Of(uint p){string[] r;if(names.TryGetValue(p,out r))return r;r=new string[]{~~,~~,~0~};try{string f=~~;IntPtr h=OpenProcess(0x1000,false,p);if(h!=IntPtr.Zero){StringBuilder b=new StringBuilder(1024);int n=1024;if(QueryFullProcessImageNameW(h,0,b,ref n))f=b.ToString();CloseHandle(h);}
+if(f!=~~){r[0]=Clean(System.IO.Path.GetFileNameWithoutExtension(f));string g=f.ToLowerInvariant();foreach(string d in new string[]{~\\steamapps\\common\\~,~\\epic games\\~,~\\riot games\\~,~\\gog games\\~,~\\gog galaxy\\games\\~,~\\ubisoft game launcher\\games\\~,~\\ea games\\~,~\\origin games\\~,~\\xboxgames\\~,~\\rockstar games\\~,~\\roblox\\~})if(g.Contains(d))r[2]=~1~;try{r[1]=Clean(FileVersionInfo.GetVersionInfo(f).FileDescription);}catch(Exception){}}
+else using(Process q=Process.GetProcessById((int)p))r[0]=Clean(q.ProcessName);}catch(Exception){}if(names.Count>200)names.Clear();names[p]=r;return r;}
+public static string[] Who(){IntPtr h=GetForegroundWindow();if(h==IntPtr.Zero)return new string[]{~~,~~,~0~};uint p;GetWindowThreadProcessId(h,out p);string[] r=Of(p);
 if(r[0]==~ApplicationFrameHost~){uint c=0;EnumChildWindows(h,delegate(IntPtr k,IntPtr l){uint q;GetWindowThreadProcessId(k,out q);if(q!=p){c=q;return false;}return true;},IntPtr.Zero);if(c!=0)r=Of(c);}return r;}
+public static string Front(){IntPtr h=GetForegroundWindow();string[] r=Who();int full=0,st=0;if(h!=IntPtr.Zero){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();RC a;MI i=new MI();i.s=40;if(z!=~Progman~&&z!=~WorkerW~&&!IsZoomed(h)&&GetWindowRect(h,out a)&&GetMonitorInfoW(MonitorFromWindow(h,2),ref i)&&a.l<=i.m.l&&a.t<=i.m.t&&a.r>=i.m.r&&a.b>=i.m.b)full=1;}if(SHQueryUserNotificationState(out st)!=0)st=0;return r[0]+U+r[1]+U+full+U+(st==3?1:0)+U+r[2];}
 static bool Here(){LI i=new LI();i.s=8;if(!GetLastInputInfo(ref i))return true;uint a=unchecked((uint)Environment.TickCount-i.t);if(a<300000)return true;uint o;return a<14400000&&CallNtPowerInformation(16,IntPtr.Zero,0,out o,4)==0&&(o&2)!=0;}
 public static void Tick(bool count){long n=W.ElapsedMilliseconds,d=n-last;last=n;if(!count||d<=0)return;if(d>5000)d=1000;if(!Here())return;string[] r=Who();if(r[0]==~~||r[0]==~LockApp~||r[0]==~LogonUI~||r[0]==~Idle~||r[0].EndsWith(~.scr~))return;long s;sum.TryGetValue(r[0],out s);sum[r[0]]=s+d;desc[r[0]]=r[1];}
 public static string Take(){StringBuilder o=new StringBuilder();foreach(KeyValuePair<string,long> k in sum){if(o.Length>0)o.Append(V);o.Append(k.Key).Append(U).Append(desc[k.Key]).Append(U).Append(k.Value);}sum.Clear();return o.ToString();}}' -replace '~',[string][char]34);
-$global:clip='0';$global:use='0';$global:seq=[DmEye]::Seq();$try=0;$n=0;
+$global:clip='0';$global:use='0';$global:game='0';$global:g='';$global:seq=[DmEye]::Seq();$try=0;$n=0;
+function Calm($v){$k='Normal';if($v -eq '1'){$k='BelowNormal'};$q=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$PID)).ParentProcessId;$l=@($q)+@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$q) | Where-Object {$_.Name -eq 'powershell.exe'} | ForEach-Object {$_.ProcessId});foreach($i in $l){try{(Get-Process -Id $i).PriorityClass=$k}catch{}}};
 function Copied{$d=[Windows.Forms.Clipboard]::GetDataObject();if(-not $d){return ''};if($d.GetDataPresent('ExcludeClipboardContentFromMonitorProcessing') -or $d.GetDataPresent('Clipboard Viewer Ignore')){return ''};
 if($d.GetDataPresent('CanIncludeInClipboardHistory')){$m=$d.GetData('CanIncludeInClipboardHistory');if($m -is [IO.Stream] -and $m.ReadByte() -eq 0){return ''}};if(-not $d.GetDataPresent('UnicodeText')){return ''};return [string]$d.GetData('UnicodeText')};
-function Run($a){if($a[1] -ne 'set'){throw 'unknown'};if($a[2] -eq '1' -and $global:clip -ne '1'){$global:seq=[DmEye]::Seq()};$global:clip=$a[2];$global:use=$a[3];return ''};
+function Run($a){if($a[1] -eq 'calm'){Calm $a[2];return ''};if($a[1] -ne 'set'){throw 'unknown'};if($a[2] -eq '1' -and $global:clip -ne '1'){$global:seq=[DmEye]::Seq()};$global:clip=$a[2];$global:use=$a[3];$global:game=$a[4];$global:g='';return ''};
 Say 'READY';$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();
 while($true){[DmEye]::Tick($use -eq '1');$n++;if($n -ge 10){$n=0;$o=[DmEye]::Take();if($o){Say ('U'+$o)}};
+if($game -eq '1'){$f=[DmEye]::Front();if($f -cne $g){$global:g=$f;Say ('G'+$f)}};
 if($clip -eq '1'){$q=[DmEye]::Seq();if($q -ne $seq){try{$x=Copied;$global:seq=$q;$try=0;if($x -and $x.Length -le 50000){Say ('C'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($x))+$u+[DmEye]::Who()[1])}}catch{$try++;if($try -gt 4){$global:seq=$q;$try=0}}}};
 if($t.Wait(1000)){$l=$t.Result;if($null -eq $l){break};$a=@($l.Split([char]31));try{$o=Run $a;Say ('R'+$a[0]+$u+'1'+$u+$o)}catch{Say ('R'+$a[0]+$u+'0'+$u+(Why $_))};$t=$r.ReadLineAsync()}}`;
- let p=null,sent='',busy=false,next=0,fails=0;const want=()=>WinApp.on&&WinApp.perm=='granted'&&(S.clip||S.scr);
+ let p=null,sent='',busy=false,next=0,fails=0;const want=()=>WinApp.on&&WinApp.perm=='granted'&&(S.clip||S.scr||S.gm);let calm_=false;
  function line(l){if(l[0]=='C'){const[b,who]=l.slice(1).split('\x1f');try{Clip.add(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))),who||'')}catch(e){}}
+  else if(l[0]=='G'){const[e,n,f,x,g]=l.slice(1).split('\x1f');Game.see({e,n,full:f=='1',d3d:x=='1',dir:g=='1'})}
   else if(l[0]=='U')Use.add(l.slice(1).split('\x1e').map(r=>r.split('\x1f')).filter(r=>r[0]&&+r[2]>0&&+r[2]<6e4))}
- async function sync(){if(!want()){if(p&&!busy){p.stop();p=null;sent=''}return}const f=[S.clip?1:0,S.scr?1:0];if(busy||p?.on&&sent==f.join()||Date.now()<next)return;busy=true;
+ async function sync(){if(!want()){if(p&&!busy){p.stop();p=null;sent='';Game.see(null)}return}const f=[S.clip?1:0,S.scr?1:0,S.gm?1:0];if(busy||p?.on&&sent==f.join()||Date.now()<next)return;busy=true;
   try{p||=Psh(EYE,{line,gone(){sent=''}});await p.ask('set',f,20000);sent=f.join();fails=0}catch(e){sent='';next=Date.now()+Math.min(6e5,1e4*2**fails++)}busy=false}
  setInterval(sync,1000);
- return{sync,script:()=>PSH_BASE+EYE,get on(){return!!p?.on},reread(){Clip.reread();Use.reread()}}
+ return{sync,script:()=>PSH_BASE+EYE,calm(v){if(v==calm_)return;calm_=v;if(p?.on)p.ask('calm',[v?1:0],20000).catch(()=>{})},get on(){return!!p?.on},reread(){Clip.reread();Use.reread()}}
 })();
 /* shown instead of the content while Windows may not be asked, or while the user has not switched it on */
 const watchAsk=(o,k,title,text)=>PC.kit.ready()?`<div class="szw">${orb(o)}<h2>${t(title)}</h2><p class="mute">${t(text)}</p><button class="p" data-act="wton" data-v="${k}">${ic('check')}<span>${t('Switch on')}</span></button></div>`:`<div class="empty">${t('This needs the permission to start programs.')}<div class="row" style="margin-top:12px"><button class="p" data-act="${WinApp.perm=='denied'?'wman':'wallow'}">${ic('check')}${t(WinApp.perm=='denied'?'Permissions':'Allow')}</button></div></div>`;

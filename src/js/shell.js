@@ -8,7 +8,7 @@ let down=false,downAt=0;const later_=new Set(),flush_=()=>{const l=[...later_];l
 /* ---- redraw a part without losing focus, cursor or scroll ---- */
 function keep(box,html){
  const a=document.activeElement;let f='',sel=null;
- if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text','pc','pcaddr','spq','spk','spvol','ytq','ytk','ytvol','wgq','tidy','clq','tmv','alarm'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
+ if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text','pc','pcaddr','spq','spk','spvol','ytq','ytk','ytvol','wgq','tidy','clq','tmv','alarm','mxs','gmx'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
   const i=own&&`[data-id="${CSS.escape(own.dataset.id)}"]`;f=own==a?i+q:(i&&box.contains(own)?i+' ':'')+(q||(own?'':''));if(!q&&own!=a)f='';try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}}
  const at=[...box.querySelectorAll('[data-scroll]')].map(e=>e.scrollTop),top=box.scrollTop;
  /* removing a half changed field reports its change, which may redraw this box in between */
@@ -29,7 +29,7 @@ const say=(m,undo)=>toast(m,{kind:'say',ms:undo?7000:3500,acts:undo?[{n:t('Undo'
 
 /* ---- notifications: kept in the list even when pop-ups are off ---- */
 function notify(k,p={},go='',acts=[],o={}){if(!S.ntOn)return;S.log.unshift({id:uid(),k,p,go,at:Date.now(),read:false});S.log.length=Math.min(S.log.length,50);save();drawBar();drawCenter();
- if(!S.dnd)toast(t(k,p),{title:t('Notification'),kind:'n'+k.length,ms:9000,...o,acts:[...(go?[{n:t('Open'),p:1,f:()=>openKey(go)}]:[]),...acts]})}
+ if(!Game.hold()&&!S.dnd)toast(t(k,p),{title:t('Notification'),kind:'n'+k.length,ms:9000,...o,acts:[...(go?[{n:t('Open'),p:1,f:()=>openKey(go)}]:[]),...acts]})}
 
 /* ---- dialogs ---- */
 let form;
@@ -82,7 +82,7 @@ function drawWins(){for(const[id,e]of els)if(!win(id)){e.remove();els.delete(id)
    e.innerHTML='<div class="tb"></div><div class="body" data-body></div>'+['n','s','e','w','nw','ne','sw','se'].map(d=>`<i class="rz ${d}" data-rz="${d}"></i>`).join('');$('wins').append(e);els.set(w.id,e);drawBody(w)}
   place(w)}}
 function drawTitle(w){const e=els.get(w.id);if(e){keep(e.querySelector('.tb'),TB(w));e.setAttribute('aria-label',wtitle(w))}}
-function drawBody(w){const e=els.get(w.id);if(!e)return;drawTitle(w);keep(e.querySelector('.body'),V[w.app](w));if(w.app=='cal')calAfter(w);else if(w.app=='files'&&PC.is(w.a.dir))PC.after(w);else if(w.app=='space')Space.after(w);else if(w.app=='time')Tmr.after(w)}
+function drawBody(w){const e=els.get(w.id);if(!e)return;drawTitle(w);keep(e.querySelector('.body'),V[w.app](w));if(w.app=='cal')calAfter(w);else if(w.app=='files'&&PC.is(w.a.dir))PC.after(w);else if(w.app=='space')Space.after(w);else if(w.app=='time')Tmr.after(w);else if(w.app=='vol')Mixer.after(w)}
 const top_=()=>S.wins.filter(w=>!w.min).sort((a,b)=>b.z-a.z)[0];
 function focusWin(id,grab){const w=win(id);if(!w)return;const z=Math.max(0,...S.wins.map(x=>x.z));w.min=false;if(w.z<z||!w.z)w.z=z+1;active=id;
  if(w.z>900){S.wins.sort((a,b)=>a.z-b.z).forEach((x,i)=>x.z=i+1)}

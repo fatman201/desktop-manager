@@ -327,7 +327,7 @@ const WinApp = (() => {
   }
   /* a message of Windows itself, for reminders while another program is in front */
   const notes = () => d ? d.permissions.state('notifications').catch(() => 'unavailable') : Promise.resolve('unavailable');
-  async function ping(body) { if (d && (document.hidden || !document.hasFocus()) && await notes() == 'granted') await d.notification.show({ body: String(body).slice(0, 300) }).catch(() => {}) }
+  async function ping(body, always) { if (Game.quiet && !always) return; if (d && (document.hidden || !document.hasFocus()) && await notes() == 'granted') await d.notification.show({ body: String(body).slice(0, 300) }).catch(() => {}) }
 
   const ready = (async () => {
     let q = null; try { q = await window.claude?.use?.('desktop') } catch (e) {} if (!q) return;

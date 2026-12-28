@@ -194,8 +194,8 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  /* ---- once a second: values that change by themselves ---- */
  let day_='',min_='';
  setInterval(()=>{if(shut())return;const now=Date.now(),c=city();
-  if((on('wx')||S.wgwxl||S.wauto=='wx')&&S.wcity&&can()&&now>=next&&!busy)load();
-  if(on('pc')&&now>=due_&&!D&&!covered()){due_=now+(document.hasFocus()?2000:4000);measure()}
+  if((on('wx')||S.wgwxl||S.wauto=='wx')&&S.wcity&&can()&&now>=next&&!busy&&!Game.low)load();
+  if(on('pc')&&now>=due_&&!D&&!covered()&&!Game.low){due_=now+(document.hasFocus()?2000:4000);measure()}
   if(on('mus')&&el('mus')&&!down)music();
   const m=clock();if(m!=min_){min_=m;if(on('cal')&&el('cal')&&!down)put_('cal',calendar());if(on('wx')&&el('wx')&&!down)DRAW.wx()}},1000);
  /* the clock has another width once its letters have arrived */
@@ -207,5 +207,5 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   wgnotes(e){const r=e.getBoundingClientRect(),n=theNote();menu(r.left,r.bottom+4,[...sorted().slice(0,10).map(x=>({n:noteName(x),on:x==n,f:()=>{S.wgn=x.id;save();note()}})),'-',{n:t('Open notes'),i:'note',f:openNote}])},
   wgnew(){const n={id:uid(),title:'',body:'',pin:false,at:Date.now()};S.notes.push(n);S.wgn=n.id;save();refresh();el('note')?.querySelector('textarea')?.focus()},
   wgpanel:panel,wgmus(e){const v=e.dataset.v;if(yt()){panel();Yt.acts['yt'+v]()}else Music.acts['sp'+v]();music()}};
- return{lookRow,redo(k){if(on(k)&&el(k))DRAW[k]()},sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
+ return{lookRow,pause(){mon?.stop()},redo(k){if(on(k)&&el(k))DRAW[k]()},sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
 })();

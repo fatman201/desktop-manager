@@ -17,7 +17,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[
    w = colored tile, white sign   l = light tile, colored sign   d = bright tile, dark sign   k = dark tile, bright sign
    js/look.js turns these into colors and pulls the hues a little toward the wallpaper. */
 const HUES={check:[22,'w',86],cal:[356,'l',74],note:[47,'d',94],folder:[207,'w',78],calc:[225,'k',10,28],grid:[268,'l',66],users:[334,'l',70],layers:[166,'d',62],tune:[218,'w',13],trash:[220,'l',9],text:[218,'l',70],image:[14,'d',88],desk:[196,'d',74],download:[142,'k',40],drive:[184,'w',80],ask:[322,'w',62],
- chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],pie:[78,'d',78],timer:[36,'k',36],bell:[52,'l',82],clip:[256,'l',74],hour:[300,'w',56],
+ chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],pie:[78,'d',78],timer:[36,'k',36],bell:[52,'l',82],clip:[256,'l',74],hour:[300,'w',56],vol:[8,'d',84],
  a0:[14,'w',70],a1:[196,'w',84],a2:[48,'k',30],a3:[282,'l',62],a4:[160,'w',64],a5:[250,'d',86],a6:[340,'d',84],a7:[92,'k',36],a8:[24,'l',82],a9:[300,'k',34]};
 const orbVars=n=>`--c:var(--i-${n});--g:var(--g-${n});--h:var(--h-${n})`;
 /* a program without a sign of its own gets its first letter, in a color that belongs to its name */
@@ -38,7 +38,9 @@ const W={
  settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1},
  space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'},   /* js/space.js */
  time:{n:'Timer and alarm',i:'timer',w:600,h:600,one:1,s:'időzítő ébresztő stopper visszaszámláló óra timer alarm stopwatch countdown'},   /* js/time.js */
- clip:{n:'Clipboard history',i:'clip',w:560,h:620,one:1,s:'vágólap előzmények másolás beillesztés clipboard copy paste'},use:{n:'Screen time',i:'hour',w:640,h:680,one:1,s:'képernyőidő gépidő használat statisztika screen time usage'}};   /* js/watch.js */
+ clip:{n:'Clipboard history',i:'clip',w:560,h:620,one:1,s:'vágólap előzmények másolás beillesztés clipboard copy paste'},use:{n:'Screen time',i:'hour',w:640,h:680,one:1,s:'képernyőidő gépidő használat statisztika screen time usage'},   /* js/watch.js */
+ vol:{n:'Volume by program',i:'vol',w:520,h:620,one:1,s:'hangerő keverő némítás hang program volume mixer sound mute'},   /* js/mixer.js */
+ game:{n:'Game mode',i:'game',w:560,h:680,one:1,s:'játék mód gaming fps game mode'}};   /* js/game.js */
 /* App links are the ones these programs register on Windows. Chrome registers none. */
 const PRE=[{n:'Discord',i:'chat',l:'discord://',u:'https://discord.com/app',x:''},{n:'Steam',i:'game',l:'steam://open/main',u:'https://store.steampowered.com/',x:''},{n:'Chrome',i:'globe',l:'',u:'',x:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'},{n:'Spotify',i:'music',l:'spotify:',u:'https://open.spotify.com/',x:''},{n:'VS Code',i:'code',l:'vscode://',u:'https://vscode.dev/',x:''}];
 /* shortcuts to things outside this page: Windows' own File Explorer and the Claude app */
@@ -53,7 +55,7 @@ const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Al
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
  icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
- ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
+ ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* what a saved look holds: js/looks.js */
 const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','ckdate','cktask','wid','wauto','wtm','wwx','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
 const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus','tim','scr'];
@@ -80,6 +82,7 @@ function norm(o){
  id=ids();N.tmr=A('tmr').slice(0,8).map(x=>({id:id(x),n:str(x.n,60),ms:clamp(num(x.ms,0),0,359999e3),end:Math.max(0,num(x.end,0)),left:Math.max(0,num(x.left,0))})).filter(x=>x.ms>=1000&&(x.end||x.left));
  id=ids();N.alm=A('alm').slice(0,30).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)).map(x=>({id:id(x),t:x.t,n:str(x.n,60),d:[0,1,2,3,4,5,6].filter(i=>Array.isArray(x.d)&&x.d.includes(i)),on:!!x.on,at:Math.max(0,num(x.at,0)),z:Math.max(0,num(x.z,0))}));
  {const w=o.sw&&typeof o.sw=='object'?o.sw:{};N.sw={at:clamp(num(w.at,0),0,Date.now()),acc:Math.max(0,num(w.acc,0)),laps:(Array.isArray(w.laps)?w.laps:[]).slice(0,99).map(v=>num(v,0))}}
+ id=ids();{const seen=new Set();N.gms=A('gms').slice(0,60).map(x=>({id:id(x),e:str(x.e,80).toLowerCase(),n:str(x.n,80)||str(x.e,80),on:x.on!==false})).filter(x=>x.e&&!seen.has(x.e)&&seen.add(x.e))}   /* js/game.js */
  id=ids();N.ws=o.v>=2?A('ws').map(x=>({id:id(x),n:str(x.n,80),items:Array.isArray(x.items)?x.items.map(String):[]})).filter(x=>x.n):[['Work',['Editor','Mail']],['Study',['Browser']],['Relax',['Music','Games']]].map(([n,l])=>({id:uid(),n,items:N.apps.filter(a=>l.includes(a.n)).map(a=>a.id)}));
  /* first time in version 3: add the ready-made programs, or complete ones with the same name */
  if(first)for(const p of PRE){const a=N.apps.find(a=>a.n.toLowerCase()==p.n.toLowerCase());if(a){a.l=a.l||p.l;a.u=a.u||p.u;a.x=a.x||p.x}else N.apps.push({id:uid(),ok:false,...p})}
