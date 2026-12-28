@@ -1,5 +1,5 @@
 {
- "version": "5.17",
+ "version": "5.18",
  "shell": 1,
  "files": {
   "css/desktop.css": "89663c1580ab0fea6b0375f6c7339591bc02189fd11c9f413e5f08a183739685",
@@ -37,13 +37,13 @@
   "js/psh.js": "577ed47548819ee6e3399d3e06fa6049b042bfc2ceb71b6840f004afe339025b",
   "js/running.js": "e033ff7c07ab27ba33c6a62e4ed80d9f305b44f75a0336aae02f541a662db321",
   "js/search.js": "6786a8bb48d1f8ffc2e081e2923cf91e7cf49158b81f637009d17ae8c76f9981",
-  "js/settings.js": "fa05aa7086015fc38ee26f5557252a9c2a28c2c8fdf7507fec48df4e9777bd21",
+  "js/settings.js": "44e10198443af39a92a855cef25bf08bc91e20a7a8686964f523ac6cbbdb6187",
   "js/shell.js": "fc60cb324f71d30a5990f858f4d7440b5e3e7fd00fbbc4e52de694aff1d881f7",
   "js/space.js": "be808e7bc56eb3ebfe25be2b81e95c9ae0b38a44518b26f0291d5114e6e5542a",
   "js/spotify.js": "9cca281308843baad1ac646703c2a2bf71b4636b16efae346d8f5e2b16036133",
   "js/tick.js": "546af7e96f8ec420fce24890b1297d883f346d295b3e66f084406a4833fbf9e8",
   "js/time.js": "d487958f4a4933cbb29d2b7cd5f4f6186aa4f6fff4a22904071a5bacb3fcd792",
-  "js/update.js": "ff42f3fac0c31f1bc091fb3ffd6d3eddfe9ecf3a0f7b239da12265be199d9283",
+  "js/update.js": "61e18b3a9cf03ba62525524a418c500968e9dbbeb2966e4715c52eaa4781fc01",
   "js/wall.js": "733106b9994d5d05103be45f6b40a633b639677c6c0af518a6e3b2c368348d8f",
   "js/watch.js": "011a40fd7bfb675e02af6d7aa62dc3721e1122f9b43160e57412ce378309bf9f",
   "js/widgets.js": "81062f9236cc9a9bb64c75e50958c1273af0e9311c60d31c33aeae6dd2463555",

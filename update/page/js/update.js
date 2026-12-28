@@ -8,6 +8,9 @@
    gets the files at once, puts them where the program expects them, and
    offers the restart. The program checks every file again before use.
 
+   The address may give an older list for some minutes. A version that the
+   program has got already is offered even then.
+
    EXE is switched on by program/build.py: only the installed program has
    something to update. In a browser the button shows a sample.
    ===================================================================== */
@@ -21,7 +24,8 @@ function Sha($b){$h=[Security.Cryptography.SHA256]::Create();try{([BitConverter]
 function State{try{[IO.File]::ReadAllText($state)|ConvertFrom-Json}catch{$null}};
 function Newer($a,$b){([version]$a).CompareTo([version]$b) -gt 0};
 function Get2($now){if(-not (Test-Path -LiteralPath $own)){throw 'missing'};$m=$utf.GetString((Load 'update.json'))|ConvertFrom-Json;$n=[string]$m.version;if($n -notmatch '^\d+(\.\d+){1,2}$'){throw 'list'};
-if(-not (Newer $n $now)){return 'none'};$s=State;$bad=@();if($s -and $s.bad){$bad=@($s.bad)};if($bad -contains $n){return 'none'};if([int]$m.shell -gt 1){return ('shell'+$u+$n)};
+$s=State;$bad=@();if($s -and $s.bad){$bad=@($s.bad)};$has='';if($s -and [string]$s.use -match '^\d+(\.\d+){1,2}$' -and (Newer $s.use $now) -and -not ($bad -contains $s.use) -and (Test-Path -LiteralPath (Join-Path (Join-Path $dir $s.use) 'files.json'))){$has=[string]$s.use};
+if($has -and -not (Newer $n $has)){return ('ready'+$u+$has)};if(-not (Newer $n $now)){return 'none'};if($bad -contains $n){return 'none'};if([int]$m.shell -gt 1){return ('shell'+$u+$n)};
 $to=Join-Path $dir $n;if($s -and $s.use -eq $n -and (Test-Path -LiteralPath (Join-Path $to 'files.json'))){return ('ready'+$u+$n)};
 $l=@($m.files.PSObject.Properties);if($l.Count -gt 80 -or -not ($l|Where-Object{$_.Name -eq 'index.html'})){throw 'list'};
 $new=Join-Path $dir ($n+'.new');if(Test-Path -LiteralPath $new){Remove-Item -LiteralPath $new -Recurse -Force};
@@ -46,6 +50,6 @@ function Run($a){switch($a[1]){'get'{if($a[2] -notmatch '^\d+(\.\d+){1,2}$'){thr
  const text=()=>!EXE&&!state?t('Shows how the program updates. A browser always has the newest version.'):going?t('Restarting…'):state=='look'?t('Looking for a new version…'):state=='ready'?t('Version {n} is ready. It takes a few seconds.',{n:next}):state=='new'?t('You have the newest version.'):state=='net'?t('The update could not be reached. Check the internet connection.'):WHY[state]?t(WHY[state]):t('Looks for updates by itself, too.');
  const row=()=>`<p class="mute small">${esc(text())}</p><div>${state=='ready'?`<button class="p" data-act="updgo" ${going?'disabled':''}>${ic('restart')}${t('Update and restart')}</button>`:`<button data-act="updlook" ${busy?'disabled':''}>${ic('restart')}${t('Look for updates')}</button>`}</div>`;
  const bar=()=>state=='ready'?`<button class="ic upd" data-act="updgo" aria-label="${t('Update and restart')}" title="${t('Update and restart')}">${ic('restart')}</button>`:'';
- if(EXE){setTimeout(look,40000);setInterval(look,3600e3)}
+ if(EXE){setTimeout(look,40000);setInterval(()=>Game.on||look(),12e5)}
  return{row,bar,look,script:()=>PSH_BASE+PS+PSH_LOOP,acts:{updlook:()=>look(true),updgo:()=>restart()},get state(){return state}}
 })();
