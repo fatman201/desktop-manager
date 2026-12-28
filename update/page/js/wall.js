@@ -154,7 +154,7 @@ const Wall=(()=>{
   return mix(c,C[5],.45*exp(-15.*dot(q-vec2(.50,-.46),q-vec2(.50,-.46))));}
  void main(){A=1.1/R.y;vec2 p=gl_FragCoord.xy/R;vec3 c=K<.5?silk(p):K<1.5?petal(p):K<2.5?night(p):K<3.5?drops(p):K<4.5?mist(p):K<5.5?dunes(p):K<6.5?ribbon(p):K<7.5?glow(p):sand(p);
   gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/200.,1.);}`;
- let cv=null,gl=null,U={},now=null,to=null,from=null,t0=0,move=false,clock=0,last=0,prev=0,raf=0,bad=false,kind=0,slow=0,seenN=0,rough=0,lost=0,tired=false,rest=false,tmb={},fb=null;
+ let cv=null,gl=null,U={},now=null,to=null,from=null,t0=0,move=false,clock=0,last=0,prev=0,raf=0,bad=false,kind=0,slow=0,seenN=0,rough=0,rate=1,lost=0,tired=false,rest=false,tmb={},fb=null;
  /* the longest side of the moving picture. It starts sharp and goes down only if this computer can't keep up, which is remembered for a week */
  const RES=[2560,1920,1440,960,640],FAST=12,CALM=32;/* at least so many ms between two pictures: every frame of a usual screen, or about 30 in a second */let ri=0,late=0,pace=FAST;
  const keepRes=()=>put('dm-wall',ri||pace!=FAST?JSON.stringify({r:ri,p:pace==FAST?0:1,at:Date.now()}):null),full=()=>Math.max(innerWidth,innerHeight)*(devicePixelRatio||1);
@@ -176,16 +176,16 @@ const Wall=(()=>{
  function small(a,b){if(!fb||fb.a!=a||fb.b!=b){const T=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,T);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,a,b,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T,0);fb={a,b,f,p:new Uint8Array(a*b*4),i:new ImageData(a,b),k:'',at:0}}gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);paint_(a,b)}
  const mark=()=>[kind,to,!from,move?'':clock,innerWidth,innerHeight].join();
  function paint_(w,h){gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,40+clock);gl.uniform3fv(U.C,new Float32Array(now.slice(0,18)));gl.uniform1f(U.L,now[18]);gl.uniform1f(U.K,kind);gl.drawArrays(gl.TRIANGLES,0,3)}
- const seen=()=>!document.hidden&&!rest&&cv?.isConnected;
+ const seen=()=>!document.hidden&&cv?.isConnected;
  function tick(ms){raf=0;if(!gl||!seen())return;let more=true;
   /* on a slow computer: draw it less often, then smaller, and in the end keep it still */
-  if(move&&!from&&ms-prev<3000){const g=ms-prev;slow+=Math.min(500,g);if(g>30)rough++;if(++seenN>=60||slow>5000){const avg=slow/seenN,uneven=rough/seenN;/* uneven frames are seen as twitching even when their average is still good */if(pace==FAST){if(avg>25||uneven>.12){if(++late>1||avg>60){late=0;pace=CALM;keepRes()}}else late=0}else if(ri<2&&full()>1440&&(avg>25||uneven>.12)){if(++late>1||avg>60){late=0;smaller(2)}}else if(avg>40){if(!Glass.lighter()){if(ri<4)smaller(4);else{move=false;tired=true;size()}}}else late=0;slow=seenN=rough=0}}prev=ms;
-  if(ms-last>=pace){if(move)clock+=Math.min(.1,(ms-last)/1000);last=ms;more=draw()}if(more||move)raf=requestAnimationFrame(tick)}
+  if(move&&!from&&!rest&&ms-prev<3000&&document.hasFocus()){const g=ms-prev;slow+=Math.min(500,g);if(g>30)rough++;if(++seenN>=60||slow>5000){const avg=slow/seenN,uneven=rough/seenN;/* uneven frames are seen as twitching even when their average is still good */if(pace==FAST){if(avg>25||uneven>.12){if(++late>1||avg>60){late=0;pace=CALM;keepRes()}}else late=0}else if(ri<2&&full()>1440&&(avg>25||uneven>.12)){if(++late>1||avg>60){late=0;smaller(2)}}else if(avg>40){if(!Glass.lighter()){if(ri<4)smaller(4);else{move=false;tired=true;size()}}}else late=0;slow=seenN=rough=0}}prev=ms;
+  if(ms-last>=pace){const s=Math.min(.1,(ms-last)/1000);/* it slows down and speeds up softly; a sudden stop is seen as a twitch */rate=rest?Math.max(0,rate-s/4):Math.min(1,rate+s);if(move)clock+=s*rate*rate*(3-2*rate);last=ms;more=draw()}if(more||move&&(rate||!rest))raf=requestAnimationFrame(tick)}
  function kick(){if(!gl&&!bad&&to&&!cv)return;if(!raf&&gl)raf=requestAnimationFrame(tick)}
  return{
   get bad(){return bad},
-  /* stop while another program is in front */
-  rest(v){if(rest!=v){rest=v;last=prev=performance.now();kick()}},
+  /* come to a stop while another program is in front for long */
+  rest(v){if(rest!=v){rest=v;if(!raf)last=prev=performance.now();kick()}},
   /* start fresh after the full look was asked for again */
   wake(){tired=false;ri=0;pace=FAST;keepRes();size();slow=seenN=rough=late=0},get moving(){return move},
   /* a small copy of what is on the screen now, for js/glass.js */
