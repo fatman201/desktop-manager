@@ -33,10 +33,11 @@ function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pi
  {const hs=p?picHues:[...new Set(w.dark.slice(2,5).map(c=>Math.round(hsl(rgbOf(c))[0])))],ic=iconColors(hs,p?picHue:w.h[l?0:1]);Object.assign(V,ic)}
  /* glass: the same colors as always, with the density set by the slider */
  const G=l?{card:p?[247,248,252,.878]:[249,250,255,.69],dock:[255,255,255,.451],pop:[248,249,253,.922]}:{card:p?[20,22,31,.859]:[22,24,36,.659],dock:[18,20,31,.651],pop:[26,28,39,.91]};
+ V.ckc=S.ckc=='auto'?V.dink:S.ckc=='accent'?(onDark?x(100,78):x(85,34)):onDark?`hsl(${ACC[S.ckc]} 92% 74%)`:`hsl(${ACC[S.ckc]} 78% 36%)`;V.ckz=S.cksize/100;
  V.tb=x(l?70:45,l?90:17);V.ts=x(l?80:90,l?26:80);
  Object.assign(V,Glass.vars(G,l,l?[17,25,34]:[247,248,253],l?toRgb(h,24,27):[195,200,219]));
  for(const n in V)root.style.setProperty('--'+n,V[n]);
- root.dataset.c=S.style;root.className=(S.motion?S.bub?'bub ':'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
+ root.dataset.c=S.style;for(const k of['ckfont','ckw','ckc','cke','ckl','ckp'])root.dataset[k]=S[k];root.className=(S.motion?S.bub?'bub ':'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
  if(!p&&Wall.show($('bg'),S.wall,l,S.motion)){[...$('bg').children].forEach(e=>e.tagName!='CANVAS'&&e.remove());bgKey='wall';return}
  const key=p?'p'+pic.length+pic.slice(-40):S.wall+l;if(key==bgKey)return;bgKey=key;
  const d=document.createElement('div');d.style.backgroundImage=p?`url("${pic}")`:Wall.css(S.wall,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>old.forEach(o=>o.remove());

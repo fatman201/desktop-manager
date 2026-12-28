@@ -124,3 +124,17 @@ html:not([data-c=drops]) :is([data-side=left],[data-side=right]) #bar{padding:10
 .bub .prev button i{transition:transform .38s cubic-bezier(.3,1.9,.5,1)}.bub .prev button:hover i{transform:scale(1.05)}.bub .ctl .go:hover{transform:none}
 .bub .spv,.bub .slist{overflow-x:hidden}.bub .slist{padding:2px 5px;margin-inline:-5px}
 }
+
+/* ---- the clock, as chosen in Settings; "auto" leaves it to the style ---- */
+.bigclock{zoom:var(--ckz,1)}.bigclock .sec{font-size:.34em;font-weight:500;margin-left:.22em;letter-spacing:0;opacity:.8}
+html:not([data-ckfont=auto]) .bigclock{transform:none;margin-top:0;letter-spacing:-.02em;line-height:1.1}
+[data-ckfont=modern] .bigclock{font-family:Inter,sans-serif;letter-spacing:-.045em!important}[data-ckfont=round] .bigclock{font-family:Nunito,Inter,sans-serif}[data-ckfont=soft] .bigclock{font-family:Outfit,Inter,sans-serif}[data-ckfont=tall] .bigclock{font-family:Oswald,Inter,sans-serif}[data-ckfont=classic] .bigclock{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}[data-ckfont=mono] .bigclock{font-family:"JetBrains Mono",Consolas,monospace;letter-spacing:-.07em!important}[data-ckfont=digital] .bigclock{font-family:Orbitron,Inter,sans-serif;font-size:clamp(60px,min(9.5vw,20vh),150px)}[data-ckfont=hand] .bigclock{font-family:Pacifico,cursive;padding-inline:.1em;line-height:1.5}
+html[data-ckw="100"] body .bigclock{font-weight:100}html[data-ckw="300"] body .bigclock{font-weight:300}html[data-ckw="500"] body .bigclock{font-weight:500}html[data-ckw="800"] body .bigclock{font-weight:800}
+html:not([data-ckc=auto]) .bigclock{color:var(--ckc)}
+html:is([data-c=drops]:not([data-ckc=auto])[data-cke=auto],[data-cke=fade]) .bigclock{color:transparent;background:linear-gradient(var(--ckc),color-mix(in srgb,var(--ckc) 58%,#0000));-webkit-background-clip:text;background-clip:text;text-shadow:none}
+html:is([data-cke=plain],[data-cke=glow]) .bigclock{color:var(--ckc);background:none;filter:none;text-shadow:var(--dsh)}
+html[data-cke=glow] .bigclock{text-shadow:0 0 .06em color-mix(in srgb,var(--ckc) 70%,#0000),0 0 .22em color-mix(in srgb,var(--ckc) 75%,#0000),0 0 .5em color-mix(in srgb,var(--ckc) 50%,#0000)}
+html[data-ckl=stack] .bigclock{display:grid;line-height:.95}html[data-ckl=stack]:not([data-c=mist]) .bigclock{zoom:calc(var(--ckz,1)*.84)}html[data-ckl=line] .bigclock{display:block}html[data-c=drops][data-ckl=stack][data-ckfont=auto] .bigclock{line-height:.86;margin-top:.44em}
+@media(min-width:700px){html[data-ckp=top] #widget{align-content:start;padding-top:6vh}html[data-ckp=mid] #widget{align-content:center;padding-block:16px}html[data-ckp=low] #widget{align-content:end;padding-bottom:34px}}
+.ckprev{display:grid;place-items:center;min-height:210px;padding:16px;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;color:var(--dink);text-shadow:var(--dsh);text-align:center}.ckprev .bigclock{font-size:88px!important;margin-left:0}
+.ckf i b{font-size:27px!important;font-weight:500;font-style:normal;letter-spacing:-.02em}.ckf i{background:var(--tile)}.light .ckf i b{color:var(--ink)!important}

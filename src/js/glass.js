@@ -21,7 +21,7 @@ const Glass=(()=>{
  function retry(){tier=0;keepTier();Wall.wake();paint();refresh()}
 
  /* the density of one kind of glass: base is the usual value at 50 */
- const dens=base=>{const g=S.glass/100;const a=g<=.5?mix(.97,base,g*2):mix(base,.05,(g-.5)*2);return +(tier==2?Math.max(a,Math.min(.9,base+.12)):a).toFixed(3)};
+ const dens=base=>{const g=S.glass/100;const a=g<=.5?mix(.97,base,g*2):mix(base,.05,(g-.5)*2);return +(tier==2?Math.max(a,Math.min(.94,base+.28)):a).toFixed(3)};
  const blur=()=>{const g=S.glass/100;return tier==2?'none':`blur(${Math.round((tier?.5:1)*mix(34,18,clamp((g-.5)*2,0,1)))}px) saturate(${Math.round(mix(190,150,clamp((g-.5)*2,0,1)))}%)`};
 
  /* values for paint() in js/look.js. T: base colors [r,g,b,alpha] of windows, taskbar and menus */

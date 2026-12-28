@@ -177,6 +177,7 @@ document.addEventListener('input',e=>{const g=e.target,d=g.dataset;if(!d)return;
  else if(d.fq!=null){const w=winOf(g);ts(w).q=g.value;ts(w).sel=new Set();if(PC.is(w.a.dir))PC.filter(w);else{els.get(w.id).querySelector('.pane').innerHTML=paneHtml(w);markSel(w)}}
  else if(d.setq!=null){const w=winOf(g);ts(w).q=g.value;const m=els.get(w.id).querySelector('.smain');m.innerHTML=setBody(w);m.scrollTop=0;els.get(w.id).querySelectorAll('.slist button').forEach(b=>!g.value&&b.dataset.v==(w.a.cat||'look')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
  else if(d.glass!=null){S.glass=+g.value;paint();saveSoon()}
+ else if(d.ck!=null){S.cksize=+g.value;g.nextElementSibling.textContent=g.value+'%';paint();saveSoon()}
  else if(d.dim!=null){S.dim=+g.value;paint();saveSoon()}
  else if(d.ckf!=null){const q=fold(g.value);g.parentNode.querySelectorAll('label.ck').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none')}
  if(d.dr)draft(d.dr,g.value)});
