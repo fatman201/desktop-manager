@@ -94,9 +94,12 @@ default{throw 'unknown'}}};`;
  async function drives(){if(st.dl)return;st.dl=true;try{const b=await K.places();st.drives=b.drives.filter(d=>d.size&&/^(Fixed|Removable)$/.test(d.t));st.home=b.known;if(st.s=='err')st.s=''}catch(e){st.drives=[];st.s='err';st.e=K.why(e)}st.dl=false;redraw()}
  async function scan(root){const b=back(),me=++st.run,over=()=>me!=st.run;Object.assign(st,{s:'scan',root,p:root,how:null,d:null,top:null,v:'dir',e:'',at:Date.now()});redraw();
   try{await b.scan(root);let fails=0;while(!over()){let h;try{h=await b.how();fails=0}catch(e){if(++fails>3||code(e)!='slow')throw e;continue}if(over())return;st.how=h;progress();if(h.done)break;await new Promise(r=>setTimeout(r,350))}
-   if(over())return;const[d,top,pl]=await Promise.all([b.dir(root),b.top(),K.places().catch(()=>null)]);if(over())return;if(pl)st.drives=pl.drives.filter(d=>d.size&&/^(Fixed|Removable)$/.test(d.t));const v=st.drives?.find(d=>K.same(d.p,root));Object.assign(st,{s:'ok',d,top,took:Date.now()-st.at,used:v?v.size-v.free:0})}
+   if(over())return;const[d,top,pl]=await Promise.all([b.dir(root),b.top(),K.places().catch(()=>null)]);if(over())return;if(!demo())put('dm-szn',JSON.stringify({...files_(),[root]:d.n}));if(pl)st.drives=pl.drives.filter(d=>d.size&&/^(Fixed|Removable)$/.test(d.t));const v=st.drives?.find(d=>K.same(d.p,root));Object.assign(st,{s:'ok',d,top,took:Date.now()-st.at,used:v?v.size-v.free:0})}
   catch(e){if(over())return;st.s='err';st.e=K.why(e)}redraw()}
- function progress(){const e=els.get(win_()?.id)?.querySelector('[data-szh]');if(!e||!st.how)return;const h=st.how,v=st.drives?.find(d=>K.same(d.p,st.root)),k=v?Math.min(99,Math.floor(h.z/Math.max(1,v.size-v.free)*100)):0;
+ const files_=()=>{const o=parse(get('dm-szn'));return o&&typeof o=='object'?o:{}};
+ function progress(){const e=els.get(win_()?.id)?.querySelector('[data-szh]');if(!e||!st.how)return;const h=st.how,v=st.drives?.find(d=>K.same(d.p,st.root)),was=files_()[st.root],
+  /* a few huge files or very many tiny ones would make either number stand still or jump, so both count; how many files there are is known from the last time */
+  k=Math.min(99,Math.floor(((v?Math.min(1,h.z/Math.max(1,v.size-v.free)):0)+(was?Math.min(1,h.n/was):1-Math.exp(-h.n/3e5)))*50));
   e.querySelector('i i').style.width=k+'%';e.querySelector('b').textContent=k+'%';e.querySelector('[data-szn]').textContent=t('{n} files, {z}',{n:num(h.n),z:K.size(h.z)});e.querySelector('[data-szc]').textContent=h.cur}
  async function open(p){const me=st.run;try{const d=await back().dir(p);if(me!=st.run)return;st.d=d;st.p=p;st.v='dir';const w=win_();redraw();if(w)calm(()=>{const e=els.get(w.id)?.querySelector('.szl');if(e)e.scrollTop=0})}catch(e){lost(e)}}
  /* the helper ends after ten quiet minutes, and the numbers with it */

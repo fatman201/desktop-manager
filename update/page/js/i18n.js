@@ -210,7 +210,8 @@ Object.assign(HU,{'Folders':'Mappák',
 'The player needs the new installer of the program once. Your settings and your list stay.':'Ehhez egyszer telepíteni kell a program új változatát. A beállításaid megmaradnak.','Sample without picture and sound. In the Windows app YouTube’s own player is here.':'Minta kép és hang nélkül. A Windows-programban itt a YouTube saját lejátszója van.','Choose a video from the list.':'Válassz egy videót a listából.','Paste a YouTube link below, and it starts here.':'Illessz be lent egy YouTube linket, és itt elindul.',
 'Position in the video':'Hely a videóban','Repeat this video':'Videó ismétlése','End of the video':'A videó vége','Paste a YouTube link':'YouTube link beillesztése','My list':'Saját lista','Move up':'Mozgatás feljebb','Move down':'Mozgatás lejjebb','Copy a link on YouTube, and paste it above. A whole playlist works too.':'Másolj ki egy linket a YouTube-on, és illeszd be fent. Egész lejátszási lista is jó.'});
 /* storage and tidying up */
-Object.assign(HU,{'Storage':'Tárhely',
+Object.assign(HU,{'Another program is using it. Close that program and try again.':'Egy másik program éppen használja. Zárd be azt a programot, és próbáld újra.',
+'Storage':'Tárhely',
 'What takes up the space?':'Mi foglalja a helyet?',
 'What takes up space':'Mi foglalja a helyet',
 'Tidy up Downloads':'Letöltések rendezése',

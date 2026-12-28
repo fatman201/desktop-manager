@@ -14,7 +14,7 @@
 const PSH_BASE=String.raw`$ErrorActionPreference='Stop';try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{};
 $u=[string][char]31;$v=[string][char]30;
 function Say($s){[Console]::Out.WriteLine($s);[Console]::Out.Flush()};
-function Why($e){$x=$e.Exception;while($x.InnerException){$x=$x.InnerException};$n=$x.GetType().Name;if($n -match 'Unauthorized|Security'){'denied'}elseif($n -match 'NotFound|DriveNot'){'missing'}else{($x.Message -replace '[\x00-\x1f]',' ')}};`;
+function Why($e){$x=$e.Exception;while($x.InnerException){$x=$x.InnerException};$n=$x.GetType().Name;if($n -match 'Unauthorized|Security'){'denied'}elseif($n -match 'NotFound|DriveNot'){'missing'}elseif($x -is [IO.IOException] -and ($x.HResult -band 65535) -in 32,33){'inuse'}else{($x.Message -replace '[\x00-\x1f]',' ')}};`;
 function Psh(script,{idle=0,line,gone}={}){
  let proc=null,n=0,ready=null,timer=0;const wait=new Map();
  const stop=why=>{const p=proc;proc=null;ready=null;clearTimeout(timer);for(const f of wait.values())f.no(Object.assign(new Error(why||'ended'),{code:'ended'}));wait.clear();if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}};
