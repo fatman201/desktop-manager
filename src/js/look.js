@@ -27,8 +27,9 @@ function iconColors(hues,main){const out={},css=(h,s,l)=>`hsl(${Math.round((h+36
 /* Glass is neutral; only the accent takes its hue from the wallpaper. */
 let bgKey='';
 function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pic,l=isLight(),w=WALLS[S.wall],h=S.acc!='auto'?ACC[S.acc]:p?picHue:w.h[l?0:1],x=(s,L,a=1)=>`hsla(${h},${s}%,${L}%,${a})`,onDark=p||!l||S.dim>35;
- const lo=h>35&&h<200;const V=l?{accent:x(90,lo?17:40),deep:x(88,lo?27:50),solid:'#f7f8fc',side:'#ffffff59',pane:'#ffffff4d',tile:x(40,25,.08),line:x(40,20,.13),rim:'#ffffffc7',shade:x(60,20,.22),glow:x(90,50,.3),mute:x(24,27),ink:x(35,10),warn:'#b3261e'}
- :{accent:x(100,82),deep:x(82,lo?30:h>200?56:48),solid:'#1d1f2a',side:'#ffffff0a',pane:'#ffffff0a',tile:'#ffffff1c',line:'#ffffff1f',rim:'#ffffff3d',shade:'#0008',glow:x(100,65,.35),mute:'#c3c8db',ink:'#f7f8fd',warn:'#ffb4a8'};
+ const lo=h>35&&h<200;/* as bright as it can be while white letters on it, or it on a pale window, stay readable */const safe=(s,L,back=255)=>{const b=lum([back,back,back]);while(L>12&&(b+.05)/(lum(toRgb(h,s,L))+.05)<4.6)L--;return x(s,L)};
+ const V=l?{accent:safe(90,lo?17:40,240),deep:safe(88,lo?27:50),solid:'#f7f8fc',side:'#ffffff59',pane:'#ffffff4d',tile:x(40,25,.08),line:x(40,20,.13),rim:'#ffffffc7',shade:x(60,20,.22),glow:x(90,50,.3),mute:x(24,27),ink:x(35,10),warn:'#b3261e'}
+ :{accent:x(100,82),deep:safe(82,lo?30:h>200?56:48),solid:'#1d1f2a',side:'#ffffff0a',pane:'#ffffff0a',tile:'#ffffff1c',line:'#ffffff1f',rim:'#ffffff3d',shade:'#0008',glow:x(100,65,.35),mute:'#c3c8db',ink:'#f7f8fd',warn:'#ffb4a8'};
  V.dink=onDark?'#fff':x(45,12);V.dsh=onDark?'0 1px 2px #0007,0 1px 12px #0005':'0 1px 10px #ffffffa6';V.fs=S.size;V.orb=V.deep;
  {const hs=p?picHues:[...new Set(w.dark.slice(2,5).map(c=>Math.round(hsl(rgbOf(c))[0])))],ic=iconColors(hs,p?picHue:w.h[l?0:1]);Object.assign(V,ic)}
  /* glass: the same colors as always, with the density set by the slider */

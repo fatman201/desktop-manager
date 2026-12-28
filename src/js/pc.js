@@ -242,7 +242,7 @@ default{throw 'unknown'}}};`;
  function drop(to,l,ctrl){to=cut(to);if(!to||l.some(p=>same(p,to)||same(up(p),to)))return;clearSel();put(ctrl||fold(to[0])!=fold(l[0][0])||net(to)?'copy':'move',to,l)}
  const acts={pcgo:e=>{const w=winOf(e);if(w.a.dir!='pc:'+e.dataset.v)go(w,e.dataset.v)},pcup:e=>{const w=winOf(e);go(w,up(where(w)))},pcre:e=>load(winOf(e)),pcnew:e=>make(winOf(e),e.dataset.v),pcpaste:e=>paste_(winOf(e)),pcsort:e=>sortBy(e.dataset.v),pcmore(e){const w=winOf(e);st(w).max=(st(w).max||400)+800;redo_(w)},pcedit(e){const w=winOf(e);ts(w).addr=true;drawBody(w)},
   pcaddr(){const w=win(active),i=els.get(active)?.querySelector('[data-pcaddr]');if(!i)return;const v=i.value.trim(),p=clean(v);if(v&&!p)return say(t('Type a full address, such as C:\\Users.'));go(w,p)},
-  pcdo(e){const w=winOf(e),s=[...ts(w).sel];({open:()=>open(s[0],w),ren:()=>ren(s[0]),cut:()=>clip_(true,s),copy:()=>clip_(false,s),del:()=>del(s),unzip:()=>unzipAll(s)})[e.dataset.v]()},
+  pcdo(e){const w=winOf(e),s=[...ts(w).sel];if(!s.length)return drawBody(w);({open:()=>open(s[0],w),ren:()=>ren(s[0]),cut:()=>clip_(true,s),copy:()=>clip_(false,s),del:()=>del(s),unzip:()=>unzipAll(s)})[e.dataset.v]()},
   ffwd(e){const w=winOf(e),s=ts(w),d=s.f.pop();if(d){s.h.push(w.a.dir);goDir(w,d,true)}}};
  return{get busy(){return zipping||moving>0},is,view,nav,name,sign,after,mark,filter,click,itemMenu,bgMenu,key,drop,acts,open:p=>open(p),script:()=>PSH_BASE+LIB+FS+PSH_LOOP,blur(w){if(ts(w).addr){ts(w).addr=false;drawBody(w)}}}
 })();
