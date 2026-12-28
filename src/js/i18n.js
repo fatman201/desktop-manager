@@ -183,6 +183,12 @@ Object.assign(HU,{'Folders':'Mappák',
 'Spotify is not installed on this computer.':'A Spotify nincs telepítve erre a gépre.',
 'Spotify did not answer.':'A Spotify nem válaszolt.',
 'Nothing is playing. Choose a song above.':'Most nem szól semmi. Válassz egy dalt fent.',
-'Nothing is playing now.':'Most nem szól semmi.'});
+'Nothing is playing now.':'Most nem szól semmi.',
+'Added to liked songs':'A kedvelt dalok közé került','Removed from liked songs':'Kikerült a kedvelt dalok közül','Add to liked songs':'Kedvelés','Remove from liked songs':'Kedvelés visszavonása',
+'Add to the queue':'Hozzáadás a várólistához','Added to the queue':'A várólistára került','Next up':'Következik','The queue is empty.':'A várólista üres.','Connect Spotify to see the next songs.':'Csatlakoztasd a Spotifyt, és itt látod a következő dalokat.',
+'Options':'Lehetőségek','Sleep timer':'Elalvási időzítő','{n} min':'{n} perc','End of song':'A dal végén','Turn off the timer':'Időzítő kikapcsolása','The sleep timer stopped the music':'Az elalvási időzítő leállította a zenét',
+'Large player':'Nagy lejátszó','Seek bar, shuffle and repeat stay at the bottom of the panel':'A tekerősáv, a keverés és az ismétlés mindig ott van a panel alján','Show the time left':'Hátralévő idő mutatása','Instead of the length of the song':'A dal hossza helyett',
+'Move to the left side':'Áthelyezés a bal oldalra','Move to the right side':'Áthelyezés a jobb oldalra','Player settings':'Lejátszó beállításai','Timer':'Időzítő','Sample':'Minta','Open the player':'Lejátszó megnyitása',
+'Back 10 seconds':'Vissza 10 másodpercet','Forward 10 seconds':'Előre 10 másodpercet','Mute':'Némítás','Sound on':'Hang be','Volume':'Hangerő'});
 const MISS=new Set();
 function t(s,p){if(!s)return'';let r=s;if(S.lang=='hu'){if(s in HU)r=HU[s];else MISS.add(s)}return p?r.replace(/\{(\w)\}/g,(m,k)=>p[k]??m):r}

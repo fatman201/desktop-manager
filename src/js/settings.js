@@ -22,6 +22,8 @@ const SET=[
  {c:'desk',k:'side',n:'Taskbar position',d:'On a narrow screen it is always at the bottom',w:'tálca helye oldal',o:[['bottom','Bottom'],['top','Top'],['left','Left'],['right','Right']]},
  {c:'desk',n:'Open programs on the taskbar',d:'Windows of your programs, next to the windows of this desktop',w:'futó megnyitott programok alkalmazások ablakok tálca running apps',h:()=>runRow()},
  {c:'desk',k:'sp',n:'Spotify panel',d:'A player at the side, laid out like the phone app, in the colors of the background',w:'zene lejátszó music player oldalsáv'},
+ {c:'desk',k:'spbig',n:'Large player',d:'Seek bar, shuffle and repeat stay at the bottom of the panel',w:'zene spotify lejátszó tekerés'},
+ {c:'desk',k:'sprem',n:'Show the time left',d:'Instead of the length of the song',w:'zene spotify hátralévő idő'},
  {c:'desk',k:'spside',n:'Side of the Spotify panel',w:'zene bal jobb',o:[['right','Right'],['left','Left']]},
  {c:'desk',k:'clbar',n:'Claude button on the taskbar',d:'Next to the Start button',w:'claude gomb tálca'},
  {c:'desk',k:'hide',n:'Hide the taskbar automatically',d:'It returns when you point at, or tap, the edge of the screen',w:'elrejtés tálca autohide'},

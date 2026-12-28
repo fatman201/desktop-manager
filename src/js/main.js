@@ -73,7 +73,7 @@ function ctx(g,x,y){const q=s=>g.closest?.(s);let e;
  if(e=q('.hit'))return hitMenu(hits[+e.dataset.n]);if(e=q('[data-ev]'))return evMenu(e.dataset.ev);if(e=q('.day,.wkc,.wkh [data-d]')){const d=e.dataset.d;return[{n:t('New event'),i:'plus',f:()=>evForm(null,{d})}]}
  if(e=q('[data-key]'))return keyMenu(e.dataset.key);
  if(q('#bar .cla'))return[{n:t('Open Claude'),i:'ask',f:()=>openClaude()},{n:t('Hide from the taskbar'),i:'x',f:()=>{set('clbar',false);say(t('You can bring it back in Settings, under Desktop and taskbar.'),()=>set('clbar',true))}}];
- if(q('input,textarea'))return null;if(e=q('[data-pane]'))return paneMenu(winOf(e));
+ if(q('input,textarea'))return null;if(e=q('.srw'))return Music.songMenu(e.firstElementChild);if(q('#sp'))return Music.panelMenu(x,y);if(e=q('[data-pane]'))return paneMenu(winOf(e));
  if(q('#bar'))return[{n:t('Show desktop'),i:'desk',f:showDesk},{n:t('Taskbar settings'),i:'tune',f:()=>openWin('settings',{cat:'desk'})}];
  if(q('#icons'))return deskMenu(x,y);return null}
 document.addEventListener('contextmenu',e=>{if($('dlg').open||S.locked)return;let{clientX:x,clientY:y}=e;if(!x&&!y&&e.target.getBoundingClientRect){const r=e.target.getBoundingClientRect();x=r.left+20;y=r.top+20}const m=ctx(e.target,x,y);if(m){e.preventDefault();drop(false);menu(x,y,m)}});

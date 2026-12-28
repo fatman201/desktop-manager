@@ -11,6 +11,7 @@ const I={home:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',check:'M4 12a8 8 0 1 0 16 0 8 8 0 
  min:'M6 12h12',max:'M6 6h12v12H6z',unmax:'M6 9h9v9H6zM9 9V6h9v9h-3',up:'M12 19V5M6 11l6-6 6 6',upload:'M12 16V5M7.5 9.5L12 5l4.5 4.5M5 16v3h14v-3',download:'M12 5v11M7.5 11.5L12 16l4.5-4.5M5 16v3h14v-3',
  text:'M6 4h8l5 5v11H6zM14 4v5h5M9 12h7M9 15h7M9 18h4',keys:'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M14 10.5h.01M17.5 10.5h.01M8 14h8',info:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 11v5M12 8h.01',warn:'M12 4.5 21 19H3zM12 10v4.5M12 17h.01',undo:'M9 6 4.5 10.5 9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3',list:'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01',save:'M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5',cut:'M6 6l12 10M18 6 6 16M4 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',power:'M12 4v8M7.5 7a7 7 0 1 0 9 0',desk:'M4 5h16v11H4zM9 20h6M12 16v4',down:'M6 9.500l6 6 6-6',shuf:'M4 7h3.500l8 10H20M4 17h3.500l2.300-2.900M13.200 9.900L15.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500'};
 const PICK=['app','globe','mail','code','music','play','game','camera','chat','phone','users','star','heart','book','work','folder','image','note'];
+Object.assign(I,{chup:'M6 14.500l6-6 6 6',vol:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',mute:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5'});
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.app}"/></svg>`;
 /* Every icon: [hue, kind of tile, strength of the color, hue of the sign].
    w = colored tile, white sign   l = light tile, colored sign   d = bright tile, dark sign   k = dark tile, bright sign
@@ -48,7 +49,7 @@ const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'
 const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',sp:true,spside:'right',hide:false,wid:true,dbl:false,lang:'hu',h12:false,
+ icon:'m',side:'bottom',sp:true,spside:'right',spbig:true,sprem:false,hide:false,wid:true,dbl:false,lang:'hu',h12:false,
  ntOn:true,ntDue:true,dnd:false,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 const ACC={auto:'Match the background',blue:216,purple:266,pink:332,red:4,orange:26,green:146,teal:180};
 const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC),mode:['dark','light','auto'],size:[.9,1,1.15,1.3],ilook:['color','dark','tint','clear'],icon:['s','m','l'],side:['bottom','top','left','right'],lang:['hu','en'],lockMin:[0,5,15,30],spside:['right','left']};

@@ -8,7 +8,7 @@ let down=false,downAt=0;const later_=new Set(),flush_=()=>{const l=[...later_];l
 /* ---- redraw a part without losing focus, cursor or scroll ---- */
 function keep(box,html){
  const a=document.activeElement;let f='',sel=null;
- if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text','pc','pcaddr','spq','spk'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
+ if(a&&a!=box&&box.contains(a)){const own=a.closest('[data-id]'),q=['act','f','q','v','d','n','k','fs','ic','fq','setq','sq','glass','dim','set','boot','note','text','pc','pcaddr','spq','spk','spvol'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
   const i=own&&`[data-id="${CSS.escape(own.dataset.id)}"]`;f=own==a?i+q:(i&&box.contains(own)?i+' ':'')+(q||(own?'':''));if(!q&&own!=a)f='';try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}}
  const at=[...box.querySelectorAll('[data-scroll]')].map(e=>e.scrollTop),top=box.scrollTop;
  /* removing a half changed field reports its change, which may redraw this box in between */
