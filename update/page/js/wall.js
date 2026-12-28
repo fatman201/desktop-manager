@@ -94,16 +94,16 @@ const Wall=(()=>{
    c=shd(c,d,(.40-.18*L)*(1.-m)*al*al);
    c=mix(c,b,m*al*.94);c=mix(c,C[5],m*al*.42*exp(min(d,0.)*26.));}
   return c;}
- /* layers of land under a low sun or moon */
- vec3 dunes(vec2 p){float a=R.x/R.y;vec2 q=vec2((p.x-.5)*a,p.y-.5);float s=a>1.?1.:.75;vec2 o=vec2((a>1.?.36*a:.22)+.085*sin(T*.16),.2+.03*cos(T*.16));float sw=sin(T*.19);
+ /* layers of land under a low sun or moon. The land stands still and only the light on it moves: a sharp edge that creeps is seen as jumping */
+ vec3 dunes(vec2 p){float a=R.x/R.y;vec2 q=vec2((p.x-.5)*a,p.y-.5);float s=a>1.?1.:.75;vec2 o=vec2((a>1.?.36*a:.22)+.085*sin(T*.055),.2+.03*cos(T*.055));float sw=sin(T*.19);
   vec3 c=mix(mix(C[2],C[3],.35-.35*L),mix(C[1],C[0],smoothstep(.08,.5,q.y)),smoothstep(-.12,.22,q.y));
   float d=length(q-o);c=mix(c,C[5],(.36+.06*sw)*exp(-d*(4.6-.5*sw)));c=mix(c,C[5],ed(d-.0855)*.96);
   for(int i=0;i<6;i++){float f=float(i),k=f/5.;float x=q.x*s;
-   float e=.045-f*.092+(.040+.022*f)*sin(x*(2.3-.12*f)+f*2.3+T*.006*f)+(.016+.004*f)*sin(x*(5.1-.4*f)+f*4.1);
-   float dx=(.040+.022*f)*(2.3-.12*f)*cos(x*(2.3-.12*f)+f*2.3+T*.006*f)+(.016+.004*f)*(5.1-.4*f)*cos(x*(5.1-.4*f)+f*4.1);
+   float e=.045-f*.092+(.040+.022*f)*sin(x*(2.3-.12*f)+f*2.3)+(.016+.004*f)*sin(x*(5.1-.4*f)+f*4.1);
+   float dx=(.040+.022*f)*(2.3-.12*f)*cos(x*(2.3-.12*f)+f*2.3)+(.016+.004*f)*(5.1-.4*f)*cos(x*(5.1-.4*f)+f*4.1);
    float t=q.y-e,m=ed(t/sqrt(1.+dx*dx));c=shd(c,t,(.34-.10*L)*(.35+.65*k)*(1.-m));
    vec3 far=mix(C[2],C[4],.35+.2*L),near=mix(C[1]*.42,C[4]*.92,L);vec3 b=mix(far,mix(C[3],near,smoothstep(.35,1.,k)),smoothstep(0.,.55,k));
-   float sx=x+min(t,0.)*1.1*s;dx=(.040+.022*f)*(2.3-.12*f)*cos(sx*(2.3-.12*f)+f*2.3+T*.006*f)+(.016+.004*f)*(5.1-.4*f)*cos(sx*(5.1-.4*f)+f*4.1);float lit=smoothstep(-.14,.14,dx*clamp((o.x-q.x)*2.2,-1.,1.)+.05*sw)*(.80+.20*sin(q.x*2.4-T*.34+f*.8));
+   float sx=x+min(t,0.)*1.1*s;dx=(.040+.022*f)*(2.3-.12*f)*cos(sx*(2.3-.12*f)+f*2.3)+(.016+.004*f)*(5.1-.4*f)*cos(sx*(5.1-.4*f)+f*4.1);float lit=smoothstep(-.14,.14,dx*clamp((o.x-q.x)*2.2,-1.,1.)+.05*sw)*(.80+.20*sin(q.x*2.4-T*.34+f*.8));
    vec3 u=mix(b,mix(b,mix(C[1]*.45,C[4]*.74,L),.42+.06*L),1.-lit);t=min(t,0.);u=mix(mix(u,far,.34*(1.-k)+.1),u,exp(t*5.));u=mix(u,C[5],.42*lit*exp(t*60.)*(1.-.4*k));
    c=mix(c,u,m);}
   return c;}
@@ -156,7 +156,7 @@ const Wall=(()=>{
   gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/200.,1.);}`;
  let cv=null,gl=null,U={},now=null,to=null,from=null,t0=0,move=false,clock=0,last=0,prev=0,raf=0,bad=false,kind=0,slow=0,seenN=0,rough=0,rate=1,lost=0,tired=false,rest=false,tmb={},fb=null;
  /* the longest side of the moving picture. It starts sharp and goes down only if this computer can't keep up, which is remembered for a week */
- const RES=[2560,1920,1440,960,640],FAST=12,CALM=32;/* at least so many ms between two pictures: every frame of a usual screen, or about 30 in a second */let ri=0,late=0,pace=FAST;
+ const RES=[2560,1920,1440,960,640],FAST=12,CALM=26;/* at least so many ms between two pictures: every frame of a usual screen, or every second one (32 gave only every third at 71 Hz) */let ri=0,late=0,pace=FAST;
  const keepRes=()=>put('dm-wall',ri||pace!=FAST?JSON.stringify({r:ri,p:pace==FAST?0:1,at:Date.now()}):null),full=()=>Math.max(innerWidth,innerHeight)*(devicePixelRatio||1);
  function smaller(to){do ri++;while(ri<to&&RES[ri]>=full());keepRes();size()}
  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
