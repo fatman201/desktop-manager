@@ -1,5 +1,5 @@
 {
- "version": "5.7",
+ "version": "5.8",
  "shell": 1,
  "files": {
   "css/desktop.css": "2b77a5ba1d5e460736c859ac333a1e78ae8ee7c0d0a148a8f3bb8f351b135c6d",
@@ -24,7 +24,7 @@
   "js/data.js": "4ba3a093e96a4f15d0dd898fac3b7ca6b4601f8999b73a0060ea183cd648d441",
   "js/events.js": "cb68a582c2d4f79b0699f71906c6c1139973781c1f80553d8f6d2acfa6c62601",
   "js/files.js": "8f7e25628037dd9ad0d8356ab9f4e242c7092728823e027683bcff9db974c0a3",
-  "js/glass.js": "dd337b32f62e854fe8a77a5456d0e791090c30809ae5856ce02b5a2f00e160c9",
+  "js/glass.js": "2202456ccf2396c262605fe74ccea8caaa24ae9509c10cf133323b3adf772f82",
   "js/i18n.js": "387d7ed4b65414d095c3dbd7553758131f91bc3a31cc2b0090c13a8c1db396d4",
   "js/icons.js": "52a8175d2fcfce81522c9bf965f3df8d9bf48b929e495687aa3af285b20f261f",
   "js/launcher.js": "ba4154711eb0409f35ae4aef2855fd4d2312277fa00e3dc596e8a5c68f50847e",
@@ -34,11 +34,11 @@
   "js/psh.js": "e8bfffa8f63b04c2c9710b6d1781e8cb9648ba6501111640f38485a0b9e680d2",
   "js/running.js": "064feb5955ad7330f9970ed2373ead024c1f90d89ed64f53ef1437acedafeefc",
   "js/search.js": "d9009aa3422d746a91ba881bbdb24fcb899c9b6cfa509f055b391727bccef1e1",
-  "js/settings.js": "74bc7bcdf6a9bc53410ba2defdb020d9736e3cebd455914de2e24045a571042d",
+  "js/settings.js": "34368e9641a8193edf4ffef6dcdfc25948e19d71618f5906f69593c224897b9c",
   "js/shell.js": "e9771566733f7d7b0b849158d3f4939f7a4958995c4670bf5e971680a8f0a2cf",
   "js/spotify.js": "7ec229a867e2c5c97ddef0e37f247f72282a368a441da768e03332ab80d15a21",
   "js/update.js": "ff42f3fac0c31f1bc091fb3ffd6d3eddfe9ecf3a0f7b239da12265be199d9283",
-  "js/wall.js": "0bac3db795e964fa65a6e2e5ca52e0d4daf4b53a66b5f6bb45256fe6a7f41dbf",
+  "js/wall.js": "18eab3e9ce71f1e84f382868004404c690c4c264431cd56b0d2948d66bc408df",
   "js/windows-app.js": "d8a39fafd8ecb26c7d516866837f4f7910b7a61c5de24c174447c28156b8ea56"
  }
 }

@@ -136,7 +136,7 @@ const Wall=(()=>{
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cv.remove();cv=gl=null;if(raf)cancelAnimationFrame(raf);raf=0;to=now=null;bad=++lost>3;setTimeout(paint,600)});
   addEventListener('resize',()=>{size();kick()});document.addEventListener('visibilitychange',kick)}
  /* a still picture may be sharp; a moving one stays small */
- function size(){if(!gl)return;const d=devicePixelRatio||1,w=innerWidth*d,h=innerHeight*d,k=Math.min(1,(move?most:2560)/Math.max(w,h));const a=Math.max(2,Math.round(w*k)),b=Math.max(2,Math.round(h*k));if(cv.width!=a||cv.height!=b){cv.width=a;cv.height=b}}
+ function size(){if(!gl)return;const d=devicePixelRatio||1,w=innerWidth*d,h=innerHeight*d,k=Math.min(1,(move?most:2560)/Math.max(w,h));const a=Math.max(2,Math.round(w*k)),b=Math.max(2,Math.round(h*k));/* a new size empties the canvas: draw at once, or it is black for a moment */if(cv.width!=a||cv.height!=b){cv.width=a;cv.height=b;if(to)draw()}}
  function draw(){const k=Math.min(1,(performance.now()-t0)/500),e=k*k*(3-2*k);now=from?from.map((v,i)=>v+(to[i]-v)*e):to;
   gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,40+clock);gl.uniform3fv(U.C,new Float32Array(now.slice(0,18)));gl.uniform1f(U.L,now[18]);gl.uniform1f(U.K,kind);gl.drawArrays(gl.TRIANGLES,0,3);if(k>=1)from=null;return k<1}
  const seen=()=>!document.hidden&&!rest&&cv?.isConnected;
