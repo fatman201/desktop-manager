@@ -11,11 +11,48 @@
    ===================================================================== */
 const PC=(()=>{
  /* ---- the real computer ---- */
- const FS=String.raw`Add-Type -AssemblyName Microsoft.VisualBasic;$FF=[Microsoft.VisualBasic.FileIO.FileSystem];
-function There($p){[IO.File]::Exists($p) -or [IO.Directory]::Exists($p)};
+ /* shared by both scripts below */
+ const LIB=String.raw`function There($p){[IO.File]::Exists($p) -or [IO.Directory]::Exists($p)};
 function Abs($p){if(-not ($p -match '^([A-Za-z]:\\|\\\\[^\\])')){throw (New-Object IO.DirectoryNotFoundException)};$p};
 function Leaf($n){if(-not $n -or $n -match '[\\/:*?<>|\x22]' -or $n -match '^\.+$' -or $n -match '[. ]$'){throw 'badname'};$n};
-function Free($d,$n,$dir){$x=[IO.Path]::Combine($d,$n);if(-not (There $x)){return $x};$e='';$b=$n;if(-not $dir){$e=[IO.Path]::GetExtension($n);$b=[IO.Path]::GetFileNameWithoutExtension($n)};$i=2;while($true){$x=[IO.Path]::Combine($d,$b+' ('+$i+')'+$e);if(-not (There $x)){return $x};$i++}};
+function Free($d,$n,$dir){$x=[IO.Path]::Combine($d,$n);if(-not (There $x)){return $x};$e='';$b=$n;if(-not $dir){$e=[IO.Path]::GetExtension($n);$b=[IO.Path]::GetFileNameWithoutExtension($n)};$i=2;while($true){$x=[IO.Path]::Combine($d,$b+' ('+$i+')'+$e);if(-not (There $x)){return $x};$i++}};`;
+ /* zip files. Names are UTF-8 or, from older programs, in the letters of the old Windows command line. Everything is written under a hidden name first and gets its real name at the end, so a stop or an error
+    leaves nothing half done. A path inside a zip can't lead out of its folder. */
+ const ZIP=String.raw`Add-Type -AssemblyName System.IO.Compression;Add-Type -AssemblyName System.IO.Compression.FileSystem;
+$flag=[IO.Compression.ZipArchiveEntry].GetField('_generalPurposeBitFlag',[Reflection.BindingFlags]'Instance,NonPublic');$raw=[IO.Compression.ZipArchiveEntry].GetField('_storedEntryNameBytes',[Reflection.BindingFlags]'Instance,NonPublic');$oem=$null;try{$oem=[Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)}catch{};$strict=New-Object Text.UTF8Encoding $false,$true;$buf=New-Object byte[] 1048576;$clock=[Diagnostics.Stopwatch]::StartNew();
+function Tell($n,$all){if($clock.ElapsedMilliseconds -gt 250){$clock.Restart();Say ('P'+$n+$u+$all)}};
+function Arch($p){$q=Abs $p;if(-not [IO.File]::Exists($q)){throw (New-Object IO.FileNotFoundException)};
+$f=[IO.File]::Open($q,'Open','Read','ReadWrite');try{$z=New-Object IO.Compression.ZipArchive $f,([IO.Compression.ZipArchiveMode]::Read),$false;[void]$z.Entries.Count;$z}catch{$f.Dispose();throw 'notzip'}};
+function Title($e){if(-not $raw){return $e.FullName};$b=[byte[]]$raw.GetValue($e);try{return $strict.GetString($b)}catch{if($oem){return $oem.GetString($b)};return $e.FullName}};
+function Steps($n){$o=@();foreach($x in ($n -split '[\\/]')){if($x -eq '' -or $x -eq '.'){continue};if($x -eq '..'){throw 'unsafe'};$x=$x -replace '[:*?<>|\x22\x00-\x1f]','_' -replace '[. ]$','_';if($x -match '^(con|prn|aux|nul|com\d|lpt\d)(\.|$)'){$x='_'+$x};$o+=$x};,$o};
+function Hidden($d){$t=[IO.Path]::Combine($d,'~zip-'+[Guid]::NewGuid().ToString('N'));Say ('T'+$t);$t};
+function Swap($from,$to){for($i=0;;$i++){try{if([IO.Directory]::Exists($from)){[IO.Directory]::Move($from,$to)}else{[IO.File]::Move($from,$to)};return}catch{if($i -ge 8){throw};Start-Sleep -Milliseconds 300}}};
+function Sweep($t){if([IO.Path]::GetFileName($t) -notmatch '^~zip-[0-9a-f]{32}$'){throw 'unknown'};for($i=0;$i -lt 8;$i++){try{if([IO.Directory]::Exists($t)){[IO.Directory]::Delete($t,$true)}elseif([IO.File]::Exists($t)){[IO.File]::Delete($t)};return}catch{Start-Sleep -Milliseconds 300}}};
+function Pour($in,$out,$max,$done,$all){$n=[int64]0;while(($k=$in.Read($buf,0,$buf.Length)) -gt 0){$n+=$k;if($max -ge 0 -and $n -gt $max){throw 'damaged'};$out.Write($buf,0,$k);Tell ($done+$n) $all};$n};
+function Unpack($p,$here){$z=Arch $p;$dir=[IO.Path]::GetDirectoryName($p);$tmp=$null;try{
+$all=[int64]0;$roots=@{};$deep=$true;$l=@();foreach($e in $z.Entries){$m=Title $e;$q=Steps $m;if(-not $q.Count){continue};$isdir=$m -match '[\\/]$';if($flag -and ([int]$flag.GetValue($e) -band 1)){throw 'locked'};$all+=$e.Length;$roots[$q[0]]=1;if($q.Count -eq 1 -and -not $isdir){$deep=$false};$l+=,@($e,$q,$isdir)};
+if(-not $l.Count){throw 'emptyzip'};if($p -match '^[A-Za-z]:'){if((New-Object IO.DriveInfo $p.Substring(0,1)).AvailableFreeSpace -lt $all+50000000){throw 'space'}};
+$zone=$null;try{$zone=Get-Content -LiteralPath $p -Stream Zone.Identifier -ErrorAction Stop}catch{};
+$tmp=Hidden $dir;[void][IO.Directory]::CreateDirectory($tmp);$full=[IO.Path]::GetFullPath($tmp)+[IO.Path]::DirectorySeparatorChar;$done=[int64]0;
+foreach($x in $l){$t=$tmp;foreach($k in $x[1]){$t=[IO.Path]::Combine($t,$k)};$t=[IO.Path]::GetFullPath($t);if(-not $t.StartsWith($full,[StringComparison]::OrdinalIgnoreCase)){throw 'unsafe'};
+if($x[2]){[void][IO.Directory]::CreateDirectory($t);continue};$d=[IO.Path]::GetDirectoryName($t);[void][IO.Directory]::CreateDirectory($d);$t=Free $d ([IO.Path]::GetFileName($t)) $false;
+$in=$x[0].Open();try{$out=[IO.File]::Open($t,'CreateNew');try{$n=Pour $in $out $x[0].Length $done $all}finally{$out.Dispose()}}catch [IO.InvalidDataException]{throw 'damaged'}finally{$in.Dispose()};if($n -ne $x[0].Length){throw 'damaged'};$done+=$n;
+try{[IO.File]::SetLastWriteTime($t,$x[0].LastWriteTime.DateTime)}catch{};if($zone){try{Set-Content -LiteralPath $t -Stream Zone.Identifier -Value $zone -ErrorAction Stop}catch{}}};
+$made=@();if($here -or ($deep -and $roots.Count -eq 1)){foreach($c in (New-Object IO.DirectoryInfo $tmp).GetFileSystemInfos()){$to=Free $dir $c.Name ($c -is [IO.DirectoryInfo]);Swap $c.FullName $to;$made+=$to}}else{$n=[IO.Path]::GetFileNameWithoutExtension($p).TrimEnd('. ');if(-not $n){$n='zip'};$to=Free $dir $n $true;Swap $tmp $to;$made+=$to};
+return ($made -join $v)}finally{$z.Dispose();if($tmp){Sweep $tmp}}};
+function Pack($dir,$name,$items){$l=New-Object Collections.Generic.List[object];$all=[int64]0;$q=New-Object Collections.Generic.Queue[object];$left=0;foreach($p in $items){$p=(Abs $p).TrimEnd('\');if(-not (There $p)){throw (New-Object IO.FileNotFoundException)};$q.Enqueue(@($p,[IO.Path]::GetFileName($p)))};
+while($q.Count){$x=$q.Dequeue();$isdir=[IO.Directory]::Exists($x[0]);$f=if($isdir){New-Object IO.DirectoryInfo $x[0]}else{New-Object IO.FileInfo $x[0]};if(([int]$f.Attributes -band 1024) -and (Get-Item -LiteralPath $x[0] -Force).LinkType){$left++;continue};
+if($isdir){$l.Add(@($f,($x[1]+'/'),$true));foreach($c in $f.GetFileSystemInfos()){$q.Enqueue(@($c.FullName,($x[1]+'/'+$c.Name)))}}else{$all+=$f.Length;$l.Add(@($f,$x[1],$false))}};
+$tmp=Hidden $dir;try{$o=[IO.File]::Open($tmp,'CreateNew');try{$z=New-Object IO.Compression.ZipArchive $o,([IO.Compression.ZipArchiveMode]::Create),$false;try{$done=[int64]0;foreach($x in $l){$e=$z.CreateEntry($x[1],[IO.Compression.CompressionLevel]::Optimal);$w=$x[0].LastWriteTime;if($w.Year -ge 1980 -and $w.Year -lt 2107){$e.LastWriteTime=New-Object DateTimeOffset $w};if($x[2]){continue};
+$in=[IO.File]::Open($x[0].FullName,'Open','Read','ReadWrite');try{$out=$e.Open();try{$done+=Pour $in $out -1 $done $all}finally{$out.Dispose()}}finally{$in.Dispose()}}}finally{$z.Dispose()}}finally{$o.Dispose()};
+$to=Free $dir (Leaf $name) $false;Swap $tmp $to;return $to}finally{Sweep $tmp}};
+function Run($a){switch($a[1]){
+'look'{$z=Arch $a[2];try{$n=0;$s=[int64]0;$lock=0;$o=New-Object Collections.Generic.List[string];foreach($e in $z.Entries){if($flag -and ([int]$flag.GetValue($e) -band 1)){$lock=1};$m=Title $e;$d=$m -match '[\\/]$';if(-not $d){$n++;$s+=$e.Length};if($o.Count -lt 400){$o.Add((($m -replace '[\x00-\x1f]','_'),$(if($d){'d'}else{'f'}),$e.Length) -join $u)}};return ((@(([string]$n,[string]$s,[string]$lock) -join $u)+$o) -join $v)}finally{$z.Dispose()}}
+'unpack'{return (Unpack (Abs $a[2]) ($a[3] -eq '1'))}
+'pack'{return (Pack (Abs $a[2]) $a[3] $a[4..($a.Count-1)])}
+'sweep'{Sweep (Abs $a[2]);return ''}
+default{throw 'unknown'}}};`;
+ const FS=String.raw`Add-Type -AssemblyName Microsoft.VisualBasic;$FF=[Microsoft.VisualBasic.FileIO.FileSystem];
 function Ms($t){[int64][Math]::Floor(($t.Ticks-621355968000000000)/10000)};
 function Row($f,$n){$at=[int]$f.Attributes;$d=($at -band 16) -ne 0;$z=0;if(-not $d){$z=$f.Length};($n,$(if($d){'d'}else{'f'}),$z,(Ms $f.LastWriteTimeUtc),$at) -join $u};
 $known=@{};
@@ -50,19 +87,22 @@ if([IO.Directory]::Exists($p)){if($same){$y=$p+'~'+[Guid]::NewGuid().ToString('N
 'thumb'{return (Thumb $a)}
 default{throw 'unknown'}}};`;
  const row=r=>{const[n,k,z,at,a]=r.split('\x1f');return{n,dir:k=='d',z:+z,at:+at,hid:!!(+a&2)}},rows=s=>s.split('\x1e').filter(Boolean);
- const real=()=>{const h=Psh(FS+PSH_LOOP),pics=Psh(FS+PSH_LOOP,{idle:60000}),jobs=Psh(FS+PSH_LOOP,{idle:20000});   /* long copies and pictures never hold up opening a folder */
+ const real=()=>{const h=Psh(LIB+FS+PSH_LOOP),pics=Psh(LIB+FS+PSH_LOOP,{idle:60000}),jobs=Psh(LIB+FS+PSH_LOOP,{idle:20000});let tmp='';const zips=Psh(LIB+ZIP+PSH_LOOP,{idle:20000,line:l=>{if(l[0]=='T')tmp=l.slice(1);else if(l[0]=='P'){const[n,all]=l.slice(1).split('\x1f');progress(+n,+all)}}});   /* long copies and pictures never hold up opening a folder */
   const each=s=>{const[n,...bad]=rows(s);return{n:+n,bad:bad.map(b=>{const[c,x]=b.split('\x1f');return{c,x}})}};
   return{places:async()=>{const o={known:{},drives:[]};for(const r of rows(await h.ask('places'))){const f=r.split('\x1f');if(f[0]=='*')o.drives.push({p:f[1],l:f[2],t:f[3],size:+f[4],free:+f[5]});else o.known[f[0]]=f[1]}return o},
    list:async(p,hid)=>rows(await h.ask('list',[p,hid?1:0])).map(row),
    find:async(p,q)=>{const[full,...l]=rows(await jobs.ask('find',[p,q]));return{full:full=='1',l:l.map(row).map(f=>({...f,p:f.n,n:base(f.n)}))}},
    mkdir:(p,n)=>h.ask('mkdir',[p,n]),text:(p,n)=>h.ask('text',[p,n]),rename:(p,n)=>h.ask('rename',[p,n]),
    put:async(op,to,l)=>each(await jobs.ask(op,[to,...l],0)),bin:async l=>each(await jobs.ask('bin',l,0)),
-   thumb:async(p,k)=>{const s=await pics.ask('thumb',[p,k]);return/^png,[A-Za-z0-9+/=]+$/.test(s)?'data:image/png;base64,'+s.slice(4):''},open:p=>WinApp.openFile(p)}};
+   thumb:async(p,k)=>{const s=await pics.ask('thumb',[p,k]);return/^png,[A-Za-z0-9+/=]+$/.test(s)?'data:image/png;base64,'+s.slice(4):''},open:p=>WinApp.openFile(p),
+   zlook:async p=>{const[h1,...l]=rows(await zips.ask('look',[p],120000)),[n,z,lock]=h1.split('\x1f');return{n:+n,z:+z,lock:lock=='1',l:l.map(x=>{const[n,k,z]=x.split('\x1f');return{n,dir:k=='d',z:+z}})}},
+   unzip:async(p,here)=>rows(await zips.ask('unpack',[p,here?1:0],0)),zip:(d,n,l)=>zips.ask('pack',[d,n,...l],0),
+   async zstop(){zips.stop();const x=tmp;tmp='';if(!x)return;await new Promise(r=>setTimeout(r,700));await zips.ask('sweep',[x]).catch(()=>{})}}};
 
  /* ---- the samples a browser shows ---- */
  const sample=()=>{const D=(n,k,at=9)=>({n,dir:true,k,at:Date.now()-at*864e5}),F=(n,z,at)=>({n,z,at:Date.now()-at*864e5-at*7e6}),hu=S.lang=='hu',L=(a,b)=>hu?a:b,MB=1e6;
   const home=[D('Desktop',[F(L('Teendők.txt','To do.txt'),1200,1),F('Spotify.lnk',1400,30),F('Discord.lnk',1400,44),D(L('Iskola','School'),[F(L('Beadandó.docx','Essay.docx'),48200,2),F(L('Órarend.xlsx','Timetable.xlsx'),15300,20)])]),
-   D('Downloads',[F('Desktop-Manager-telepito-5.5.0.exe',100*MB,1),F(L('Számla.pdf','Invoice.pdf'),182000,3),F(L('képek.zip','pictures.zip'),24*MB,6),F(L('háttér.jpg','wallpaper.jpg'),2.4*MB,8)]),
+   D('Downloads',[F('Desktop-Manager-telepito-5.5.0.exe',100*MB,1),F(L('Számla.pdf','Invoice.pdf'),182000,3),{...F(L('képek.zip','pictures.zip'),24*MB,6),in:[F('IMG_3001.jpg',7.9*MB,20),F('IMG_3002.jpg',8.3*MB,20),D(L('Régi képek','Old pictures'),[F('IMG_0007.jpg',5.1*MB,900),F('IMG_0008.jpg',4.7*MB,900)])]},F(L('háttér.jpg','wallpaper.jpg'),2.4*MB,8)]),
    D('Documents',[D(L('Munka','Work'),[F(L('Önéletrajz.docx','CV.docx'),61000,40),F(L('Terv.pptx','Plan.pptx'),3.1*MB,12)]),F(L('Jegyzet.txt','Note.txt'),900,2),F(L('Költségek.xlsx','Budget.xlsx'),22400,5)]),
    D('Pictures',[D(L('Nyaralás','Holiday'),[F('IMG_2041.jpg',3.2*MB,150),F('IMG_2042.jpg',3.6*MB,150),F('IMG_2057.jpg',2.9*MB,149)]),F(L('naplemente.jpg','sunset.jpg'),2.1*MB,60),F(L('hegyek.jpg','mountains.jpg'),2.8*MB,61),F(L('tenger.png','sea.png'),4.4*MB,75)]),
    D('Music',[F(L('Minta dal 1.mp3','Sample song 1.mp3'),7.2*MB,90),F(L('Minta dal 2.mp3','Sample song 2.mp3'),6.4*MB,90)]),D('Videos',[F(L('születésnap.mp4','birthday.mp4'),312*MB,33)])];
@@ -76,7 +116,10 @@ default{throw 'unknown'}}};`;
    rename:async(p,n)=>{if(low(p))throw bad('protected');const f=at(p);if(at(up(p)).k.some(x=>x!=f&&fold(x.n)==fold(n)))throw bad('taken');f.n=n;return join(up(p),n)},
    put:async(op,to,l)=>each(l,p=>{const d=at(to);if(under(to,p))throw bad('inside');if(op=='move'&&fold(up(p))==fold(to))return;const f=op=='move'?drop(p):copy(at(p));f.n=free(d,f.n);d.k.push(f)}),bin:async l=>each(l,drop),
    thumb:async(p,k)=>{if(k=='icon')return'';const[a,b]=hues[[...base(p)].reduce((s,c)=>s+c.charCodeAt(0),0)%5];return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><linearGradient id="a" x2="0" y2="1"><stop stop-color="hsl(${b} 60% 42%)"/><stop offset="1" stop-color="hsl(${a} 85% 70%)"/></linearGradient><path fill="url(#a)" d="M0 0h160v120H0z"/><circle cx="112" cy="46" r="13" fill="#fff" opacity=".85"/><path fill="hsl(${b} 45% 28%)" d="M0 92l42-38 30 26 26-18 62 40v18H0z"/><path fill="hsl(${b} 50% 17%)" d="M0 106l58-20 44 18 58-14v30H0z"/></svg>`)},
-   open:async()=>{throw bad('sample')}}};
+   open:async()=>{throw bad('sample')},
+   zlook:async p=>{const l=[],go=(k,b)=>k.forEach(f=>{l.push({n:b+f.n+(f.k?'/':''),dir:!!f.k,z:f.z||0});if(f.k)go(f.k,b+f.n+'/')});go(at(p).in||[],'');const f=l.filter(x=>!x.dir);return{n:f.length,z:f.reduce((a,x)=>a+x.z,0),lock:false,l}},
+   unzip:async(p,here)=>{const d=at(up(p)),k=(at(p).in||[]).map(copy);if(!k.length)throw bad('emptyzip');const put=f=>{f.n=free(d,f.n);d.k.push(f);return join(up(p),f.n)};return here||k.length==1&&k[0].k?k.map(put):[put({n:base(p).replace(/\.zip$/i,''),dir:true,k,at:Date.now()})]},
+   zip:async(to,n,l)=>{const d=at(to),k=l.map(p=>copy(at(p))),sum=k=>k.reduce((a,f)=>a+(f.k?sum(f.k):f.z||0),0),x=free(d,n);d.k.push({n:x,z:Math.round(sum(k)*.9)+200,at:Date.now(),in:k});return join(to,x)},zstop:async()=>{}}};
 
  /* ---- paths ---- */
  const is=d=>typeof d=='string'&&d.startsWith('pc:'),cut=d=>d.slice(3),parts=p=>p.split('\\').filter(Boolean),base=p=>parts(p).pop()||p;
@@ -100,7 +143,7 @@ default{throw 'unknown'}}};`;
  const back=()=>{const real_=WinApp.on;if(!B||demo==real_){demo=!real_;B=real_?real():sample();places=null;cache.clear()}return B};
  const cache=new Map(),st=w=>ts(w).pc??={dir:null,l:[],s:''};      /* cache: pictures of files */
  const ready=()=>!WinApp.on||WinApp.perm=='granted';
- const WHY={denied:'Windows does not allow this here.',missing:'This is not there any more.',protected:'Windows needs this folder, so it stays where it is.',nobin:'This drive has no Recycle Bin. Delete it in Windows’ own File Explorer.',inside:'A folder can’t go inside itself.',taken:'Something with this name is already here.',badname:'This name can’t be used in Windows.',slow:'Windows did not answer in time.',sample:'This is only a sample. In the Windows app your own file opens here.',perm:'Starting programs is not allowed yet.'};
+ const WHY={denied:'Windows does not allow this here.',missing:'This is not there any more.',protected:'Windows needs this folder, so it stays where it is.',nobin:'This drive has no Recycle Bin. Delete it in Windows’ own File Explorer.',inside:'A folder can’t go inside itself.',taken:'Something with this name is already here.',badname:'This name can’t be used in Windows.',slow:'Windows did not answer in time.',sample:'This is only a sample. In the Windows app your own file opens here.',perm:'Starting programs is not allowed yet.',notzip:'This is not a zip file, or it is damaged.',damaged:'This zip file is damaged. Nothing was unpacked.',unsafe:'This zip file wants to write outside its folder, so it was not unpacked.',locked:'This zip file has a password. Open it with another program, such as 7-Zip.',space:'There is not enough free space on this drive.',emptyzip:'This zip file is empty.'};
  const why=e=>{const c=e?.code||e?.c||e?.message||'';return WHY[c]?t(WHY[c]):t('Windows could not do this.')+(c&&c!='ended'?' '+String(c).slice(0,160):'')};
  async function load(w,quiet){const s=st(w),d=w.a.dir,no=s.no=(s.no||0)+1,late=()=>s.no!=no||w.a.dir!=d||!win(w.id);s.dir=d;if(!ready()){s.s='perm';return}
   if(!quiet){s.s='load';s.l=[];s.max=400}
@@ -127,7 +170,7 @@ default{throw 'unknown'}}};`;
   const l=[];let x=p;while(x){l.unshift(x);x=up(x)}const h=places?.known.home,i=h?l.findIndex(q=>same(q,h)):-1;
   return`<div class="crumbs" data-act="pcedit" title="${t('Click to type an address')}">${['',...(i>=0&&i<l.length-1?l.slice(i+1):l)].map(q=>`<button data-act="pcgo" data-v="${esc(q)}" data-drop="pc:${esc(q)}" class="cut">${esc(name('pc:'+q))}</button>`).join(ic('right'))}</div>`}
  const selbar=w=>{const s=[...(ts(w).sel||[])],b=(a,i,l)=>`<button data-act="pcdo" data-v="${a}">${ic(i)}<span>${t(l)}</span></button>`,x=st(w);if(!cut(w.a.dir)||x.s!='ok')return'<span class="grow"></span>';if(!s.length){const n=list(w).length;return`<span class="mute small grow">${n==1?t('1 item'):t('{n} items',{n})}${ts(w).q&&x.deep?.full?' · '+t('Only the first results are shown.'):''}</span>`}
-  const z=list(w).filter(f=>s.includes(f.p)&&!f.dir).reduce((a,f)=>a+f.z,0);return`<span class="mute small grow">${t('{n} selected',{n:s.length})}${z?', '+size(z):''}</span>`+(s.length==1?b('open','app','Open')+b('ren','edit','Rename'):'')+b('cut','cut','Cut')+b('copy','copy','Copy')+b('del','trash','Delete')};
+  const z=list(w).filter(f=>s.includes(f.p)&&!f.dir).reduce((a,f)=>a+f.z,0);return`<span class="mute small grow">${t('{n} selected',{n:s.length})}${z?', '+size(z):''}</span>`+(s.every(isZip)?b('unzip','box','Unpack'):'')+(s.length==1?(isZip(s[0])?'':b('open','app','Open'))+b('ren','edit','Rename'):'')+b('cut','cut','Cut')+b('copy','copy','Copy')+b('del','trash','Delete')};
  function view(w){const s=ts(w),d=w.a.dir,p=cut(d),x=st(w);s.h??=[];s.f??=[];s.sel??=new Set();if(x.dir!=d||x.s=='perm'&&ready()||x.s=='ok'&&!places||!!x.demo!=!WinApp.on){x.demo=!WinApp.on;x.deep=null;load(w)}
   const c=(a,i,n,q='')=>`<button data-act="${a}" ${q}>${ic(i)}<span>${t(n)}</span></button>`;
   return`<div class="fm">${sideNav(d)}<div class="fmain">${WinApp.on?'':`<p class="demo small">${ic('info')}<span>${t('Sample files. A browser can’t see your computer; the Windows app shows your own files here.')}</span></p>`}<div class="fbar">${btn('fback','left',t('Back'),s.h.length?'':'disabled')}${btn('ffwd','right',t('Forward'),s.f.length?'':'disabled')}${btn('pcup','up',t('Up one level'),p?'':'disabled')}${btn('pcre','restart',t('Refresh'))}${crumbs(w)}${p?`<input data-fq type="search" value="${esc(s.q||'')}" placeholder="${t('Search here')}" aria-label="${t('Search here')}">${btn('fview',S.fview=='grid'?'list':'grid',S.fview=='grid'?t('Show details'):t('Show as icons'))}`:''}</div>${p?`<div class="fbar">${c('pcnew','folder','New folder','data-v="dir"')}${c('pcnew','text','New text file','data-v="txt"')}${CB_?c('pcpaste','copy','Paste'):''}</div>`:''}
@@ -150,6 +193,7 @@ default{throw 'unknown'}}};`;
  async function open(p,w){let f=null;for(const x of w?[w]:[]){f=list(x).find(f=>f.p==p)}
   if(f?.dir)return go(w,p);
   if(!w){if(!ready())return openWin('files',{dir:'pc:'});try{await back().list(p,false);return openWin('files',{dir:'pc:'+p})}catch(e){if(e.code=='denied'||e.code=='missing'&&!ext(p))return say(base(p)+': '+why(e))}}
+  if(isZip(p))return zipBox(p);
   try{await back().open(p)}catch(e){say(e.code=='sample'?why(e):base(p)+': '+why(e))}}
  async function act(f,msg){try{const r=await f();reload();if(msg)say(msg(r));return r}catch(e){say(why(e));reload()}}
  function make(w,k){const p=where(w);if(!p)return;const dir=k=='dir';ask({title:t(dir?'New folder':'New text file'),ok:t('Create'),fields:[{k:'n',label:t('Name'),v:dir?t('New folder'):t('New text')+'.txt'}],save:v=>{let n=v.n.trim();if(!n)return t('Give it a name.');if(!okName(n))return t(WHY.badname);if(!dir&&!ext(n))n+='.txt';form.after=()=>act(async()=>{const x=await back()[dir?'mkdir':'text'](p,n);ts(w).sel=new Set([x])})}})}
@@ -161,13 +205,27 @@ default{throw 'unknown'}}};`;
  function del(l){if(!l.length)return;ask({title:t('Move to the Windows Recycle Bin?'),note:(l.length>1?t('{n} items.',{n:l.length}):base(l[0]))+' '+t('You can restore it from there. Windows may delete very large files for good.'),ok:t('Delete'),save:()=>{form.after=()=>{clearSel();act(()=>back().bin(l),r=>result(r,'Moved to the Recycle Bin','{n} items moved to the Recycle Bin'))}}})}
  const clip_=(cutIt,l)=>{CB_={cut:cutIt,l:[...l]};say(t(cutIt?'Cut. Paste it in another folder.':'Copied. Paste it in another folder.'));wins().forEach(drawBody)},paste_=async w=>{const c=CB_,to=where(w);if(!c||!to)return;if(c.cut)CB_=null;await put(c.cut?'move':'copy',to,c.l);wins().forEach(drawBody)};
  function props(p,w){const f=w&&list(w).find(f=>f.p==p);if(!f)return;const r=(a,b)=>`<dt>${t(a)}</dt><dd>${esc(b)}</dd>`;ask({title:show(f),cancel:t('Close'),fields:[{type:'raw',html:`<dl>${r('Type',type(f).n)}${r('Location',up(p))}${f.dir?'':r('Size',size(f.z))}${r('Date modified',when2(f.at))}</dl>`}],more:[{n:t('Copy path'),f:()=>copy(p)}]})}
+
+ /* ---- zip files ---- */
+ const isZip=p=>ext(p)=='zip';let zipping=false,halt=false;
+ function progress(n,all){const e=document.querySelector('.toast[data-kind=zipjob] .grow>span');if(e&&all)e.textContent=Math.min(100,Math.floor(n/all*100))+'%  ('+size(n)+' / '+size(all)+')'}
+ async function zipJob(title,f,done){if(zipping)return say(t('Another zip file is being worked on. Wait until it is ready.'));zipping=true;halt=false;const off=toast('…',{title,kind:'zipjob',stay:true,acts:[{n:t('Cancel'),f(){halt=true;back().zstop()}}]});let r=null;
+  try{r=await f()}catch(e){if(!halt)say(why(e))}finally{zipping=false;off()}if(halt)setTimeout(()=>{reload();say(t('Stopped. Nothing was left behind.'))},1500);else{reload();if(r)done(r)}}
+ const pick=l=>{for(const w of wins())if(l.some(p=>same(up(p),where(w)))){ts(w).sel=new Set(l);mark(w)}};
+ const unzip=(p,here)=>zipJob(t('Unpacking: {n}',{n:base(p)}),()=>back().unzip(p,here),l=>{setTimeout(()=>pick(l),400);toast(l.length==1?base(l[0]):t('{n} items',{n:l.length}),{title:t('Unpacked'),kind:'zipok',ms:8000,acts:[{n:t('Open'),p:1,f:()=>l.length==1&&!here?openWin('files',{dir:'pc:'+l[0]}):openWin('files',{dir:'pc:'+up(l[0])})}]})});
+ async function unzipAll(l){for(const p of l){await unzip(p,false);if(halt)break}}
+ function zipUp(l,w){const to=where(w)||up(l[0]),n=(l.length==1?base(l[0]).replace(/(.)\.[^.]+$/,'$1'):base(to).replace(/[:\\]/g,'')||'zip')+'.zip';ask({title:t('Pack into a zip file'),note:l.length==1?base(l[0]):t('{n} items.',{n:l.length}),ok:t('Pack'),fields:[{k:'n',label:t('Name'),v:n}],save:v=>{let x=v.n.trim();if(!x)return t('Give it a name.');if(!/\.zip$/i.test(x))x+='.zip';if(!okName(x))return t(WHY.badname);form.after=()=>zipJob(t('Packing: {n}',{n:x}),()=>back().zip(to,x,l),p=>{setTimeout(()=>pick([p]),400);say(t('Ready: {n}',{n:base(p)}))})}})}
+ async function zipBox(p){let z;try{z=await back().zlook(p)}catch(e){return say(base(p)+': '+why(e))}
+  const row=f=>`<li>${ic(f.dir?'folder':type(f).i)}<span class="grow cut">${esc(f.n.replace(/\/$/,'').replace(/\//g,' › '))}</span><span class="mute small">${f.dir?'':size(f.z)}</span></li>`;
+  ask({title:base(p),wide:1,note:t('{n} files, {z} after unpacking.',{n:z.n,z:size(z.z)})+(z.lock?' '+t(WHY.locked):''),fields:[{type:'raw',html:`<ul class="zl" data-scroll>${z.l.map(row).join('')}${z.l.length>=400?`<li class="mute small">…</li>`:''}</ul>`}],cancel:t('Close'),
+   ...(z.lock||!z.l.length?{}:{ok:t('Unpack into a folder'),more:[{n:t('Unpack here'),f:()=>unzip(p,true)}],save:()=>{form.after=()=>unzip(p,false);return null}})})}
  const sortBy=k=>{S.psort=S.psort==k?'-'+k:k;save();refresh()};
 
  /* ---- clicks, menus, keys, dropping: called from js/main.js ---- */
  function click(b,e,touch){const w=winOf(b),s=ts(w),p=b.dataset.pc;if(e.detail==0||touch||e.detail==2&&!e.ctrlKey&&!e.metaKey)return open(p,w);
   if(e.ctrlKey||e.metaKey)s.sel.has(p)?s.sel.delete(p):s.sel.add(p);else if(e.shiftKey&&s.last){const l=list(w).map(f=>f.p),[a,z]=[l.indexOf(s.last),l.indexOf(p)].sort((x,y)=>x-y);s.sel=new Set(l.slice(Math.max(a,0),z+1))}else s.sel=new Set([p]);if(!e.shiftKey)s.last=p;mark(w)}
  function itemMenu(b){const w=winOf(b),s=ts(w),p=b.dataset.pc;if(!s.sel.has(p)){s.sel=new Set([p]);mark(w)}const l=[...s.sel],one=l.length==1,f=list(w).find(f=>f.p==p);
-  return[{n:t('Open'),i:'app',dis:!one,f:()=>open(p,w)},f?.dir&&one?{n:t('Open in a new window'),i:'plus',f:()=>newWin(p)}:null,'-',{n:t('Cut'),i:'cut',f:()=>clip_(true,l)},{n:t('Copy'),i:'copy',f:()=>clip_(false,l)},'-',{n:t('Rename'),i:'edit',dis:!one,f:()=>ren(p)},{n:t('Delete'),i:'trash',f:()=>del(l)},'-',{n:t(onDesk('pc:'+p)?'Remove from desktop':'Add to desktop'),i:'desk',dis:!one,f:()=>toggleDesk('pc:'+p)},{n:t('Copy path'),i:'copy',dis:!one,f:()=>copy(p)},{n:t('Properties'),i:'info',dis:!one,f:()=>props(p,w)}]}
+  return[{n:t('Open'),i:'app',dis:!one,f:()=>open(p,w)},f?.dir&&one?{n:t('Open in a new window'),i:'plus',f:()=>newWin(p)}:null,...(l.every(isZip)&&!f?.dir?[{n:t('Unpack into a folder'),i:'box',f:()=>unzipAll(l)},{n:t('Unpack here'),i:'box',dis:!one,f:()=>unzip(p,true)}]:[]),{n:t('Pack into a zip file'),i:'layers',f:()=>zipUp(l,w)},'-',{n:t('Cut'),i:'cut',f:()=>clip_(true,l)},{n:t('Copy'),i:'copy',f:()=>clip_(false,l)},'-',{n:t('Rename'),i:'edit',dis:!one,f:()=>ren(p)},{n:t('Delete'),i:'trash',f:()=>del(l)},'-',{n:t(onDesk('pc:'+p)?'Remove from desktop':'Add to desktop'),i:'desk',dis:!one,f:()=>toggleDesk('pc:'+p)},{n:t('Copy path'),i:'copy',dis:!one,f:()=>copy(p)},{n:t('Properties'),i:'info',dis:!one,f:()=>props(p,w)}]}
  function newWin(p){openWin('files',{dir:'pc:'+p})}
  const bgMenu=w=>[...(where(w)?[{n:t('New folder'),i:'folder',f:()=>make(w,'dir')},{n:t('New text file'),i:'text',f:()=>make(w,'txt')},{n:t('Paste'),i:'copy',dis:!CB_,f:()=>paste_(w)},{n:t('Select all'),i:'check',f:()=>all(w)},'-',...[['n','Sort by name'],['at','Sort by date'],['k','Sort by type'],['z','Sort by size']].map(([k,n])=>({n:t(n),on:S.psort.replace('-','')==k,f:()=>sortBy(k)})),'-',{n:t('Show hidden files'),on:S.phid,f:()=>{S.phid=!S.phid;save();wins().forEach(w=>load(w))}}]:[]),{n:t('Refresh'),i:'restart',f:()=>load(w)}];
  const all=w=>{ts(w).sel=new Set(list(w).map(f=>f.p));mark(w)};
@@ -183,9 +241,9 @@ default{throw 'unknown'}}};`;
  function drop(to,l,ctrl){to=cut(to);if(!to||l.some(p=>same(p,to)||same(up(p),to)))return;clearSel();put(ctrl||fold(to[0])!=fold(l[0][0])||net(to)?'copy':'move',to,l)}
  const acts={pcgo:e=>{const w=winOf(e);if(w.a.dir!='pc:'+e.dataset.v)go(w,e.dataset.v)},pcup:e=>{const w=winOf(e);go(w,up(where(w)))},pcre:e=>load(winOf(e)),pcnew:e=>make(winOf(e),e.dataset.v),pcpaste:e=>paste_(winOf(e)),pcsort:e=>sortBy(e.dataset.v),pcmore(e){const w=winOf(e);st(w).max=(st(w).max||400)+800;redo_(w)},pcedit(e){const w=winOf(e);ts(w).addr=true;drawBody(w)},
   pcaddr(){const w=win(active),i=els.get(active)?.querySelector('[data-pcaddr]');if(!i)return;const v=i.value.trim(),p=clean(v);if(v&&!p)return say(t('Type a full address, such as C:\\Users.'));go(w,p)},
-  pcdo(e){const w=winOf(e),s=[...ts(w).sel];({open:()=>open(s[0],w),ren:()=>ren(s[0]),cut:()=>clip_(true,s),copy:()=>clip_(false,s),del:()=>del(s)})[e.dataset.v]()},
+  pcdo(e){const w=winOf(e),s=[...ts(w).sel];({open:()=>open(s[0],w),ren:()=>ren(s[0]),cut:()=>clip_(true,s),copy:()=>clip_(false,s),del:()=>del(s),unzip:()=>unzipAll(s)})[e.dataset.v]()},
   ffwd(e){const w=winOf(e),s=ts(w),d=s.f.pop();if(d){s.h.push(w.a.dir);goDir(w,d,true)}}};
- return{is,view,nav,name,sign,after,mark,filter,click,itemMenu,bgMenu,key,drop,acts,open:p=>open(p),script:()=>PSH_BASE+FS+PSH_LOOP,blur(w){if(ts(w).addr){ts(w).addr=false;drawBody(w)}}}
+ return{is,view,nav,name,sign,after,mark,filter,click,itemMenu,bgMenu,key,drop,acts,open:p=>open(p),script:()=>PSH_BASE+LIB+FS+PSH_LOOP,blur(w){if(ts(w).addr){ts(w).addr=false;drawBody(w)}}}
 })();
 /* the left side of the Files window: this computer first, then what is kept inside this desktop */
 const sideNav=d=>{const nav=(v,i,n)=>`<button data-act="fgo" data-v="${v}" ${v[0]=='@'?'':`data-drop="${v}"`} ${v==d||v=='root'&&!PC.is(d)&&d!='trash'&&d!='@loc'?'aria-current="true"':''} aria-label="${esc(n)}">${ic(i)}<span class="cut">${esc(n)}</span></button>`;
