@@ -93,7 +93,7 @@ const Glass=(()=>{
   /* the sample in Settings stands for the same place on the whole wallpaper */
   const g=document.querySelector('.gwin');if(g){const w=innerWidth,h=innerHeight,b=clearer&&behind({left:w*.12,right:w*.88,top:h*.14,bottom:h*.42});g.style.setProperty('--gneed',b?needed(T.card,texts,b,Math.max(T.card[3],.8),4.9).toFixed(3):0)}
   document.querySelectorAll('.dico .orb').forEach(e=>{if(!icons)return setNeed(e,0);const b=behind(e.getBoundingClientRect(),0),base=last.l?[255,255,255]:[16,19,30];setNeed(e,b?needed(base,[last.l?[16,23,40]:[255,255,255]],b,.75,3.6):.6,same)});if(clearer||icons)glide()}
- setInterval(()=>{if(!document.hidden&&S.motion&&!(S.usePic&&pic)&&Wall.moving&&(S.glass>50||S.ilook=='clear'))soon()},1500);
+ setInterval(()=>{if(!document.hidden&&S.motion&&!(S.usePic&&pic)&&Wall.moving&&(S.glass>50||S.ilook=='clear'))Wall.glance(GW,GH,()=>soon())},1500);
 
  /* dragging over glass is the heaviest moment, so it is timed too */
  let n=0,sum=0,prev=0;function timed(ms){if(prev&&ms-prev<1000){sum+=ms-prev;n++}prev=ms;if(n>=45){if(sum/n>45)lighter();n=sum=0}if(document.body.className.includes('drag-'))requestAnimationFrame(timed);else prev=0}

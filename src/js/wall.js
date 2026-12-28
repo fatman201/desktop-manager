@@ -156,11 +156,11 @@ const Wall=(()=>{
   gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/200.,1.);}`;
  let cv=null,gl=null,U={},now=null,to=null,from=null,t0=0,move=false,clock=0,last=0,prev=0,raf=0,bad=false,kind=0,slow=0,seenN=0,rough=0,lost=0,tired=false,rest=false,tmb={},fb=null;
  /* the longest side of the moving picture. It starts sharp and goes down only if this computer can't keep up, which is remembered for a week */
- const RES=[2560,1920,1440,960,640];let ri=0,late=0;
- const keepRes=()=>put('dm-wall',ri?JSON.stringify({r:ri,at:Date.now()}):null),full=()=>Math.max(innerWidth,innerHeight)*(devicePixelRatio||1);
+ const RES=[2560,1920,1440,960,640],FAST=12,CALM=32;/* at least so many ms between two pictures: every frame of a usual screen, or about 30 in a second */let ri=0,late=0,pace=FAST;
+ const keepRes=()=>put('dm-wall',ri||pace!=FAST?JSON.stringify({r:ri,p:pace==FAST?0:1,at:Date.now()}):null),full=()=>Math.max(innerWidth,innerHeight)*(devicePixelRatio||1);
  function smaller(to){do ri++;while(ri<to&&RES[ri]>=full());keepRes();size()}
  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
- function start(){{const o=parse(get('dm-wall'));if(o&&RES[o.r]&&Date.now()-o.at<6048e5)ri=Math.min(o.r,2)}
+ function start(){{const o=parse(get('dm-wall'));if(o&&RES[o.r]&&Date.now()-o.at<6048e5){ri=Math.min(o.r,2);if(o.p||ri)pace=CALM}}
   cv=document.createElement('canvas');cv.className='wall';const o={alpha:false,antialias:false,depth:false,powerPreference:'low-power'};gl=cv.getContext('webgl2',o)||cv.getContext('webgl',o);
   if(!gl)return bad=true;
   const pr=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return bad=true}gl.attachShader(pr,o)}
@@ -178,16 +178,16 @@ const Wall=(()=>{
  function paint_(w,h){gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,40+clock);gl.uniform3fv(U.C,new Float32Array(now.slice(0,18)));gl.uniform1f(U.L,now[18]);gl.uniform1f(U.K,kind);gl.drawArrays(gl.TRIANGLES,0,3)}
  const seen=()=>!document.hidden&&!rest&&cv?.isConnected;
  function tick(ms){raf=0;if(!gl||!seen())return;let more=true;
-  /* on a slow computer: draw it smaller, and in the end keep it still */
-  if(move&&!from&&ms-prev<3000){const g=ms-prev;slow+=Math.min(500,g);if(g>30)rough++;if(++seenN>=60||slow>5000){const avg=slow/seenN,uneven=rough/seenN;/* uneven frames are seen as twitching even when their average is still good */if(ri<2&&full()>1440&&(avg>25||uneven>.12)){if(++late>1||avg>60){late=0;smaller(2)}}else if(avg>40){if(!Glass.lighter()){if(ri<4)smaller(4);else{move=false;tired=true;size()}}}else late=0;slow=seenN=rough=0}}prev=ms;
-  if(ms-last>=32){if(move)clock+=Math.min(.1,(ms-last)/1000);last=ms;more=draw()}if(more||move)raf=requestAnimationFrame(tick)}
+  /* on a slow computer: draw it less often, then smaller, and in the end keep it still */
+  if(move&&!from&&ms-prev<3000){const g=ms-prev;slow+=Math.min(500,g);if(g>30)rough++;if(++seenN>=60||slow>5000){const avg=slow/seenN,uneven=rough/seenN;/* uneven frames are seen as twitching even when their average is still good */if(pace==FAST){if(avg>25||uneven>.12){if(++late>1||avg>60){late=0;pace=CALM;keepRes()}}else late=0}else if(ri<2&&full()>1440&&(avg>25||uneven>.12)){if(++late>1||avg>60){late=0;smaller(2)}}else if(avg>40){if(!Glass.lighter()){if(ri<4)smaller(4);else{move=false;tired=true;size()}}}else late=0;slow=seenN=rough=0}}prev=ms;
+  if(ms-last>=pace){if(move)clock+=Math.min(.1,(ms-last)/1000);last=ms;more=draw()}if(more||move)raf=requestAnimationFrame(tick)}
  function kick(){if(!gl&&!bad&&to&&!cv)return;if(!raf&&gl)raf=requestAnimationFrame(tick)}
  return{
   get bad(){return bad},
   /* stop while another program is in front */
   rest(v){if(rest!=v){rest=v;last=prev=performance.now();kick()}},
   /* start fresh after the full look was asked for again */
-  wake(){tired=false;ri=0;keepRes();size();slow=seenN=rough=late=0},get moving(){return move},
+  wake(){tired=false;ri=0;pace=FAST;keepRes();size();slow=seenN=rough=late=0},get moving(){return move},
   /* a small copy of what is on the screen now, for js/glass.js */
   copy(x,a,b){if(bad||!gl||!now||!cv.isConnected)return false;const k=mark();
    if(!fb||fb.k!=k||performance.now()-fb.at>2500){small(a,b);gl.readPixels(0,0,a,b,gl.RGBA,gl.UNSIGNED_BYTE,fb.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fb.k=k;fb.at=performance.now()}
