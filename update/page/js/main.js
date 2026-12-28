@@ -2,7 +2,7 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Space.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
  open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
@@ -29,12 +29,12 @@ const A={...CalActs,...PC.acts,...Space.acts,...Music.acts,...Yt.acts,...Widgets
  winst:()=>WinApp.setup().then(r=>r=='failed'&&say(t('The app could not be installed.'))),wopen:()=>WinApp.setup(true),wallow:()=>WinApp.allow(),wman:()=>WinApp.manage(),wlist:()=>pickInstalled(),lopen(e){const f=find('files',ido(e));WinApp.openPlace(f.path).catch(x=>say(x.code=='missing'?t('Nothing is at this location: {p}',{p:f.path}):t('Windows could not open this location.')))}, /* settings */
  cat(e){const w=winOf(e);w.a.cat=e.dataset.v;ts(w).q='';RK='';drawBody(w);els.get(w.id).querySelector('.smain').scrollTop=0;saveSoon()},seg(e){const k=e.dataset.k,v=k=='h12'?e.dataset.v=='true':OPT[k].find(x=>String(x)==e.dataset.v);set(k,v)},
  ilook:e=>set('ilook',e.dataset.v),glass0:()=>set('glass',50),glassfull:()=>Glass.retry(),
- setacc:e=>set('acc',e.dataset.v),wall(e){S.usePic=false;set('wall',e.dataset.v)},
+ setacc:e=>set('acc',e.dataset.v),wall(e){Looks.stop();S.usePic=false;set('wall',e.dataset.v)},
  /* Horizon is made for a dock on the left; the other styles for one at the bottom */
- style(e){const v=e.dataset.v,was=S.style;S.style=S.wall=v;if(v=='dunes'&&S.side=='bottom')S.side='left';else if(was=='dunes'&&v!='dunes'&&S.side=='left')S.side='bottom';set('style',v)},usepic:()=>set('usePic',true),pickbg:()=>pickOne('image/*',picture),nopic(){const p=pic,w=S.usePic;pic='';put('dm-pic',null);set('usePic',false);say(t('Picture removed'),()=>{pic=p;put('dm-pic',p);set('usePic',w)})},
+ style(e){const v=e.dataset.v,was=S.style;S.style=S.wall=v;if(v=='dunes'&&S.side=='bottom')S.side='left';else if(was=='dunes'&&v!='dunes'&&S.side=='left')S.side='bottom';set('style',v)},usepic(){Looks.stop();set('usePic',true)},pickbg:()=>pickOne('image/*',picture),nopic(){const p=pic,w=S.usePic;pic='';put('dm-pic',null);set('usePic',false);say(t('Picture removed'),()=>{pic=p;put('dm-pic',p);set('usePic',w)})},
  rec(e){RK=RK==e.dataset.v?'':e.dataset.v;refresh()},keysreset(){RK='';set('keys',{...KEYS})},setpin:setPin,nopin(){S.pin='';upd();say(t('PIN removed. You can set a new one in Settings.'))},
  export:exportAll,pickimp:()=>pickOne('.json,application/json',importFile),
- rset(){const w=JSON.stringify(Object.fromEntries(Object.keys(DEF()).map(k=>[k,S[k]])));Object.assign(S,DEF());paint();upd();say(t('Settings are back to default'),()=>{Object.assign(S,parse(w));paint();upd()})},
+ rset(){const w=JSON.stringify(Object.fromEntries([...Object.keys(DEF()),'wtm','wwx','wgz','wgt'].map(k=>[k,S[k]])));Object.assign(S,DEF(),{wtm:{...WTM},wwx:{...WWX},wgz:{},wgt:{}});paint();upd();say(t('Settings are back to default'),()=>{Object.assign(S,parse(w));paint();upd()})},
  rlay(){const x=snap();S.pos={};S.wgp={};S.wgs=false;S.wins=[];S.geo={};S.desk=norm({...S,desk:null}).desk;active=null;upd();say(t('The desktop is back in order'),()=>{restore(x);redo()})},
  rall(){ask({title:t('Delete everything?'),note:t('All tasks, notes, files, apps and settings are removed from this browser. Export a backup first if you may need them.'),ok:t('Delete everything'),save:()=>{const x=snap(),old=['dm','dm-v1','dm3-damaged','dm-ok'].map(k=>[k,get(k)]);old.forEach(([k])=>put(k,null));Progs.forget();Music.forget();put('dm-spid',null);Object.keys(DR).forEach(k=>draft(k,''));CA.e='';CA.h=[];S.fs.forEach(f=>dropBlob(f.id));pic='';put('dm-pic',null);const lang=S.lang;S=norm({v:2,lang});S.lang=lang;save();redo();say(t('Everything was deleted'),()=>{old.forEach(([k,v])=>v!=null&&put(k,v));restore(x);redo()});return null}})},
  /* dialog */
@@ -66,6 +66,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='pinf'
 function ctx(g,x,y){const q=s=>g.closest?.(s);let e;
  if(e=q('[data-ic]'))return iconMenu(e.dataset.ic);
  if(e=q('[data-pc]'))return PC.itemMenu(e);
+ if(e=q('[data-lk]'))return Looks.menuOf(e.dataset.lk);
  if(e=q('[data-sz]'))return Space.menuOf(e.dataset.sz);
  if(e=q('[data-fs]')){const w=winOf(e),s=ts(w);if(!s.sel.has(e.dataset.fs)){s.sel=new Set([e.dataset.fs]);markSel(w)}return fileMenu([...s.sel],w)}
  if((e=q('[data-tb]'))&&!narrow())return winMenu(winOf(e));

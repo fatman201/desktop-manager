@@ -174,6 +174,8 @@ const Wall=(()=>{
   paint_(cv.width,cv.height);if(k>=1)from=null;return k<1}
  /* the picture drawn again at a tiny size: reading back the large one is slow */
  function small(a,b){if(!fb||fb.a!=a||fb.b!=b){const T=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,T);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,a,b,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T,0);fb={a,b,f,p:new Uint8Array(a*b*4),i:new ImageData(a,b),k:'',at:0}}gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);paint_(a,b)}
+ /* another picture: a copy of the old one fades out over the new one */
+ function ghost(box){box.querySelectorAll('.ghost').forEach(e=>e.remove());const g=document.createElement('canvas'),k=Math.min(1,1280/cv.width);g.className='wall ghost';g.width=Math.round(cv.width*k);g.height=Math.round(cv.height*k);paint_(cv.width,cv.height);g.getContext('2d').drawImage(cv,0,0,g.width,g.height);setTimeout(()=>box.append(g));setTimeout(()=>{g.animate([{opacity:1},{opacity:0}],{duration:1100,easing:'ease-in-out'}).onfinish=()=>g.remove()},20)}
  const mark=()=>[kind,to,!from,move?'':clock,innerWidth,innerHeight].join();
  function paint_(w,h){gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,40+clock);gl.uniform3fv(U.C,new Float32Array(now.slice(0,18)));gl.uniform1f(U.L,now[18]);gl.uniform1f(U.K,kind);gl.drawArrays(gl.TRIANGLES,0,3)}
  const seen=()=>!document.hidden&&cv?.isConnected;
@@ -199,7 +201,7 @@ const Wall=(()=>{
   /* jump to a moment of the motion (for checks) */
   seek(s){clock=s;if(gl&&to){t0=-1e4;draw()}},
   show(box,name,light,motion){if(!cv&&!bad)start();if(bad)return false;
-   const p=(WALLS[name]||WALLS.drops)[light?'light':'dark'],n=[...p.flatMap(rgb),light?1:0];move=motion&&!tired;const k2=(WALLS[name]||WALLS.silk).k;if(k2!=kind){kind=k2;now=null;to=null}
+   const p=(WALLS[name]||WALLS.drops)[light?'light':'dark'],n=[...p.flatMap(rgb),light?1:0];move=motion&&!tired;const k2=(WALLS[name]||WALLS.silk).k;if(k2!=kind){if(motion&&to&&cv.isConnected)ghost(box);kind=k2;now=null;to=null}
    if(!to||String(n)!=String(to)){from=motion?now:null;to=n;t0=performance.now()}
    if(cv.parentNode!=box)box.append(cv);size();if(!from){t0=-1e4;draw()}kick();return true},
   /* a small still picture for the settings */

@@ -1,7 +1,7 @@
 'use strict';
 /* Colors, light and dark mode, and the wallpaper. */
 const root=document.documentElement,sysLight=matchMedia('(prefers-color-scheme: light)');
-const isLight=()=>S.mode=='light'||S.mode=='auto'&&(root.dataset.theme?root.dataset.theme=='light':sysLight.matches);
+const isLight=()=>S.mode=='light'||S.mode=='sun'&&/[md]/.test(Looks.slot())||S.mode=='auto'&&(root.dataset.theme?root.dataset.theme=='light':sysLight.matches);
 /* the main hue of the person's own picture, so the accent can match that too */
 let picHue=222,picHues=[222],picKey='';
 async function readPic(){const k=pic.length+pic.slice(-40);if(k==picKey)return;picKey=k;try{const i=new Image();i.src=pic;await i.decode();const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let a=0,b=0,n=0;const B=Array(18).fill(0);
@@ -25,8 +25,8 @@ function iconColors(hues,main){const out={},css=(h,s,l)=>`hsl(${Math.round((h+36
  return out}
 
 /* Glass is neutral; only the accent takes its hue from the wallpaper. */
-let bgKey='';
-function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pic,l=isLight(),w=WALLS[S.wall],h=S.acc!='auto'?ACC[S.acc]:p?picHue:w.h[l?0:1],x=(s,L,a=1)=>`hsla(${h},${s}%,${L}%,${a})`,onDark=p||!l||S.dim>35;
+let bgKey='',hue_=220;   /* hue_: hue of the accent now */
+function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pic,l=isLight(),wn=Looks.wall(),w=WALLS[wn],h=S.acc!='auto'?ACC[S.acc]:p?picHue:w.h[l?0:1],x=(s,L,a=1)=>`hsla(${h},${s}%,${L}%,${a})`,onDark=p||!l||S.dim>35;hue_=h;
  const lo=h>35&&h<200;/* as bright as it can be while white letters on it, or it on a pale window, stay readable */const safe=(s,L,back=255)=>{const b=lum([back,back,back]);while(L>12&&(b+.05)/(lum(toRgb(h,s,L))+.05)<4.6)L--;return x(s,L)};
  const V=l?{accent:safe(90,lo?17:40,240),deep:safe(88,lo?27:50),solid:'#f7f8fc',side:'#ffffff59',pane:'#ffffff4d',tile:x(40,25,.08),line:x(40,20,.13),rim:'#ffffffc7',shade:x(60,20,.22),glow:x(90,50,.3),mute:x(24,27),ink:x(35,10),warn:'#b3261e'}
  :{accent:x(100,82),deep:safe(82,lo?30:h>200?56:48),solid:'#1d1f2a',side:'#ffffff0a',pane:'#ffffff0a',tile:'#ffffff1c',line:'#ffffff1f',rim:'#ffffff3d',shade:'#0008',glow:x(100,65,.35),mute:'#c3c8db',ink:'#f7f8fd',warn:'#ffb4a8'};
@@ -39,7 +39,7 @@ function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pi
  Object.assign(V,Glass.vars(G,l,l?[17,25,34]:[247,248,253],l?toRgb(h,24,27):[195,200,219]));
  for(const n in V)root.style.setProperty('--'+n,V[n]);
  root.dataset.c=S.style;for(const k of['ckfont','ckw','ckc','cke','ckl','ckp'])root.dataset[k]=S[k];root.className=(S.motion?S.bub?'bub ':'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
- if(!p&&Wall.show($('bg'),S.wall,l,S.motion)){[...$('bg').children].forEach(e=>e.tagName!='CANVAS'&&e.remove());bgKey='wall';return}
- const key=p?'p'+pic.length+pic.slice(-40):S.wall+l;if(key==bgKey)return;bgKey=key;
- const d=document.createElement('div');d.style.backgroundImage=p?`url("${pic}")`:Wall.css(S.wall,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>old.forEach(o=>o.remove());
+ if(!p&&Wall.show($('bg'),wn,l,S.motion)){[...$('bg').children].forEach(e=>e.tagName!='CANVAS'&&e.remove());bgKey='wall';return}
+ const key=p?'p'+pic.length+pic.slice(-40):wn+l;if(key==bgKey)return;bgKey=key;
+ const d=document.createElement('div');d.style.backgroundImage=p?`url("${pic}")`:Wall.css(wn,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>old.forEach(o=>o.remove());
  if(!old.length||!S.motion)end();else d.animate([{opacity:0},{opacity:1}],400).onfinish=end}

@@ -1,16 +1,18 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.14';
+const VERSION='5.15';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
 /* c: category, k: saved setting, n: name, d: description, w: extra search words in both languages, o: choices, h: own content */
 const SET=[
- {c:'look',k:'mode',n:'Mode',w:'theme dark light téma sötét világos',o:[['dark','Dark'],['light','Light'],['auto','Same as system']]},
+ {c:'look',n:'Saved looks',d:'Keeps the style, background, colors, clock and widgets together. One click brings them back.',w:'mentett kinézet téma preset profil',h:()=>Looks.row()},
+ {c:'look',k:'mode',n:'Mode',w:'theme dark light téma sötét világos',o:[['dark','Dark'],['light','Light'],['sun','Light by day, dark at night'],['auto','Same as system']]},
  {c:'look',n:'Style',d:'Changes the clock, icons, windows, taskbar and background together',w:'stílus kinézet dizájn design theme téma skin',h:()=>`<div class="prev">${Object.keys(STYLES).map(k=>pv('style',k,k==S.style,Wall.thumb(k,isLight()),t(WALLS[k].n),`<b style="font:${STYLES[k]}">10:09</b>`)).join('')}</div>`},
  {c:'look',n:'Icon look',w:'ikonok megjelenése színes sötét színezett átlátszó üveg clear tinted',h:()=>lookRow()},
  {c:'look',n:'Glass transparency',d:'Windows, taskbar, Start, menus, messages, lock screen and clear icons. The middle is the usual look.',w:'üveg átlátszóság áttetsző glass transparency opacity',h:()=>glassRow()},
- {c:'look',n:'Background',d:'Goes with any style',w:'wallpaper picture háttérkép kép tapéta',h:()=>{const up=S.usePic&&pic;return`<div class="prev">${Object.keys(WALLS).map(n=>pv('wall',n,!up&&n==S.wall,Wall.thumb(n,isLight()),t(WALLS[n].n))).join('')}${pic?pv('usepic','1',!!up,`url("${pic}")`,t('My picture')):''}</div><div class="row wrap"><button data-act="pickbg">${ic('upload')}${t('Choose a picture')}</button>${pic?`<button data-act="nopic">${ic('trash')}${t('Remove picture')}</button>`:''}</div>`}},
+ {c:'look',n:'Background',d:'Goes with any style',w:'wallpaper picture háttérkép kép tapéta',h:()=>{const up=S.usePic&&pic;return`<div class="prev">${Object.keys(WALLS).map(n=>pv('wall',n,!up&&S.wauto=='off'&&n==S.wall,Wall.thumb(n,isLight()),t(WALLS[n].n))).join('')}${pic?pv('usepic','1',!!up,`url("${pic}")`,t('My picture')):''}</div><div class="row wrap"><button data-act="pickbg">${ic('upload')}${t('Choose a picture')}</button>${pic?`<button data-act="nopic">${ic('trash')}${t('Remove picture')}</button>`:''}</div>`}},
+ {c:'look',n:'Background that changes by itself',d:'Another picture by the time of day or by the weather',w:'háttér automatikus napszak időjárás reggel este éjszaka auto wallpaper',h:()=>Looks.autoRow()},
  {c:'look',n:'Accent color',w:'color szín kiemelőszín kék lila piros zöld narancs rózsaszín',h:()=>`<div class="accs">${Object.keys(ACC).map(k=>`<button data-act="setacc" data-v="${k}" aria-pressed="${k==S.acc}"><i style="background:${k=='auto'?'var(--auto)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='auto'?ACC.auto:k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
  {c:'look',n:'Dim background',w:'sötétítés fényerő brightness',h:()=>`<input type="range" data-dim min="0" max="80" value="${S.dim}" aria-label="${t('Dim background')}">`},
  {c:'look',k:'size',n:'Text size',w:'font betű méret nagy kicsi',o:[[.9,'Small'],[1,'Normal'],[1.15,'Large'],[1.3,'Largest']]},
@@ -37,6 +39,7 @@ const SET=[
  {c:'wid',k:'wgcal',n:'Calendar',d:'The month and what comes next',w:'naptár hónap widget'},
  {c:'wid',k:'wgnote',n:'Note',d:'Write a note right on the desktop',w:'jegyzet widget'},
  {c:'wid',k:'wgmus',n:'Music',d:'What plays now, with buttons',w:'zene lejátszó spotify youtube widget'},
+ {c:'wid',n:'Size and color',d:'Of all widgets, or only of the one you choose here',w:'widget méret nagyság szín kicsi nagy',h:()=>Widgets.lookRow()},
  {c:'wid',k:'wglock',n:'Lock the widgets in place',d:'They can’t be moved by accident',w:'rögzítés zárolás widget'},
  {c:'wid',n:'Arrange widgets',d:'Drag a widget to move it. This button puts all of them back in order.',w:'elrendezés hely widget',h:()=>`<div><button data-act="wgtidy">${ic('grid')}${t('Arrange widgets')}</button></div>`},
  {c:'desk',k:'wid',n:'Clock and important tasks',d:'The large clock on the desktop',w:'widget óra feladat'},
@@ -104,5 +107,5 @@ function swap(x,msg){const was=snap();if(!restore(x)){restore(was);redo();return
 async function importFile(f){let o;try{o=JSON.parse(await f.text())}catch(e){}if(o?.app!='desktop-manager'||!o.data)return say(t('That is not a Desktop manager backup'));const N=norm(o.data);N.pin=S.pin;N.locked=false;
  const blobs={};for(const x of N.fs)if(x.k=='img'&&IMG.test(o.blobs?.[x.id]))blobs[x.id]=o.blobs[x.id];N.fs=N.fs.filter(x=>x.k!='img'||blobs[x.id]);
  ask({title:t('Replace everything?'),note:t('The backup has {a} tasks, {v} events, {b} notes, {c} apps, {d} websites and {e} files. It replaces what is here now.',{a:N.tasks.length,v:N.ev.length,b:N.notes.length,c:N.apps.length,d:N.links.length,e:N.fs.length}),ok:t('Replace'),save:()=>{swap({s:JSON.stringify(N),pic:IMG.test(o.picture)?o.picture:'',blobs},t('Backup imported'));return null}})}
-async function picture(f){let u;try{u=typeof f=='string'?f:await shrink(f,1920)}catch(e){return say(t('That picture could not be opened'))}const ok=put('dm-pic',u);pic=u;S.usePic=true;paint();save();refresh();say(ok?t('Background changed'):t('The picture is too large to keep after closing'))}
+async function picture(f){let u;try{u=typeof f=='string'?f:await shrink(f,1920)}catch(e){return say(t('That picture could not be opened'))}const ok=put('dm-pic',u);pic=u;S.wauto='off';S.usePic=true;paint();save();refresh();say(ok?t('Background changed'):t('The picture is too large to keep after closing'))}
 function pickOne(accept,f){const i=document.createElement('input');i.type='file';i.accept=accept;i.style.display='none';i.id='pick1';i.onchange=()=>{if(i.files[0])f(i.files[0]);i.remove()};document.getElementById('pick1')?.remove();document.body.append(i);i.click()}

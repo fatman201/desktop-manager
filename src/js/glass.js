@@ -83,7 +83,7 @@ const Glass=(()=>{
  function step(){gt=0;if(document.hidden){now.set(aim);ink();for(const[e,g]of goal)write(e,g.v);goal.clear();return}let far=0;for(let i=0;i<now.length;i++){const d=aim[i]-now[i];now[i]+=d*.07;far=Math.max(far,Math.abs(d))}
   if(far>.004&&S.glass>50){ink();document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.querySelector(':scope>canvas.gn'))lay(e,r)})}
   for(const[e,g]of goal){if(!e.isConnected||Math.abs(g.c-g.v)<.002){goal.delete(e);continue}g.c+=(g.v-g.c)*.07;write(e,g.c)}if(far>.004&&S.glass>50||goal.size)glide()}
- let looked='';const texts0=()=>[last.ink,last.mute,S.wall];
+ let looked='';const texts0=()=>[last.ink,last.mute,Looks.wall()];
  function fit(fresh=true){const T=last.T;if(!T)return;const clearer=S.glass>50,icons=S.ilook=='clear';if(!clearer&&!icons){document.querySelectorAll('[style*="--need"]').forEach(e=>setNeed(e,0));document.querySelector('.gwin')?.style.setProperty('--gneed',0);bare();return}
   if(fresh||!map)look();const key=[S.glass,S.ilook,S.dim,S.usePic&&imgOf,texts0()].join(),same=key==looked;looked=key;
   const texts=[last.ink,last.mute],all=[...texts,last.l?[179,38,30]:[255,180,168]];
@@ -103,6 +103,6 @@ const Glass=(()=>{
 
 /* ---- the rows in Settings ---- */
 const LOOKS=[['color','Colored'],['dark','Dark'],['tint','Tinted'],['clear','Clear glass']];
-const wallImg=()=>S.usePic&&pic?`url("${pic}")`:Wall.thumb(S.wall,isLight());
+const wallImg=()=>S.usePic&&pic?`url("${pic}")`:Wall.thumb(Looks.wall(),isLight());
 const lookRow=()=>`<div class="prev looks">${LOOKS.map(([k,n])=>`<button data-act="ilook" data-v="${k}" aria-pressed="${k==S.ilook}"><i style="background-image:${esc(wallImg())}">${['folder','cal','music'].map(i=>orb(i).replace('class="orb"',`class="orb" data-l="${k}"`)).join('')}</i>${t(n)}</button>`).join('')}</div>`;
 const glassRow=()=>`<div class="gset"><div class="gprev" style="background-image:${esc(wallImg())}" aria-hidden="true"><div class="gwin"><b>${t('Preview')}</b><span class="mute small">${t('Text stays readable')}</span></div><div class="gbar">${['folder','cal','note','calc'].map(i=>orb(i)).join('')}</div></div><div class="col"><input type="range" data-glass min="0" max="100" value="${S.glass}" aria-label="${t('Glass transparency')}"><div class="row small mute"><span>${t('Nearly solid')}</span><span class="grow"></span><span>${t('Fully clear')}</span></div>${S.glass==50?'':`<div><button data-act="glass0">${ic('undo')}${t('Usual glass')}</button></div>`}${Glass.tier?`<p class="mute small">${t('This computer was slow, so simpler glass is in use.')}</p><div><button data-act="glassfull">${t('Try the full glass again')}</button></div>`:''}</div></div>`;

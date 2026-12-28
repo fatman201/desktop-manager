@@ -8,6 +8,7 @@
 
    S.wgwx, S.wgpc, ... on or off      S.wgp    where the user put them
    S.wgwxl  a line under the clock    S.wcity  the city {n,a,la,lo}
+   S.wgz    size, s or l, if not m    S.wgt    color, if not plain glass
 
    A place is kept as the distance from the nearest edges of the desktop,
    so a widget stays in its corner on a screen of another size. A widget
@@ -33,7 +34,7 @@ function Run($a){if($a[1] -ne 'get' -or $a[2] -notmatch '^https://(api|geocoding
  const ask_=async u=>{net||=Psh(NET+PSH_LOOP,{idle:20000});const r=parse(await net.ask('get',[u],25000));if(!r)throw Error('answer');return r};
  const spot=c=>c&&c.la+','+c.lo;
  /* code of the World Meteorological Organization: [sign, name] */
- const SKY=c=>c==0?['sun','Clear']:c==1?['sun','Mostly clear']:c==2?['part','Partly cloudy']:c==3?['cloud','Overcast']:c==45||c==48?['fog','Fog']:c==56||c==57||c==66||c==67?['rain','Freezing rain']:c>=51&&c<=55?['rain','Drizzle']:c>=61&&c<=65?['rain','Rain']:c>=71&&c<=77?['snow','Snow']:c>=80&&c<=82?['rain','Showers']:c==85||c==86?['snow','Snow showers']:c>=95?['storm','Thunderstorm']:['cloud','Cloudy'];
+ const SKY=c=>c==0?['sun','Clear sky']:c==1?['sun','Mostly clear']:c==2?['part','Partly cloudy']:c==3?['cloud','Overcast']:c==45||c==48?['fog','Fog']:c==56||c==57||c==66||c==67?['rain','Freezing rain']:c>=51&&c<=55?['rain','Drizzle']:c>=61&&c<=65?['rain','Rain']:c>=71&&c<=77?['snow','Snow']:c>=80&&c<=82?['rain','Showers']:c==85||c==86?['snow','Snow showers']:c>=95?['storm','Thunderstorm']:['cloud','Cloudy'];
  const CL='<path class="c" d="M10 25a5.500 5.500 0 0 1-.7-10.950 7.200 7.200 0 0 1 14-1.200A6.100 6.100 0 0 1 22.700 25z"/>',CU='<path class="c" d="M10 20.500a5.500 5.500 0 0 1-.7-10.950 7.200 7.200 0 0 1 14-1.200 6.100 6.100 0 0 1-.6 12.150z"/>';
  const rays=(x,y,a,b)=>Array.from({length:8},(_,i)=>{const r=i*Math.PI/4,c=Math.cos(r),s=Math.sin(r);return`M${(x+c*a).toFixed(1)} ${(y+s*a).toFixed(1)}L${(x+c*b).toFixed(1)} ${(y+s*b).toFixed(1)}`}).join('');
  const moon=(x,y,k)=>`<path class="m" transform="translate(${x} ${y}) scale(${k})" d="M7.500 3.200A8.200 8.200 0 1 1-3.200-7.500 6.600 6.600 0 0 0 7.500 3.200z"/>`;
@@ -129,10 +130,20 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   const b=el('mus').querySelector('.wbar i');if(b)b.style.width=(x.f*100).toFixed(1)+'%'}
  const panel=()=>{if(!Music.shown())Music.acts.spot()};
 
+ /* ================= size and color ================= */
+ let who='all';const COLS=['glass','accent',...Object.keys(ACC).filter(k=>k!='auto')],aim_=()=>who!='all'&&on(who)?[who]:WGS,one=(l,f)=>{const v=new Set(l.map(f));return v.size==1?[...v][0]:''};
+ const size=(l,z)=>{for(const k of l)z=='m'?delete S.wgz[k]:S.wgz[k]=z;save();refresh()},paintIt=(l,c)=>{for(const k of l)c=='glass'?delete S.wgt[k]:S.wgt[k]=c;save();refresh()};
+ /* a colored card: as light as its white letters allow, whatever the hue */
+ const tops={};function dress(e,k){const c=S.wgt[k],h=c&&(c=='accent'?hue_:ACC[c]),z=S.wgz[k]||'m',l=isLight();e.dataset.z=z;if(!c){delete e.dataset.col;return}
+  if(tops[h]==null){let L=40;while(L>12&&1.05/(lum(toRgb(h,58,L))+.05)<7.6)L--;tops[h]=L}e.dataset.col=c;const s=(n,v)=>e.style.setProperty(n,v);s('--wh',h);s('--w1',l?`hsl(${h} 82% 90%/.93)`:`hsl(${h} 58% ${tops[h]}%/.92)`);s('--w2',l?`hsl(${h} 74% 82%/.93)`:`hsl(${h} 62% ${Math.round(tops[h]*.6)}%/.92)`)}
+ function lookRow(){const l=ALL.filter(on);if(!l.length)return`<p class="mute">${t('No widget is switched on.')}</p>`;if(who!='all'&&!on(who))who='all';const a=who=='all'?l:[who],z=one(a,k=>S.wgz[k]||'m'),c=one(a,k=>S.wgt[k]||'glass');
+  return`<div class="seg" role="group" aria-label="${t('Widgets')}">${[['all','All of them'],...l.map(k=>[k,KIND[k][0]])].map(([k,n])=>`<button data-act="wgwho" data-v="${k}" aria-pressed="${k==who}">${t(n)}</button>`).join('')}</div><div class="seg" role="group" aria-label="${t('Size')}">${[['s','Small'],['m','Medium'],['l','Large']].map(([k,n])=>`<button data-act="wgsize" data-v="${k}" aria-pressed="${k==z}">${t(n)}</button>`).join('')}</div>
+  <div class="accs">${COLS.map(k=>`<button data-act="wgcol" data-v="${k}" aria-pressed="${k==c}"><i style="background:${k=='glass'?'linear-gradient(135deg,var(--tile),var(--line))':k=='accent'?'var(--accent)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='glass'?'Glass':k=='accent'?'Accent color':k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`}
+
  /* ================= on the desktop ================= */
  const DRAW={wx:()=>put_('wx',weather()),pc:stats,cal:()=>put_('cal',calendar()),note,mus:music};
  function ready(){for(const k of ALL){if(!on(k)){if(els_[k]){sized.unobserve(els_[k]);els_[k].remove();delete els_[k];delete drawn[k];auto.delete(k)}continue}
-   if(!els_[k]){const e=els_[k]=document.createElement('section');e.className='card wg w-'+k;e.dataset.wg=k;e.tabIndex=0;e.innerHTML='<div class="wgb"></div>';sized.observe(e)}const e=els_[k];if(e.parentNode!=box)box.append(e);e.setAttribute('aria-label',t(KIND[k][0]));DRAW[k]()}}
+   if(!els_[k]){const e=els_[k]=document.createElement('section');e.className='card wg w-'+k;e.dataset.wg=k;e.tabIndex=0;e.innerHTML='<div class="wgb"></div>';sized.observe(e)}const e=els_[k];if(e.parentNode!=box)box.append(e);e.setAttribute('aria-label',t(KIND[k][0]));dress(e,k);DRAW[k]()}}
  /* the widgets of a narrow screen scroll together with the icons */
  function home(n){const i=$('icons');if(n){const w=i.querySelector('#widget');if(box.parentNode!=i||(w?w.nextSibling!=box:i.firstChild!=box))w?w.after(box):i.prepend(box)}else if(box.parentNode!=i.parentNode)i.after(box)}
  /* there a redraw of the icons takes the widgets out for a moment: whoever is writing a note goes on */
@@ -144,7 +155,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  let auto=new Map(),autoKey='',block=new Set();
  const hit_=(a,b,g=0)=>a[0]<b[0]+b[2]+g&&b[0]<a[0]+a[2]+g&&a[1]<b[1]+b[3]+g&&b[1]<a[1]+a[3]+g;
  const at=(p,w,h,aw,ah)=>[clamp(p.r?aw-w-p.x:p.x,0,aw-w),clamp(p.b?ah-h-p.y:p.y,0,ah-h),w,h];
- function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),key=[S.style,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,...l.map(k=>[k,!!S.wgp[k],sizes[k][1]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
+ function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),key=[S.style,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,S.wgs,...l.map(k=>[k,!!S.wgp[k],...sizes[k]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
   let[m,bad]=solve(l,free,sizes,aw,ah);
   /* where the clock is in the way it moves to the left, if there it still has room */
   if(bad&&!S.wgs&&aw-SHIFT>660){aside(true);const[n,worse]=solve(l,free,sizes,aw,ah);if(worse<bad)m=n;else aside(false)}auto=m}
@@ -176,13 +187,13 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  function nudge(k,dx,dy){const r=rects()[k],[aw,ah]=area();if(r)place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
  const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp,old=S.wgs;S.wgp={};S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))}));
- const menuOf=k=>[...(k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
+ const menuOf=k=>[...(k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},...['s','m','l'].map((z,i)=>({n:t(['Small','Medium','Large'][i]),on:(S.wgz[k]||'m')==z,f:()=>size([k],z)})),{n:t('Color'),i:'image',f(){who=k;settings();const w=S.wins.find(w=>w.app=='settings');flash(w,{n:'Size and color'})}},'-',{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
  function openNote(){const n=theNote();if(n)S.cur=n.id;openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
 
  /* ---- once a second: values that change by themselves ---- */
  let day_='',min_='';
  setInterval(()=>{if(shut())return;const now=Date.now(),c=city();
-  if((on('wx')||S.wgwxl)&&S.wcity&&can()&&now>=next&&!busy)load();
+  if((on('wx')||S.wgwxl||S.wauto=='wx')&&S.wcity&&can()&&now>=next&&!busy)load();
   if(on('pc')&&now>=due_&&!D&&!covered()){due_=now+(document.hasFocus()?2000:4000);measure()}
   if(on('mus')&&el('mus')&&!down)music();
   const m=clock();if(m!=min_){min_=m;if(on('cal')&&el('cal')&&!down)put_('cal',calendar());if(on('wx')&&el('wx')&&!down)DRAW.wx()}},1000);
@@ -190,10 +201,10 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  document.fonts?.addEventListener('loadingdone',()=>{if(!D){autoKey='';calm(drawDesk)}});
  document.addEventListener('input',e=>{const d=e.target.dataset;if(d?.wgq!=null)seek(e.target.value);else if(d?.wgn!=null)write(e.target)});
 
- const acts={wgcity:settings,wgset:()=>{closePanels();settings()},wgtidy:tidy,wgpick(e){const c=hits_[+e.dataset.n];if(!c)return;S.wcity=c;q='';hits_=[];qst='';next=0;fails=0;save();refresh();say(t('Weather: {n}',{n:c.n}))},
+ const acts={wgwho(e){who=e.dataset.v;S.wins.filter(w=>w.app=='settings').forEach(drawBody)},wgsize:e=>size(aim_(),e.dataset.v),wgcol:e=>paintIt(aim_(),e.dataset.v),wgcity:settings,wgset:()=>{closePanels();settings()},wgtidy:tidy,wgpick(e){const c=hits_[+e.dataset.n];if(!c)return;S.wcity=c;q='';hits_=[];qst='';next=0;fails=0;save();refresh();say(t('Weather: {n}',{n:c.n}))},
   wgtm:()=>openKey('sys:taskmgr'),wgcal(e){const n=+e.dataset.n;co=n?co+n:0;DRAW.cal();Glass.soon()},wgday:e=>calGo(e.dataset.d),
   wgnotes(e){const r=e.getBoundingClientRect(),n=theNote();menu(r.left,r.bottom+4,[...sorted().slice(0,10).map(x=>({n:noteName(x),on:x==n,f:()=>{S.wgn=x.id;save();note()}})),'-',{n:t('Open notes'),i:'note',f:openNote}])},
   wgnew(){const n={id:uid(),title:'',body:'',pin:false,at:Date.now()};S.notes.push(n);S.wgn=n.id;save();refresh();el('note')?.querySelector('textarea')?.focus()},
   wgpanel:panel,wgmus(e){const v=e.dataset.v;if(yt()){panel();Yt.acts['yt'+v]()}else Music.acts['sp'+v]();music()}};
- return{draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
+ return{lookRow,sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
 })();
