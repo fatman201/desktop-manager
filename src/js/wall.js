@@ -110,7 +110,7 @@ const Wall=(()=>{
  /* sand dunes in a low sun: sharp crests that wind down to the front, one side lit, the other in shadow, with ripples of the wind */
  vec3 sand(vec2 p){float a=R.x/R.y;vec2 q=vec2((p.x-.5)*a,p.y-.5);float s=a>1.?1.:1.5;vec2 o=vec2(-.30*a,.27);
   vec3 c=mix(mix(C[3],C[4],.6),mix(mix(C[1],C[4],L),C[0],smoothstep(.22,.50,q.y)),smoothstep(.14,.40,q.y));
-  float g=length((q-o)*vec2(.75,1.25));c=mix(c,mix(C[4],C[5],.35+.4*L),.60*exp(-3.6*g));c=mix(c,C[5],.75*exp(-11.*g));
+  float g=length((q-o)*vec2(.75,1.25));float br=sin(T*.24);c=mix(c,mix(C[4],C[5],.35+.4*L),(.60+.07*br)*exp(-(3.6-.35*br)*g));c=mix(c,C[5],(.75+.06*br)*exp(-11.*g));
   for(int i=0;i<5;i++){float f=float(i),k=f/4.,fq=(1.30-.80*k)*s,of=f*.413+.22,x=q.x*fq+of,id=floor(x),v=x-id,hh=h(vec2(id+3.,f+1.)),a0=.60;
    float r=v<a0?v/a0:(1.-v)/(1.-a0),am=(.055+.235*k)*(.62+.6*hh),ba=.155-.098*f-.026*f*f;
    float e=ba+am*pow(r,1.5)+.010*sin(q.x*2.1+f*2.6),xp=(id+a0-of)/fq,yp=ba+am+.010*sin(xp*2.1+f*2.6);
@@ -122,13 +122,13 @@ const Wall=(()=>{
     vec3 li=mix(mix(C[3],C[4],.45+.25*k),C[5],.16+.10*sin(T*.21+f)),da=mix(C[1],C[2],.62-.30*k),mi=mix(da,li,.46);
     vec3 b=mix(mi,mix(li,da,dk),cv);
     b=mix(b,li,.35*cv*(1.-dk)*exp(-dy*1.6));b=mix(b,C[5],(1.-dk)*cv*.55*exp(-abs(sd)*(26.+14.*k)));b=mix(b,mix(da,C[2],.5),dk*cv*.55*smoothstep(0.,1.4,sd));
-    float fr=560.-300.*k,ph=(q.x-xc)*fr*.55+dy*am*fr*.62+2.6*sin(q.x*5.+f*2.+dy*1.7)+1.4*sin(dy*7.+hh*9.)-T*.35;
+    float fr=560.-300.*k,ph=(q.x-xc)*fr*.55+dy*am*fr*.62+2.6*sin(q.x*5.+f*2.+dy*1.7)+1.4*sin(dy*7.+hh*9.);/* the ripples stand still: such fine lines creeping under the grain are seen as twitching */
     float fine=smoothstep(3.2,7.,6.2832/(fr*.8)*R.y);b*=1.+(.02+.085*k)*fine*smoothstep(0.,.22,r)*(1.-.72*dk*cv)*(.62+.38*sin(q.x*7.+dy*4.+f))*(sin(ph)+.35*sin(ph*2.+.8));
-    b*=1.+.05*(h(floor(gl_FragCoord.xy)+f)-.5)*k;
+    b*=1.+.05*(h(floor(gl_FragCoord.xy)+f)-.5)*k;b*=1.+.085*sin(q.x*1.5-T*.26+f*1.1)*sin(q.y*2.+T*.11+f);/* light and thin clouds pass over the land */
     b=mix(b,mix(mix(C[3],C[4],.6),C[5],.15),.50*(1.-k)*(1.-k));b*=1.-.30*k*(1.-.5*L)*smoothstep(-.12,-.5,q.y);
     c=mix(c,b,m);}
    /* sand that the wind takes off the crests */
-   float u=max(t,0.),wv=.5+.5*sin(q.x*9.-T*.8+f*2.+sin(q.x*23.-T*1.3)*.6);c=mix(c,C[5],(1.-m)*.16*k*r*r*wv*exp(-u*38.));}
+   float u=max(t,0.),wv=.5+.5*sin(q.x*4.5-T*.42+f*2.);c=mix(c,C[5],(1.-m)*.16*k*r*r*wv*exp(-u*38.));}
   return c;}
  /* a twisting band of colored glass */
  vec3 ribbon(vec2 p){float a=R.x/R.y;vec2 q=rot(-.32)*vec2((p.x-.5)*a,p.y-.5);if(a<1.)q=rot(-.8)*vec2((p.x-.5)*a,p.y-.5)*1.1;

@@ -1,5 +1,5 @@
 {
- "version": "5.11",
+ "version": "5.12",
  "shell": 1,
  "files": {
   "css/desktop.css": "37f5692090902de68501a715e624622203e753d5c8f558b15856f7c69d268de2",
@@ -34,11 +34,11 @@
   "js/psh.js": "e8bfffa8f63b04c2c9710b6d1781e8cb9648ba6501111640f38485a0b9e680d2",
   "js/running.js": "064feb5955ad7330f9970ed2373ead024c1f90d89ed64f53ef1437acedafeefc",
   "js/search.js": "d9009aa3422d746a91ba881bbdb24fcb899c9b6cfa509f055b391727bccef1e1",
-  "js/settings.js": "2f408b89b1b81138a5980954cb8d5aa680b5b0d7038b00152e8f4bc47f40d7a2",
+  "js/settings.js": "824cba166464b06b61aa0dc247a2b3b467f1195337bce9805bcb0db92c37baf4",
   "js/shell.js": "885530000fd2bd94b2f4a7c7fd9aed7a183ac3f21456dfc714bb0b7b9acda6d4",
   "js/spotify.js": "9cbd74bcaef493af2cf9a787ab1254fae1cda54766f2ba1fba509e05f8f1d03f",
   "js/update.js": "ff42f3fac0c31f1bc091fb3ffd6d3eddfe9ecf3a0f7b239da12265be199d9283",
-  "js/wall.js": "42165c9a39e54e4f5839f7cd4b6804872083d7be92c4577f1b21edec80ef6f4c",
+  "js/wall.js": "1884d89ef326238aa944deed581fc1bb457e726d7efcf5377877a354ddad112c",
   "js/windows-app.js": "d8a39fafd8ecb26c7d516866837f4f7910b7a61c5de24c174447c28156b8ea56",
   "js/youtube.js": "bba1471c6e0b2842707a12fa915797328b285121de3fd61b748510da544919f3"
  }
