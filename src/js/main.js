@@ -194,8 +194,9 @@ const flush=()=>{if(lateSave)save()};window.addEventListener('pagehide',flush);d
 new MutationObserver(()=>{if(S.mode=='auto'){paint();refresh()}}).observe(root,{attributes:true,attributeFilter:['data-theme']});sysLight.addEventListener('change',()=>{if(S.mode=='auto'){paint();refresh()}});
 window.addEventListener('launcher-host',()=>refresh());
 /* in the Windows app the wallpaper rests while another program is in front */
-/* a click into YouTube's player takes the focus too, but then this program is still in front */
-let nap=0;const away=()=>{if(document.hasFocus())nap=setTimeout(away,5000);else Wall.rest(true)};window.addEventListener('blur',()=>{clearTimeout(nap);if(WinApp.on)nap=setTimeout(away,45000)});window.addEventListener('focus',()=>{clearTimeout(nap);Wall.rest(false)});
+/* the background comes to rest when another program has been in front for long. Asked by time: a click into YouTube's player takes the
+   focus from this page although its window is still in front, and coming back to the player gives no event */
+let gone=0;const here=()=>{gone=0;Wall.rest(false)};window.addEventListener('focus',here);setInterval(()=>{if(!WinApp.on||document.hasFocus())here();else if(++gone>=45)Wall.rest(true)},1000);
 let day=T(),wasNarrow=narrow();
 new ResizeObserver(()=>{if(D)return;drawDesk();S.wins.forEach(place);if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar()}}).observe($('desk'));
 window.addEventListener('resize',()=>{if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar();S.wins.forEach(place)}});
