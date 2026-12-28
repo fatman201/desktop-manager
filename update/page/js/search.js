@@ -30,7 +30,7 @@ function results(q0){const q=fold(q0),R=[],P=[],m=(...s)=>fold(s.join(' ')).incl
  const prog=(f,i,n,k,go,o)=>f&&P.push({f,i,n,k,f_:go,u:useOf(o.key||'x:'+(o.p.x||o.p.l)),...o}),on=WinApp.on;
  for(const id in SYS)if(id=='claude'||id=='explorer'||on)prog(fits(q,id=='claude'?[t('Open Claude'),'Claude']:[t(SYS[id].n),SYS[id].n],SYS[id].w),SYS[id].i,id=='claude'?t('Open Claude'):t(SYS[id].n),id=='claude'?'App':'Windows',()=>openKey('sys:'+id),{key:'sys:'+id});
  S.apps.forEach(x=>prog(fits(q,[x.n,...WinApp.names(x)]),x.i,x.n,'App',()=>openKey('app:'+x.id),{key:'app:'+x.id}));
- for(const k in W)if(!W[k].hid)prog(fits(q,[t(W[k].n),W[k].n]),W[k].i,t(W[k].n),'Window',()=>openKey('win:'+k),{key:'win:'+k});prog(fits(q,[t('Trash'),'Trash']),'trash',t('Trash'),'Window',()=>openKey('trash'),{key:'trash'});
+ for(const k in W)if(!W[k].hid)prog(fits(q,[t(W[k].n),W[k].n],W[k].s),W[k].i,t(W[k].n),'Window',()=>openKey('win:'+k),{key:'win:'+k});prog(fits(q,[t('Trash'),'Trash']),'trash',t('Trash'),'Window',()=>openKey('trash'),{key:'trash'});
  if(Progs.list.length){const has=new Set(S.apps.flatMap(a=>[a.x&&a.x.toLowerCase(),fold(a.n),...WinApp.names(a)]).concat(Object.values(SYS).flatMap(s=>[fold(s.n),fold(t(s.n)),...(s.same||[])])));
   Progs.list.forEach(p=>{if(!has.has(fold(p.n))&&!(p.x&&has.has(p.x.toLowerCase())))prog(fits(q,[p.n]),guess(p.n,'app'),p.n,'Installed program',()=>{useKey('x:'+(p.x||p.l));const a=progApp(p);WinApp.trust(a);run(a)},{p})})}
  if(on)for(const k in PW)prog(fits(q,[t(PW[k].n),PW[k].n],PW[k].w)>1?2:0,PW[k].i,t(PW[k].n),'Power',()=>power(k),{key:'pw:'+k,line:1});

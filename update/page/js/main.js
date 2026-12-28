@@ -2,7 +2,7 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+const A={...CalActs,...PC.acts,...Space.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
  open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
@@ -66,6 +66,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='pinf'
 function ctx(g,x,y){const q=s=>g.closest?.(s);let e;
  if(e=q('[data-ic]'))return iconMenu(e.dataset.ic);
  if(e=q('[data-pc]'))return PC.itemMenu(e);
+ if(e=q('[data-sz]'))return Space.menuOf(e.dataset.sz);
  if(e=q('[data-fs]')){const w=winOf(e),s=ts(w);if(!s.sel.has(e.dataset.fs)){s.sel=new Set([e.dataset.fs]);markSel(w)}return fileMenu([...s.sel],w)}
  if((e=q('[data-tb]'))&&!narrow())return winMenu(winOf(e));
  if(e=q('#bar [data-act=ext]'))return Running.items(e.dataset.v);
@@ -85,7 +86,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target;if(!g.closest)retur
 
  if(!g.closest('#menu'))closeMenu();if(!g.closest('.panel,#bar,#toasts,#menu,dialog'))closePanels();
  const we=g.closest('.win');if(we){if(active!=we.dataset.win)focusWin(we.dataset.win)}else if(g.closest('#icons,#wgs')&&active){active=null;S.wins.forEach(place);drawBar()}
- if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
+ if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],[data-sz],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
  const o={x:e.clientX,y:e.clientY,on:false},rz=g.closest('[data-rz]'),tb=g.closest('[data-tb]');let i;
  if(rz&&!narrow()){const w=winOf(rz),[x,y,a,b]=rect(w);D={...o,k:'rz',d:rz.dataset.rz,w,r:[x,y,a,b]}}
  else if(tb&&!g.closest('button')&&!narrow()){const w=winOf(tb);D={...o,k:'win',w,r:rect(w),was:{x:w.x,y:w.y}}}
@@ -187,7 +188,7 @@ document.addEventListener('input',e=>{const g=e.target,d=g.dataset;if(!d)return;
  else if(d.dim!=null){S.dim=+g.value;paint();saveSoon()}
  else if(d.ckf!=null){const q=fold(g.value);g.parentNode.querySelectorAll('label.ck').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none')}
  if(d.dr)draft(d.dr,g.value)});
-document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
+document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(d.tidy)Space.toggle(d.tidy,g.checked);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
 
 /* ---- bubble effect: a small thing grows more than a wide one, so each gains about the same few pixels (css: --bz) ---- */
 document.addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;for(let b=e.target.closest?.('button,.b,.item,.srw,.hit');b;b=b.parentElement?.closest('.item,.srw,.hit')){if(b.contains(e.relatedTarget))break;const w=Math.max(b.offsetWidth,b.offsetHeight);if(w)b.style.setProperty('--bz',(1+clamp(7/w,.012,.13)).toFixed(3))}});

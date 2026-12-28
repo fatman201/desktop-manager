@@ -11,20 +11,20 @@ const I={home:'M4 11 12 4l8 7v9h-5v-6H9v6H4z',check:'M4 12a8 8 0 1 0 16 0 8 8 0 
  min:'M6 12h12',max:'M6 6h12v12H6z',unmax:'M6 9h9v9H6zM9 9V6h9v9h-3',up:'M12 19V5M6 11l6-6 6 6',upload:'M12 16V5M7.5 9.5L12 5l4.5 4.5M5 16v3h14v-3',download:'M12 5v11M7.5 11.5L12 16l4.5-4.5M5 16v3h14v-3',
  text:'M6 4h8l5 5v11H6zM14 4v5h5M9 12h7M9 15h7M9 18h4',keys:'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M14 10.5h.01M17.5 10.5h.01M8 14h8',info:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 11v5M12 8h.01',warn:'M12 4.5 21 19H3zM12 10v4.5M12 17h.01',undo:'M9 6 4.5 10.5 9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3',list:'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01',save:'M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5',cut:'M6 6l12 10M18 6 6 16M4 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',power:'M12 4v8M7.5 7a7 7 0 1 0 9 0',desk:'M4 5h16v11H4zM9 20h6M12 16v4',down:'M6 9.500l6 6 6-6',shuf:'M4 7h3.500l8 10H20M4 17h3.500l2.300-2.900M13.200 9.900L15.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500'};
 const PICK=['app','globe','mail','code','music','play','game','camera','chat','phone','users','star','heart','book','work','folder','image','note'];
-Object.assign(I,{box:'M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8',clock:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7.500V12l3 2',chup:'M6 14.500l6-6 6 6',vol:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',mute:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5'});
+Object.assign(I,{pie:'M11 5.500A7.500 7.500 0 1 0 18.500 13H11zM14 4a6.500 6.500 0 0 1 6 6h-6z',box:'M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8',clock:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7.500V12l3 2',chup:'M6 14.500l6-6 6 6',vol:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',mute:'M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5'});
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.app}"/></svg>`;
 /* Every icon: [hue, kind of tile, strength of the color, hue of the sign].
    w = colored tile, white sign   l = light tile, colored sign   d = bright tile, dark sign   k = dark tile, bright sign
    js/look.js turns these into colors and pulls the hues a little toward the wallpaper. */
 const HUES={check:[22,'w',86],cal:[356,'l',74],note:[47,'d',94],folder:[207,'w',78],calc:[225,'k',10,28],grid:[268,'l',66],users:[334,'l',70],layers:[166,'d',62],tune:[218,'w',13],trash:[220,'l',9],text:[218,'l',70],image:[14,'d',88],desk:[196,'d',74],download:[142,'k',40],drive:[184,'w',80],ask:[322,'w',62],
- chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],
+ chat:[232,'w',72],game:[271,'w',58],globe:[198,'l',90],music:[142,'w',58],code:[212,'k',55,190],mail:[210,'l',85],play:[2,'w',74],camera:[330,'k',34],phone:[128,'d',56],star:[232,'k',36,47],heart:[346,'l',80],book:[28,'w',44],work:[30,'k',42],app:[222,'w',30],gear:[216,'k',22,210],pulse:[158,'k',32,142],panel:[224,'d',84],pie:[78,'d',78],
  a0:[14,'w',70],a1:[196,'w',84],a2:[48,'k',30],a3:[282,'l',62],a4:[160,'w',64],a5:[250,'d',86],a6:[340,'d',84],a7:[92,'k',36],a8:[24,'l',82],a9:[300,'k',34]};
 const orbVars=n=>`--c:var(--i-${n});--g:var(--g-${n});--h:var(--h-${n})`;
 /* a program without a sign of its own gets its first letter, in a color that belongs to its name */
 const mono=s=>{const c=(String(s).match(/[\p{L}\p{N}]/u)||['?'])[0].toLocaleUpperCase();return`<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path class="gb" d="M17 7h19a5.500 5.500 0 0 1 5.500 5.500V31a5.500 5.500 0 0 1-5.500 5.500H17a5.500 5.500 0 0 1-5.500-5.500V12.500A5.500 5.500 0 0 1 17 7z" opacity=".32"/><text class="gf" x="24" y="35.500" text-anchor="middle" font-size="33" font-weight="700">${esc(c)}</text></svg>`};
 /* two programs with the same sign never share a color: the first keeps it, the next ones get a free one from a0…a9 */
 const seed=n=>{let h=2166136261;for(const c of fold(n))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return(h>>>8)%10};
-const tone=(k,name)=>{const own=new Set(['folder','check','cal','note','calc','tune','trash','grid','users','layers','drive','ask','gear','pulse','panel']),id=a=>a.i+'|'+fold(a.n),me=k+'|'+fold(name);
+const tone=(k,name)=>{const own=new Set(['folder','check','cal','note','calc','tune','trash','grid','users','layers','drive','ask','gear','pulse','panel','pie']),id=a=>a.i+'|'+fold(a.n),me=k+'|'+fold(name);
  for(const a of S.apps||[]){let c=HUES[a.i]?a.i:'app';if(c=='app'||own.has(c)){let q=seed(a.n);for(let i=0;i<10&&own.has('a'+q);i++)q=(q+1)%10;c='a'+q}own.add(c);if(id(a)==me)return c}
  return k=='app'?'a'+seed(name):k};
 const orb=(n,x='',name='')=>{const k=HUES[n]?n:'app',c=name?tone(k,name):k;return`<span class="orb" data-t="${HUES[c][1]}" style="${orbVars(c)}">${k=='app'&&name?mono(name):glyph(n)}${x}</span>`};
@@ -35,7 +35,8 @@ const C={Navy:'#1a2750',Violet:'#3b2063',Teal:'#0f4a4a',Rose:'#5a1f3d',Amber:'#5
 const W={
  tasks:{n:'Tasks',i:'check',w:640,h:600,one:1},cal:{n:'Calendar',i:'cal',w:900,h:620,one:1},notes:{n:'Notes',i:'note',w:820,h:560,one:1},files:{n:'Files',i:'folder',w:860,h:560},
  calc:{n:'Calculator',i:'calc',w:330,h:520,one:1},apps:{n:'Apps',i:'grid',w:680,h:520,one:1},links:{n:'Social and websites',i:'users',w:560,h:520,one:1},ws:{n:'Workspaces',i:'layers',w:680,h:560,one:1},
- settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1}};
+ settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1},
+ space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'}};   /* js/space.js */
 /* App links are the ones these programs register on Windows. Chrome registers none. */
 const PRE=[{n:'Discord',i:'chat',l:'discord://',u:'https://discord.com/app',x:''},{n:'Steam',i:'game',l:'steam://open/main',u:'https://store.steampowered.com/',x:''},{n:'Chrome',i:'globe',l:'',u:'',x:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'},{n:'Spotify',i:'music',l:'spotify:',u:'https://open.spotify.com/',x:''},{n:'VS Code',i:'code',l:'vscode://',u:'https://vscode.dev/',x:''}];
 /* shortcuts to things outside this page: Windows' own File Explorer and the Claude app */
@@ -79,7 +80,7 @@ function norm(o){
  N.ytvol=clamp(Math.round(num(o.ytvol,70)),0,100);
  N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
- N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;
+ N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;N.tidyno=[...new Set(A('tidyno').filter(k=>/^(pic|vid|mus|doc|ins|zip)$/.test(k)))];
  N.ev=Ev.cleanAll(o.ev);N.calv=['m','w','d'].includes(o.calv)?o.calv:'m';N.rem=clamp(num(o.rem,0),0,Date.now());
  N.use={};for(const[k,v]of Object.entries(o.use&&typeof o.use=='object'?o.use:{}).slice(0,300))if(Array.isArray(v)&&v[0]>0&&Number.isFinite(v[0])&&Number.isFinite(v[1]))N.use[k.slice(0,400)]=[v[0],v[1]];
  /* virtual files: folders, texts, pictures (picture data lives under its own key) */
