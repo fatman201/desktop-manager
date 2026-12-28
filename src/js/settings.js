@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.6';
+const VERSION='5.7';
 const CATS=[['look','Appearance','image'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -14,6 +14,7 @@ const SET=[
  {c:'look',n:'Accent color',w:'color szín kiemelőszín kék lila piros zöld narancs rózsaszín',h:()=>`<div class="accs">${Object.keys(ACC).map(k=>`<button data-act="setacc" data-v="${k}" aria-pressed="${k==S.acc}"><i style="background:${k=='auto'?'var(--auto)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='auto'?ACC.auto:k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
  {c:'look',n:'Dim background',w:'sötétítés fényerő brightness',h:()=>`<input type="range" data-dim min="0" max="80" value="${S.dim}" aria-label="${t('Dim background')}">`},
  {c:'look',k:'size',n:'Text size',w:'font betű méret nagy kicsi',o:[[.9,'Small'],[1,'Normal'],[1.15,'Large'],[1.3,'Largest']]},
+ {c:'look',k:'bub',n:'Bubble effect',d:'What the mouse points at grows a little, then goes back',w:'buborék nagyítás egér hover'},
  {c:'look',k:'motion',n:'Animations',d:'Flowing background and smooth transitions',w:'motion mozgás'},
  {c:'desk',n:'Full screen',d:'Without a title bar, over the Windows taskbar',w:'teljes képernyő fullscreen kilépés tálca keret windows taskbar',h:()=>fullRow()},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
@@ -44,6 +45,7 @@ const SET=[
  {c:'reset',n:'Reset settings',w:'alapértelmezett visszaállítás default',d:'Puts every setting back. Tasks, notes, files and apps stay.',h:()=>`<div><button data-act="rset">${ic('undo')}${t('Reset settings')}</button></div>`},
  {c:'reset',n:'Reset the desktop layout',w:'ikonok ablakok elrendezés layout windows',d:'Closes the windows and puts the icons back in order.',h:()=>`<div><button data-act="rlay">${ic('grid')}${t('Reset the desktop layout')}</button></div>`},
  {c:'reset',n:'Delete everything',w:'minden törlése gyári wipe factory',d:'Removes all tasks, notes, files, apps and settings from this browser.',h:()=>`<div><button class="hi" data-act="rall">${ic('trash')}${t('Delete everything')}</button></div>`},
+ {c:'about',n:'Update',w:'frissítés újraindítás új verzió update restart',h:()=>Upd.row()},
  {c:'about',n:'Version and storage',w:'about névjegy verzió version',h:()=>`<dl><dt>${t('Name')}</dt><dd>Desktop manager prototype</dd><dt>${t('Version')}</dt><dd>${VERSION}</dd><dt>${t('Storage used')}</dt><dd>${used()}</dd><dt>${t('Program launcher')}</dt><dd>${Launcher.hostName?esc(Launcher.hostName):t('Browser: app links and web addresses only')}</dd></dl><p class="mute">${Launcher.hostName?t('This is an app inside Windows, not a real operating system. It starts programs and shows the files of your computer. My files and Trash belong to this desktop only.'):t('This is a web page, not a real operating system. It can’t see your real files, run .exe programs or tell whether a program started.')}</p>`}];
 function used(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dm/.test(k))n+=k.length+localStorage.getItem(k).length}}catch(e){return t('Unknown')}return t('{n} KB of about 5000 KB',{n:Math.round(n/1024)})}
 const dsc=r=>Launcher.hostName&&r.dh||r.d;

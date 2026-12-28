@@ -36,7 +36,7 @@ function paint(){WinApp.screen();if(S.usePic&&pic)readPic();const p=S.usePic&&pi
  V.tb=x(l?70:45,l?90:17);V.ts=x(l?80:90,l?26:80);
  Object.assign(V,Glass.vars(G,l,l?[17,25,34]:[247,248,253],l?toRgb(h,24,27):[195,200,219]));
  for(const n in V)root.style.setProperty('--'+n,V[n]);
- root.dataset.c=S.style;root.className=(S.motion?'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
+ root.dataset.c=S.style;root.className=(S.motion?S.bub?'bub ':'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
  if(!p&&Wall.show($('bg'),S.wall,l,S.motion)){[...$('bg').children].forEach(e=>e.tagName!='CANVAS'&&e.remove());bgKey='wall';return}
  const key=p?'p'+pic.length+pic.slice(-40):S.wall+l;if(key==bgKey)return;bgKey=key;
  const d=document.createElement('div');d.style.backgroundImage=p?`url("${pic}")`:Wall.css(S.wall,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>old.forEach(o=>o.remove());

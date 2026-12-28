@@ -2,7 +2,7 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Music.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+const A={...CalActs,...PC.acts,...Music.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
  open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
@@ -181,6 +181,9 @@ document.addEventListener('input',e=>{const g=e.target,d=g.dataset;if(!d)return;
  else if(d.ckf!=null){const q=fold(g.value);g.parentNode.querySelectorAll('label.ck').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none')}
  if(d.dr)draft(d.dr,g.value)});
 document.addEventListener('change',e=>{const g=e.target,d=g.dataset;if(d.set)set(d.set,g.checked);else if(d.glass!=null)refresh();else if(d.boot)toggleBoot(d.boot);else if(g.id=='up'){const l=[...g.files];g.value='';addFiles(l,upTo)}});
+
+/* ---- bubble effect: a small thing grows more than a wide one, so each gains about the same few pixels (css: --bz) ---- */
+document.addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;for(let b=e.target.closest?.('button,.b,.item,.srw,.hit');b;b=b.parentElement?.closest('.item,.srw,.hit')){if(b.contains(e.relatedTarget))break;const w=Math.max(b.offsetWidth,b.offsetHeight);if(w)b.style.setProperty('--bz',(1+clamp(7/w,.012,.13)).toFixed(3))}});
 
 /* ---- other tabs, clock, screen size ---- */
 /* the other copy of this page saved something: show it. While a question is open or something is dragged, a little later */

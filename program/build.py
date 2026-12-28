@@ -6,6 +6,7 @@ def r(f,a,b):
     s=open(f'{P}/{f}',encoding='utf8').read();assert s.count(a)==1,(f,a,s.count(a));open(f'{P}/{f}','w',encoding='utf8').write(s.replace(a,b))
 # there is nothing to allow or to manage here
 r('js/windows-app.js',"${b('wman', 'tune', 'Permissions')}</div>`;","</div>`;")
+r('js/update.js','const EXE=false;','const EXE=true;')
 i=open(P+'/index.html',encoding='utf8').read();m=re.search(r'<link rel="stylesheet" href="(https://fonts[^"]+)">',i);css='fonts/fonts.css'
 os.makedirs('dl/fonts',exist_ok=True);os.makedirs(P+'/fonts')
 def get(u,f):
