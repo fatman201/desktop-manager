@@ -60,15 +60,15 @@ public class DmBar:DmPop{
 [DllImport(~gdi32.dll~)]static extern bool DeleteDC(IntPtr d);
 [DllImport(~dwmapi.dll~)]static extern int DwmFlush();
 class It{public int[] p;public int pw,ph;public Rectangle r;public RectangleF i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
-List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick;public Action Bare;
+List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick,Hint;public Action Bare;public DmBox Pk;long ot;bool told;
 public DmBar(){t.Tick+=delegate{try{Tick();}catch(Exception){Off();}};}
 protected override CreateParams CreateParams{get{CreateParams q=base.CreateParams;q.ExStyle|=0x80000;return q;}}
-public bool Hot{get{return Visible&&!gone&&goal.Contains(Cursor.Position);}}
+public bool Hot{get{return Visible&&!gone&&(goal.Contains(Cursor.Position)||Pk.Visible);}}
 public void Off(){t.Stop();over=down=-1;pos=to=0;Hide();}
 public void Away(){if(Visible)Glide(0);}
 void Glide(float v){if(to==v)return;from=pos;to=v;t0=w.ElapsedMilliseconds;t.Interval=10;t.Start();}
 Rectangle Q(string[] q,int i){return new Rectangle(Z(int.Parse(q[i])),Z(int.Parse(q[i+1])),Z(int.Parse(q[i+2])),Z(int.Parse(q[i+3])));}
-public void Put(string s,int e,Rectangle a){L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);
+public void Put(string s,int e,Rectangle a){string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);if(o.Length>8&&(!Visible||gone||to==0))return;L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;
 k=(float)a.Width/int.Parse(o[0]);if(Math.Abs(k-1)<0.01f)k=1;goal=Q(o,1);goal.Offset(a.Location);pad=Z(int.Parse(o[5]));tile=Color.FromArgb(int.Parse(o[6]));back=Pic(o[7]);
 for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;if(q[11].Length>0){n.i=new RectangleF(int.Parse(q[7])*k/2,int.Parse(q[8])*k/2,int.Parse(q[9])*k/2,int.Parse(q[10])*k/2);using(Image m=Pic(q[11]))using(Bitmap b=new Bitmap(m.Width,m.Height,PF)){using(Graphics g=Graphics.FromImage(b))g.DrawImage(m,new Rectangle(0,0,m.Width,m.Height));n.pw=m.Width;n.ph=m.Height;n.p=Raw(b,null);}}L.Add(n);}
 over=down=-1;gone=false;seen=w.ElapsedMilliseconds;if(!Visible)pos=to=0;dirty=true;Build();Send();Up();Send();Glide(1);}
@@ -93,12 +93,12 @@ void Tick(){long n=w.ElapsedMilliseconds;bool go=pos!=to,wake=go;if(go){float q=
 if(pos==0&&to==0){Off();return;}
 for(int i=0;i<L.Count;i++){It e=L[i];float a=gone||i!=over?1:i==down?0.95f:e.z;if(a!=e.b){e.a=e.g;e.b=a;e.w=n;}if(e.g!=e.b){float q=Math.Min(1,(n-e.w)/380f);e.g=q==1?e.b:e.a+(e.b-e.a)*Back(q);dirty=wake=true;}}
 if(dirty){Build();go=true;}if(go)Send();if(!gone){if(Hot||Side(Cursor.Position)){seen=n;Glide(1);}else if(n-seen>380)Glide(0);}
-t.Interval=wake||pos!=to?10:50;if(wake)try{DwmFlush();}catch(Exception){}}
+if(!told&&!gone&&over>=0&&pos==to&&n-ot>(Pk.Visible?120:380)){told=true;Hint(over);}t.Interval=wake||pos!=to?10:50;if(wake)try{DwmFlush();}catch(Exception){}}
 int Find(Point p){p.Offset(src);if(!gone)for(int i=0;i<L.Count;i++)if(L[i].r.Contains(p))return i;return -1;}
-void Over(int i){if(i==over)return;over=i;down=-1;dirty=true;t.Interval=10;}
-protected override void OnMouseMove(MouseEventArgs v){Over(Find(v.Location));}
+void Over(int i){if(i==over)return;over=i;ot=w.ElapsedMilliseconds;told=false;down=-1;dirty=true;t.Interval=10;}
+protected override void OnMouseMove(MouseEventArgs v){Over(Find(v.Location));if(Pk.Visible)ot=w.ElapsedMilliseconds;}
 protected override void OnMouseLeave(EventArgs v){Over(-1);}
-protected override void OnMouseDown(MouseEventArgs v){if(v.Button==MouseButtons.Left){down=Find(v.Location);t.Interval=10;}}
+protected override void OnMouseDown(MouseEventArgs v){if(v.Button==MouseButtons.Left){told=true;Pk.Off();down=Find(v.Location);t.Interval=10;}}
 protected override void OnMouseUp(MouseEventArgs v){int i=Find(v.Location);down=-1;if(v.Button!=MouseButtons.Left||gone)return;Point p=v.Location;p.Offset(src);if(i<0&&!Rectangle.Inflate(new Rectangle(Point.Empty,goal.Size),-pad,-pad).Contains(p))return;gone=true;Glide(0);if(i<0)Bare();else Pick(i);}
 }
 public class DmBox:DmPop{
@@ -107,31 +107,42 @@ public class DmBox:DmPop{
 [DllImport(~dwmapi.dll~)]static extern int DwmQueryThumbnailSourceSize(IntPtr t,out Size s);
 [DllImport(~dwmapi.dll~)]static extern int DwmUpdateThumbnailProperties(IntPtr t,byte[] p);
 class It{public IntPtr h,t;public Image p,q,s;public Rectangle r;public bool pic;}Image back;int turn;
-List<It> L=new List<It>();int at,top,cols=1,rows=1;Color[] c=new Color[4];public Action<int> Pick;
+List<It> L=new List<It>();int at,top,cols=1,rows=1,cw,ch,cp,ct,cu;Color[] c=new Color[4];public Action<int> Pick,Kill;
+[DllImport(~user32.dll~)]static extern bool ClientToScreen(IntPtr h,ref Point p);
+bool pk,hx;Rectangle near;int left;Timer t=new Timer();public Action Gone;
+public DmBox(){t.Interval=50;t.Tick+=delegate{if(In())left=0;else if(++left>6)Off();};}
+bool In(){Point p=Cursor.Position;return near.Contains(p)||Bounds.Contains(p);}
+static Rectangle Q(string[] o,int i,Point z){return new Rectangle(int.Parse(o[i])+z.X,int.Parse(o[i+1])+z.Y,int.Parse(o[i+2]),int.Parse(o[i+3]));}
+Rectangle Cross(It e){return new Rectangle(e.r.Right-Z(36),e.r.Y+Z(8),Z(26),Z(26));}
+protected override void OnMouseMove(MouseEventArgs v){if(!pk)return;int n=-1;bool x=false;for(int i=0;i<L.Count;i++)if(L[i].r.Contains(v.Location)){n=i;x=Cross(L[i]).Contains(v.Location);}if(n!=at||x!=hx){at=n;hx=x;Invalidate();}}
+protected override void OnMouseLeave(EventArgs v){if(pk){at=-1;hx=false;Invalidate();}}
+protected override void OnMouseUp(MouseEventArgs v){if(!pk||v.Button!=MouseButtons.Left||at<0)return;if(hx)Kill(at);else Pick(at);}
 void Drop(){foreach(It i in L)if(i.t!=IntPtr.Zero){DwmUnregisterThumbnail(i.t);i.t=IntPtr.Zero;}}
 void Clean(){Drop();foreach(It i in L)foreach(Image m in new Image[]{i.p,i.q,i.s})if(m!=null)m.Dispose();L.Clear();if(back!=null)back.Dispose();back=null;}
-public void Off(){Drop();Hide();}
-public void Put(string s,Rectangle a){Clean();string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);at=int.Parse(o[0]);for(int i=0;i<4;i++)c[i]=i==3?Color.FromArgb(int.Parse(o[4])):Rgb(o[i+1]);turn=int.Parse(o[5]);back=Pic(o[6]);
+public void Off(){t.Stop();Drop();if(pk&&Visible)Gone();Hide();}
+public void Put(string s,Rectangle a){Clean();string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);at=int.Parse(o[0]);for(int i=0;i<4;i++)c[i]=i==3?Color.FromArgb(int.Parse(o[4])):Rgb(o[i+1]);turn=int.Parse(o[5]);back=Pic(o[6]);pk=o.Length>7;cw=pk?240:196;ch=pk?182:172;cp=pk?42:10;ct=pk?130:114;cu=pk?10:16;
 for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It e=new It();e.h=new IntPtr(long.Parse(q[0]));e.p=Pic(q[1]);e.q=Pic(q[2]);e.s=Pic(q[3]);L.Add(e);}
+if(pk){k=int.Parse(o[7])/1000f;cols=int.Parse(o[8]);rows=99;top=left=0;hx=false;Point j=Screen.PrimaryScreen.Bounds.Location;IntPtr m=new IntPtr(long.Parse(o[9]));if(m!=IntPtr.Zero){j=Point.Empty;ClientToScreen(m,ref j);}near=Q(o,10,j);Bounds=Q(o,14,j);if(!In()){Off();if(!Visible)Gone();return;}Shape(Z(turn));Place();Up();Refresh();t.Start();return;}
 using(Graphics g=CreateGraphics())k=g.DpiX/96f;int n=L.Count,w=Z(196),h=Z(172),y=Z(10),u=Z(16);
 cols=Math.Max(1,Math.Min(Math.Min(n,6),(a.Width*92/100-2*u+y)/(w+y)));rows=Math.Max(1,Math.Min((n+cols-1)/cols,(a.Height*88/100-2*u+y)/(h+y)));top=0;
 Size z=new Size(cols*(w+y)-y+2*u,rows*(h+y)-y+2*u);Bounds=new Rectangle(a.X+(a.Width-z.Width)/2,a.Y+(a.Height-z.Height)/2,z.Width,z.Height);
 Shape(Z(turn));Place();Up();Refresh();}
 public void Go(int i){if(i<0||i>=L.Count)return;at=i;int r=at/cols;if(r<top||r>=top+rows)Place();Invalidate();}
-void Place(){Drop();int r=at/cols;if(r<top)top=r;if(r>=top+rows)top=r-rows+1;int w=Z(196),h=Z(172),y=Z(10),u=Z(16);
+void Place(){Drop();int r=at/cols;if(r<top)top=r;if(r>=top+rows)top=r-rows+1;int w=Z(cw),h=Z(ch),y=Z(10),u=Z(cu);
 for(int i=0;i<L.Count;i++){It e=L[i];int q=i/cols;if(q<top||q>=top+rows){e.r=Rectangle.Empty;continue;}int m=Math.Min(cols,L.Count-q*cols),x=(Width-m*(w+y)+y)/2+(i-q*cols)*(w+y);e.r=new Rectangle(x,u+(q-top)*(h+y),w,h);Live(e);}}
-void Live(It e){e.pic=false;if(e.h==IntPtr.Zero)return;Size s;try{if(DwmRegisterThumbnail(Handle,e.h,out e.t)!=0){e.t=IntPtr.Zero;return;}if(DwmQueryThumbnailSourceSize(e.t,out s)!=0||s.Width<1||s.Height<1){Drop1(e);return;}}catch(Exception){e.t=IntPtr.Zero;return;}
+void Live(It e){e.pic=false;if(e.h==IntPtr.Zero)return;Size s;try{if(DwmRegisterThumbnail(Handle,e.h,out e.t)!=0){e.t=IntPtr.Zero;return;}if(DwmQueryThumbnailSourceSize(e.t,out s)!=0||s.Width<1||s.Height<60){Drop1(e);return;}}catch(Exception){e.t=IntPtr.Zero;return;}
 Rectangle b=Inner(e.r);float v=Math.Min((float)b.Width/s.Width,(float)b.Height/s.Height);int w=Math.Max(1,(int)(s.Width*v)),h=Math.Max(1,(int)(s.Height*v)),x=b.X+(b.Width-w)/2,y=b.Y+(b.Height-h)/2;
 byte[] p=new byte[48];int[] d=new int[]{9,x,y,x+w,y+h};Buffer.BlockCopy(d,0,p,0,20);for(int i=36;i<44;i++)p[i]=1;e.pic=DwmUpdateThumbnailProperties(e.t,p)==0;}
 void Drop1(It e){DwmUnregisterThumbnail(e.t);e.t=IntPtr.Zero;}
-Rectangle Inner(Rectangle r){return new Rectangle(r.X+Z(10),r.Y+Z(10),r.Width-Z(20),Z(114));}
+Rectangle Inner(Rectangle r){return new Rectangle(r.X+Z(10),r.Y+Z(cp),r.Width-Z(20),Z(ct));}
 protected override void OnPaint(PaintEventArgs v){Graphics g=v.Graphics;g.Clear(c[0]);g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;if(back!=null)g.DrawImage(back,new Rectangle(-Z(2),-Z(2),Width+Z(4),Height+Z(4)));g.PixelOffsetMode=PixelOffsetMode.Default;g.SmoothingMode=SmoothingMode.AntiAlias;
 using(Pen q=new Pen(c[3],Z(2)))using(GraphicsPath o=Round(new Rectangle(0,0,Width-1,Height-1),Z(turn)))g.DrawPath(q,o);
 using(SolidBrush t=new SolidBrush(c[3]))
 for(int i=0;i<L.Count;i++){It e=L[i];if(e.r.IsEmpty)continue;if(i==at){using(GraphicsPath o=Round(e.r,Z(36))){g.FillPath(t,o);using(Pen q=new Pen(c[2],Z(2)))g.DrawPath(q,o);}}
-Rectangle b=Inner(e.r);if(!e.pic){using(GraphicsPath o=Round(b,Z(24)))g.FillPath(t,o);if(e.p!=null)g.DrawImage(e.p,new Rectangle(b.X+(b.Width-Z(84))/2,b.Y+(b.Height-Z(84))/2,Z(84),Z(84)));}
-Image m=i==at?e.s:e.q;if(m!=null)g.DrawImage(m,new Rectangle(b.X,b.Bottom+Z(9),b.Width,b.Width*m.Height/m.Width));}}
-protected override void OnMouseDown(MouseEventArgs v){for(int i=0;i<L.Count;i++)if(L[i].r.Contains(v.Location)&&Pick!=null){Pick(i);return;}}
+Rectangle b=Inner(e.r);if(!e.pic){using(GraphicsPath o=Round(b,Z(24)))g.FillPath(t,o);if(e.p!=null)g.DrawImage(e.p,e.p.Width!=e.p.Height?b:new Rectangle(b.X+(b.Width-Z(84))/2,b.Y+(b.Height-Z(84))/2,Z(84),Z(84)));}
+Image m=i==at&&!pk?e.s:e.q;if(m!=null)g.DrawImage(m,new Rectangle(b.X,pk?e.r.Y+Z(8):b.Bottom+Z(9),b.Width,b.Width*m.Height/m.Width));
+if(pk){Rectangle x=Cross(e);bool z=i==at&&hx;if(z)using(SolidBrush d=new SolidBrush(Color.FromArgb(217,65,65)))using(GraphicsPath o=Round(x,Z(16)))g.FillPath(d,o);x.Inflate(-Z(8),-Z(8));using(Pen q=new Pen(z?Color.White:c[1],Z(1.6f))){g.DrawLine(q,x.X,x.Y,x.Right,x.Bottom);g.DrawLine(q,x.Right,x.Y,x.X,x.Bottom);}}}}
+protected override void OnMouseDown(MouseEventArgs v){if(!pk)for(int i=0;i<L.Count;i++)if(L[i].r.Contains(v.Location)&&Pick!=null){Pick(i);return;}}
 }
 public static class DmWin{
 delegate bool P(IntPtr h,IntPtr l);
@@ -186,20 +197,21 @@ if(!Seen(h)&&(GetWindowLong(h,-20)&8)==0){SetWindowPos(h,new IntPtr(-1),0,0,0,0,
 if(!Front(h)){n++;Ask(h);}
 Quiet(h);return Front(h)?n:9;}
 [DllImport(~user32.dll~)]static extern bool SetProcessDPIAware();
-static DmBox box;static DmBar bar;static DmEdge rim,wall;static volatile bool hold,again;static System.Threading.ManualResetEvent boxed=new System.Threading.ManualResetEvent(false);
+static DmBox box,peep;static DmBar bar;static DmEdge rim,wall;static volatile bool hold,again;static System.Threading.ManualResetEvent boxed=new System.Threading.ManualResetEvent(false);
 delegate void Ev(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)]static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev p,uint q,uint t,uint f);
 static Ev fore;static long home;static int rising;
 static bool Desk(IntPtr h){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();return z==~Progman~||z==~WorkerW~;}
 static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(rim!=null&&e==3){rim.Again();wall.Again();}if(home!=0&&(Desk(h)||e==0x16&&h.ToInt64()==home)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
 static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home),f=GetForegroundWindow();if(t==IntPtr.Zero||!IsWindow(t)||!(Desk(f)||f==IntPtr.Zero||f==t&&IsIconic(t))||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
-static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side+(g.Seen()?~o~:~~));};DmEdge y=new DmEdge();y.Bar=r;y.Desk=Desk;y.Main=g;if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero&&y.Handle!=IntPtr.Zero){bar=r;rim=g;wall=y;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
+static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmBox q=new DmBox();q.Pick=delegate(int i){Tell(~D~+i);q.Off();};q.Kill=delegate(int i){Tell(~Y~+i);};q.Gone=delegate{Tell(~Z~);};r.Pk=q;r.Hint=delegate(int i){Tell(~P~+i);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side+(g.Seen()?~o~:~~));};DmEdge y=new DmEdge();y.Bar=r;y.Desk=Desk;y.Main=g;if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero&&y.Handle!=IntPtr.Zero&&q.Handle!=IntPtr.Zero){peep=q;bar=r;rim=g;wall=y;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
 static void Warm(){if(warm)return;warm=true;System.Threading.Thread t=new System.Threading.Thread(Stage);t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 static bool warm;
 static void Shut(){hold=false;DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(b.Off));}
 static bool Paint(string s){Warm();if(!boxed.WaitOne(4000)||box==null)return false;bool ok=false;box.Invoke(new MethodInvoker(delegate{try{if(hold)box.Put(s,Screen.FromHandle(GetForegroundWindow()).WorkingArea);ok=true;}catch(Exception){box.Off();}}));return ok;}
 static bool Strip(long v){if(v%10!=0)Warm();if(!warm)return true;if(!boxed.WaitOne(4000)||rim==null)return false;rim.BeginInvoke(new MethodInvoker(delegate{IntPtr h=new IntPtr(v/10);int e=(int)(v%10);rim.Set(h,e);wall.Set(h,e);}));return true;}
 static bool Lay(string s){if(rim==null)return false;bool ok=false;rim.Invoke(new MethodInvoker(delegate{try{if(rim.Side!=0)bar.Put(s,rim.Side,Screen.PrimaryScreen.Bounds);ok=true;}catch(Exception){bar.Off();}}));return ok;}
+static bool Peep(string s){Warm();if(!boxed.WaitOne(4000)||peep==null)return false;bool ok=false;peep.Invoke(new MethodInvoker(delegate{try{if(s.Length<2)peep.Off();else peep.Put(s,Rectangle.Empty);ok=true;}catch(Exception){peep.Off();}}));return ok;}
 static uint loop;static bool got;static System.Threading.AutoResetEvent done=new System.Threading.AutoResetEvent(false);
 static void Tell(string s){Console.Out.WriteLine(s);Console.Out.Flush();}
 static bool Held(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);return GetKeyState(0x11)<0;}
@@ -210,7 +222,7 @@ static void Keys(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);loop=GetCurrentTh
 while(GetMessageW(out g,IntPtr.Zero,0,0)>0){if(g.m==0x8001){UnregisterHotKey(IntPtr.Zero,1);UnregisterHotKey(IntPtr.Zero,2);int k=g.w.ToInt32();uint v=k==2?0xE2u:k==3?0x70u:9u;got=k==0||RegisterHotKey(IntPtr.Zero,1,0x4002,v);if(k!=0&&got)RegisterHotKey(IntPtr.Zero,2,0x4006,v);done.Set();}else if(g.m==0x312)Pressed(g.w.ToInt32());}}
 static bool Hot(int k){if(k!=0)Warm();if(loop==0){if(k==0)return true;System.Threading.Thread t=new System.Threading.Thread(Keys);t.IsBackground=true;t.Priority=System.Threading.ThreadPriority.Highest;t.Start();if(!done.WaitOne(3000))return false;}
 got=false;done.Reset();return PostThreadMessageW(loop,0x8001,new IntPtr(k),IntPtr.Zero)&&done.WaitOne(3000)&&got;}
-public static string Act(string line){if(line.Length>2&&(line[0]==(char)115||line[0]==(char)98)&&line[1]==(char)32){int e=line.IndexOf((char)32,2);string y=line.Substring(e+1);return ~A~+line.Substring(2,e-2)+((line[0]==(char)98?Lay(y):Paint(y))?~ 1~:~ 0~);}
+public static string Act(string line){if(line.Length>2&&(line[0]==(char)115||line[0]==(char)98||line[0]==(char)106)&&line[1]==(char)32){int e=line.IndexOf((char)32,2);string y=line.Substring(e+1);return ~A~+line.Substring(2,e-2)+((line[0]==(char)98?Lay(y):line[0]==(char)106?Peep(y):Paint(y))?~ 1~:~ 0~);}
 string[] a=line.Split((char)32);long v;if(a.Length!=3||!long.TryParse(a[1],out v))return ~~;IntPtr h=new IntPtr(v);bool ok=IsWindow(h);
 if(a[0].Length==2&&a[0][0]==(char)107)return ~A~+a[2]+(Hot(a[0][1]-48)?~ 1~:~ 0~);
 if(a[0]==~t~)return ~A~+a[2]+(Strip(v)?~ 1~:~ 0~);
@@ -225,7 +237,7 @@ else if(ok&&a[0]==~m~)ShowWindowAsync(h,6);
 else if(ok&&a[0]==~c~)PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero);
 return ~A~+a[2]+(ok?~ 1~:~ 0~);}
 }`;
- const script=()=>`$ErrorActionPreference='Stop';try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{};Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('${CS.replace(/\n/g,' ')}' -replace '~',[string][char]34);$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();$o='-';while($true){$n=[DmWin]::List();if($n -cne $o){$o=$n;[Console]::Out.WriteLine('W'+$n);[Console]::Out.Flush()};if($t.Wait(1000)){$c=$t.Result;if($null -eq $c){break};[Console]::Out.WriteLine([DmWin]::Act($c));[Console]::Out.Flush();$t=$r.ReadLineAsync();if($c -notmatch '^[sbi] '){Start-Sleep -Milliseconds 150}}}`;
+ const script=()=>`$ErrorActionPreference='Stop';try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{};Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('${CS.replace(/\n/g,' ')}' -replace '~',[string][char]34);$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();$o='-';while($true){$n=[DmWin]::List();if($n -cne $o){$o=$n;[Console]::Out.WriteLine('W'+$n);[Console]::Out.Flush()};if($t.Wait(1000)){$c=$t.Result;if($null -eq $c){break};[Console]::Out.WriteLine([DmWin]::Act($c));[Console]::Out.Flush();$t=$r.ReadLineAsync();if($c -notmatch '^[sbij] '){Start-Sleep -Milliseconds 150}}}`;
 
  /* the second way, for computers that do not allow the first: plain Get-Process, one window for each program.
     It ends by itself once the program that started it is gone. */
@@ -247,11 +259,13 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   if(line[0]=='K'){const[,k,f]=/^K([12]) (-?\d+)$/.exec(line)||[];if(k)Switch.open(k=='2'?-1:1,'far','',f==mine?'':f);return}if(line[0]=='H')return Switch.show();if(line[0]=='C')return Switch.pick(+line.slice(1));if(line[0]=='U')return Switch.end();
   /* the mouse is at the edge of the screen over another program: B (o: this window shows there as well); X: a button of the taskbar shown there */
   if(line[0]=='B')return Edge.show(+line[1]||1,false,line[2]=='o');if(line[0]=='X')return Edge.hit(+line.slice(1));
+  /* the small pictures over the taskbar (js/peek.js): P the mouse rests on a button there, D a picture was clicked, Y its X, Z they are gone */
+  if(line[0]=='P')return Peek.far(+line.slice(1));if(line[0]=='D')return Peek.pick(+line.slice(1));if(line[0]=='Y')return Peek.shut(+line.slice(1));if(line[0]=='Z')return Peek.gone();
   if(line[0]!='W')return;if(state!='on'){state='on';setTimeout(()=>calm(refresh))}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
   const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine){ahead=f.id;Switch.touch('x:'+f.id)}if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
-  far();const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
+  far();const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show();Peek.sync()}}
  /* asks for the shortcut, or gives it back: not while locked. In a game too, except Ctrl+Tab: there it means crouch and scoreboard */
  const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
  async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||S.hot=='tab'&&Game.play?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
@@ -267,7 +281,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(()=>{keys();desk();strip()},1000);
  let known=null,added='',raised='';const draw=()=>{drawBar();drawStart(true);if(added){$('bar').querySelector(`.run [data-v="${CSS.escape(added)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});added=''}},show=()=>calm(draw);
  function groups(){const m=new Map();for(const w of list)if(w.id!=mine){const x=dress(w);m.has(x.key)?m.get(x.key).w.push(x):m.set(x.key,{key:x.key,n:x.n,i:x.i,w:[x]})}return[...m.values()]}
- function kill(){$('os').classList.remove('far');const p=proc;proc=null;hot='0|';put=rim='0';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
+ function kill(){$('os').classList.remove('far');const p=proc;proc=null;hot='0|';put=rim='0';Switch.end(true);Peek.gone();clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
  function stop(){kill();list=[];sig='';if(state!='fail')state='off'}
  /* called when the setting or the permission changes */
  function sync(desk,perm){d=desk||d;const on=!!d&&S.runbar&&perm=='granted';if(!on){if(proc||list.length){stop();show()}return}if(!proc&&state!='fail'&&!later)start()}
@@ -287,7 +301,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  const tell=(c,id)=>/^h\d+$/.test(id)?d.childProcess.exec(act1(c,id.slice(1)),{timeout:15000}).then(r=>r.code===0,()=>false):/^-?\d+$/.test(id)?send(n=>`${c} ${id} ${n}`):Promise.resolve(false);
  const send=f=>new Promise(ok=>{if(!proc?.stdin)return ok(false);const n=++seq;wait.set(n,ok);setTimeout(()=>{if(wait.delete(n))ok(false)},3000);proc.stdin.write(f(n)+'\n')?.catch?.(()=>{if(wait.delete(n))ok(false)})});
  /* the switcher over other programs: the helper draws it, with live pictures of their windows. l: {h,n,p} */
- const flat=s=>String(s).replace(/[\x00-\x1f]/g,' ').slice(0,120),rows=l=>l.map(r=>r.map(flat_).join('\x1f')).join('\x1e'),flat_=v=>typeof v=='string'&&v.length>200?v:flat(v),bar=(c,l)=>send(n=>`b ${n} `+rows([c,...l])),box=(c,l)=>send(n=>`s ${n} `+rows([c,...l]));
+ const flat=s=>String(s).replace(/[\x00-\x1f]/g,' ').slice(0,120),rows=l=>l.map(r=>r.map(flat_).join('\x1f')).join('\x1e'),flat_=v=>typeof v=='string'&&v.length>200?v:flat(v),bar=(c,l)=>send(n=>`b ${n} `+rows([c,...l])),box=(c,l)=>send(n=>`s ${n} `+rows([c,...l])),peep=(c,l)=>proc&&way==1?send(n=>`j ${n} `+(c?rows([c,...l]):'')):Promise.resolve(false);
  const nap=ms=>new Promise(r=>setTimeout(r,ms));
  async function front(id){const used=lastUse;closePanels();if(S.top&&WinApp.bare)await WinApp.aside();
   if(!await tell('f',id))return say(t('This window could not be opened. It may be closed already.'));
@@ -309,7 +323,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  /* where the real icon of a window's program is, for js/own.js */
  const from=w=>/^explorer$/i.test(w.exe)?null:/^applicationframehost$/i.test(w.exe)?'':'e:'+w.exe;
  const html=()=>groups().map(g=>`<button data-act="ext" data-v="${esc(g.key)}" class="${g.w.every(w=>w.min)?'min':''}" aria-label="${esc(g.n)}${g.w.length>1?', '+g.w.length:''}">${orb(g.i,g.w.length>1?`<b class="num">${g.w.length}</b>`:'',g.n,from(g.w[0]))}</button>`).join('');
- return{sync,from,front,keys,desk,strip,bar,get fg(){return list.find(w=>w.fg)?.id||''},yield:yield_,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),/* a game that lies above every other window would still cover the one chosen instead of it */out:id=>/^-?\d+$/.test(id)?tell('o',id):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
+ return{sync,from,front,keys,desk,strip,bar,get fg(){return list.find(w=>w.fg)?.id||''},yield:yield_,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},peep,get me(){return mine},shut:id=>act('c',id),seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),/* a game that lies above every other window would still cover the one chosen instead of it */out:id=>/^-?\d+$/.test(id)?tell('o',id):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
   /* what to send along when it does not work: no window titles, only the state */
   info:()=>`${VERSION} | ${WinApp.perm||'-'} | ${S.runbar?'on':'off'} | ${state} | ${way} | ${groups().length} | ${why||'-'} | ${WinApp.trace||'-'} | up ${raised||'-'} | ${side()} ${S.style} ${innerWidth}x${innerHeight} ${$('bar').querySelectorAll('.run button').length}`}
 })();

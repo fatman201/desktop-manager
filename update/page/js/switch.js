@@ -20,9 +20,9 @@ const Switch=(()=>{
   /* the desktop itself comes last, when something covers it */
   return from||S.wins.some(w=>!w.min)?[...l,{k:'desk',i:'desk',n:t('Show desktop'),s:''}]:l}
  /* a small copy of a window of this desktop */
- function small(o,to){const e=o.w&&els.get(o.w.id);if(!e||o.min||!e.offsetWidth)return;const c=e.cloneNode(true),k=Math.min(to.clientWidth/e.offsetWidth,to.clientHeight/e.offsetHeight);
+ function small(o,to){const e=o.w&&els.get(o.w.id);if(!e||o.min)return;const hid=e.hidden;e.hidden=false;if(!e.offsetWidth)return void(e.hidden=hid);const c=e.cloneNode(true),k=Math.min(to.clientWidth/e.offsetWidth,to.clientHeight/e.offsetHeight);
   c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('.rz').forEach(x=>x.remove());const a=e.querySelectorAll('input,textarea,select'),b=c.querySelectorAll('input,textarea,select');a.forEach((x,i)=>{if(b[i]&&x.type!='file'&&x.type!='password')b[i].value=x.value});
-  c.removeAttribute('data-win');c.className='win tswc';c.style.cssText=`width:${e.offsetWidth}px;height:${e.offsetHeight}px;transform:scale(${k});left:${(to.clientWidth-e.offsetWidth*k)/2}px;top:${(to.clientHeight-e.offsetHeight*k)/2}px`;to.textContent='';to.append(c)}
+  c.removeAttribute('data-win');c.className='win tswc';c.style.cssText=`width:${e.offsetWidth}px;height:${e.offsetHeight}px;transform:scale(${k});left:${(to.clientWidth-e.offsetWidth*k)/2}px;top:${(to.clientHeight-e.offsetHeight*k)/2}px`;to.textContent='';to.append(c);e.hidden=hid}
  const html=l=>`<div class="tswl">${l.map((o,i)=>`<div class="tswo" role="option" id="sw${i}" data-swi="${i}"><div class="tswp" inert>${orb(o.i,'',o.x?o.s:'',o.x?Running.from(o.x):null)}</div><div class="tswn">${orb(o.i,'',o.x?o.s:'',o.x?Running.from(o.x):null)}<span class="cut">${esc(o.n)}</span></div></div>`).join('')}</div>`;
  function draw(){if(box||!list.length)return;box=document.createElement('div');box.id='swi';box.className='card';box.setAttribute('role','listbox');box.setAttribute('aria-label',t('Switch window'));box.tabIndex=-1;
   box.innerHTML=html(list);
@@ -61,4 +61,4 @@ const Switch=(()=>{
  window.addEventListener('blur',()=>{if(held&&held!='far')close()});
  document.addEventListener('pointerdown',e=>{if(!box)return;const o=e.target.closest?.('[data-swi]');e.preventDefault();e.stopPropagation();o?go(+o.dataset.swi):cancel()},true);
  document.addEventListener('pointermove',e=>{const o=box&&(e.movementX||e.movementY)&&e.target.closest?.('[data-swi]');if(o&&+o.dataset.swi!=at){at=+o.dataset.swi;mark()}});
- return{last:l=>[...l].sort((a,b)=>rank(a)-rank(b)),open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();
+ return{small,last:l=>[...l].sort((a,b)=>rank(a)-rank(b)),open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();

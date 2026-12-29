@@ -10,7 +10,7 @@
    Nothing of Windows is hidden or changed.
    ===================================================================== */
 const Edge=(()=>{
- const PAD=26,SIDE=['','bottom','top','left','right'];let keys=[],last=0;
+ const PAD=26,SIDE=['','bottom','top','left','right'];let keys=[],last=0,shown=1,barAt=null;
  /* a copy of the taskbar at one side of the screen, taken apart: the bar itself, and each icon with its place */
  function parts(at){const b=$('bar').cloneNode(true),near=new Set(Running.groups().filter(g=>g.w.some(w=>w.id==Running.fg)).map(g=>g.key));
   b.querySelectorAll('[aria-pressed],.run button').forEach(e=>{if(e.dataset.act!='spot')e.setAttribute('aria-pressed',e.dataset.act=='ext'&&near.has(e.dataset.v))});b.style.removeProperty('--need');
@@ -24,10 +24,10 @@ const Edge=(()=>{
  /* open: this window shows at that edge as well, so its own taskbar is enough. If that one hides itself, it comes up
     and stays while the mouse is at the edge (the helper asks again and again) or on it */
  let until=0,tick=0;function peek(){if(!S.hide)return;until=Date.now()+900;$('os').classList.add('peek');tick||=setInterval(()=>{if(!$('start').hidden||!$('center').hidden)return;if($('bar').matches(':hover'))until=Date.now()+300;else if(Date.now()>until){clearInterval(tick);tick=0;$('os').classList.remove('peek')}},80)}
- async function show(at=1,ahead,open){if(open&&!S.locked&&!Game.play&&!onlyOn())return peek();if(S.locked||Game.play||!ahead&&Date.now()-last<300)return;if(!ahead){last=Date.now();drawBar()}const W=screen.width,H=screen.height,k=Skin.k,p=parts(SIDE[at]?at:1),w=await Skin.behind(W,H),{R}=p;
+ async function show(at=1,ahead,open,redo){if(open&&!S.locked&&!Game.play&&!onlyOn())return peek();if(S.locked||Game.play||!ahead&&!redo&&Date.now()-last<300)return;if(!ahead){last=Date.now();shown=at;drawBar()}const W=screen.width,H=screen.height,k=Skin.k,p=parts(SIDE[at]?at:1),w=await Skin.behind(W,H),{R}=p;
   const under=g=>{for(const[x,y,a,b,r]of p.holes){g.save();g.beginPath();g.roundRect(x+.5,y+.5,a-1,b-1,r);g.clip();g.drawImage(w.c,(R.left+x)*w.k,(R.top+y)*w.k,a*w.k,b*w.k,x,y,a,b);g.restore()}};
-  const[base,pics,tops]=await Promise.all([Skin.draw(p.bar,k,PAD,under),...[p.l.map(x=>x.m),p.top].map(l=>Promise.all(l.map(x=>x&&Skin.draw(x,2*k,l==p.top?0:14))))]);if(ahead)return;keys=p.l;const q=v=>Math.round(v*k),X=v=>q(v-R.left+PAD),Y=v=>q(v-R.top+PAD);
-  await Running.bar([q(W),q(R.left-PAD),q(R.top-PAD),base.w,base.h,q(PAD),p.tile,base.d],[...p.l.map((x,i)=>[x.n,X(x.r.left),Y(x.r.top),q(x.r.width),q(x.r.height),q(x.t),Math.round(x.z*1000),...(x.m?[2*X(x.m.x-14),2*Y(x.m.y-14),pics[i].w,pics[i].h,pics[i].d]:[0,0,0,0,''])]),...p.top.map((x,i)=>['',0,0,0,0,-1,1000,2*X(x.x),2*Y(x.y),tops[i].w,tops[i].h,tops[i].d])])}
+  const[base,pics,tops]=await Promise.all([Skin.draw(p.bar,k,PAD,under),...[p.l.map(x=>x.m),p.top].map(l=>Promise.all(l.map(x=>x&&Skin.draw(x,2*k,l==p.top?0:14))))]);if(ahead)return;keys=p.l;barAt=R;const q=v=>Math.round(v*k),X=v=>q(v-R.left+PAD),Y=v=>q(v-R.top+PAD);
+  await Running.bar([q(W),q(R.left-PAD),q(R.top-PAD),base.w,base.h,q(PAD),p.tile,base.d,...(redo?[1]:[])],[...p.l.map((x,i)=>[x.n,X(x.r.left),Y(x.r.top),q(x.r.width),q(x.r.height),q(x.t),Math.round(x.z*1000),...(x.m?[2*X(x.m.x-14),2*Y(x.m.y-14),pics[i].w,pics[i].h,pics[i].d]:[0,0,0,0,''])]),...p.top.map((x,i)=>['',0,0,0,0,-1,1000,2*X(x.x),2*Y(x.y),tops[i].w,tops[i].h,tops[i].d])])}
  async function hit(i){lastUse=Date.now();const x=keys[i];
   if(x?.a=='ext'){const g=Running.groups().find(g=>g.key==x.v);if(!g)return;const ids=Switch.last(g.w.map(w=>'x:'+w.id)).map(k=>k.slice(2)),at=ids.indexOf(Running.fg);
    if(at<0)return Running.front(ids[0]);return ids.length==1?Running.small(ids[0]):Running.front(ids.at(-1))}
@@ -35,4 +35,5 @@ const Edge=(()=>{
   [...$('bar').querySelectorAll(`[data-act="${x.a}"]`)].find(e=>(e.dataset.v||'')==x.v)?.click()}
  /* another program came to the front: draw everything once, so it is there at once when asked for */
  window.addEventListener('blur',()=>setTimeout(()=>{if(S.edgebar&&Running.state=='on'&&!document.hasFocus())show(Math.max(1,SIDE.indexOf(side())),true).catch(()=>{})},700));
- return{show,hit}})();
+ /* for js/peek.js: the button with the number i, and the same taskbar once more after a window was closed */
+ return{show,hit,at:i=>keys[i]&&{...keys[i],bar:barAt,side:SIDE[shown]||'bottom'},redo:()=>show(shown,false,false,true).catch(()=>{})}})();
