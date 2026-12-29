@@ -44,7 +44,7 @@ $u=[string][char]31;$data=(@((0x101420,0xFFFFFF,0x00FFCC,0x303440 -join $u),('On
 [DmRun]::Go($x,$y);Start-Sleep -Milliseconds 700;$r.said=[DmRun]::said.Trim();$r.trayWith=[DmRun]::Tray()
 $t=Get-Date;[DmRun]::Put($data);$r.ms=[int]((Get-Date)-$t).TotalMilliseconds;Start-Sleep -Milliseconds 400;$q=[DmRun]::bar.Bounds;$r.bar="$q";$r.sameFront=[DmRun]::GetForegroundWindow().ToInt64() -eq $h[1]
 $i=New-Object Drawing.Bitmap $q.Width,$q.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen($q.Location,[Drawing.Point]::Empty,$q.Size);$i.Save($Out)
-[DmRun]::Go($q.Left+36,$q.Top+33);[Windows.Forms.Cursor]::Position=New-Object Drawing.Point ($q.Left+36),($q.Top+33);Start-Sleep -Milliseconds 700;$r.stays=[DmRun]::bar.Visible;[DmRun]::Click();Start-Sleep -Milliseconds 300;$r.click=[DmRun]::said.Trim();$r.gone=-not [DmRun]::bar.Visible
+[Windows.Forms.Cursor]::Position=New-Object Drawing.Point ($q.Left+36),($q.Top+33);Start-Sleep -Milliseconds 700;$r.stays=[DmRun]::bar.Visible;if($r.stays){[DmRun]::Click()};Start-Sleep -Milliseconds 300;$r.click=[DmRun]::said.Trim();$r.gone=-not [DmRun]::bar.Visible
 [DmRun]::Go($x,$mid);[DmRun]::Put($data);Start-Sleep -Milliseconds 1200;$r.leaves=-not [DmRun]::bar.Visible
 [void][DmRun]::Front($h[0]);Start-Sleep -Milliseconds 600;$r.ownFrontNoStrip=-not [DmRun]::rim.Visible;[DmRun]::Set(0,0)
 }catch{$r.fail=[string]$_+' '+$_.ScriptStackTrace}
