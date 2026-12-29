@@ -52,7 +52,9 @@ const Game=(()=>{
  setInterval(()=>{if(document.hidden||!now)return;const e=els.get(win_()?.id)?.querySelector('[data-gmt]'),s=now.n+', '+time();if(e&&e.textContent!=s)e.textContent=s},5000);
  const acts={gmman:()=>hand(!man),gmadd:add};
  function flip(id,v){const g=list().find(x=>x.id==id);if(!g)return;if(demo()){g.on=v;redraw()}else mark(g.e,'',v)}
- return{view,acts,see,flip,script_:EX,get on(){return on()},get man(){return man},
+ return{view,acts,see,flip,script_:EX,get on(){return on()},
+  /* the game itself is in front: on() lasts a little longer than that */
+  get play(){return man||!!now&&!Running.raw().some(w=>w.fg&&w.exe.toLowerCase()!=now.e.toLowerCase())},get man(){return man},
   /* asked by the background, the widgets and the messages. While this program itself is in front, only the button counts */
   get still(){return on()&&S.gmbg&&!off_()},get low(){return on()&&S.gmlow&&!off_()},
   hold(){if(!on()||!S.gmnt||off_())return false;missed++;return true},get quiet(){return on()&&S.gmnt&&!off_()}}

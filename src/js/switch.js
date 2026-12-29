@@ -51,7 +51,7 @@ const Switch=(()=>{
  /* back to the program it was opened from */
  function cancel(){const f=from;close();if(f)Running.front(f)}
  function close(){clearTimeout(timer);held=from='';over=false;if(box){box.remove();box=null;if(back?.isConnected)back.focus?.({preventScroll:true})}back=null}
- function go(i=at){const o=list[i],f=from;close();if(!o)return;if(f&&!o.x){onlyBg(false);Running.home()}if(o.w)win(o.w.id)&&focusWin(o.w.id,true);else if(o.x)Running.front(o.x.id);else showDesk()}
+ function go(i=at){const o=list[i],f=from,g=f&&Game.play;close();if(!o)return;if(f&&!o.x){onlyBg(false);Running.home()}if(o.w)win(o.w.id)&&focusWin(o.w.id,true);else if(o.x)Running.front(o.x.id);else showDesk();if(g&&o.x?.id!=f)Running.out(f)}
  /* true: the key belonged to the switcher */
  function key(e){if(!held)return false;const k=e.key;if(k=='Escape')cancel();else if(k=='Enter'||k==' ')go();else if(e.code==base||k=='Tab')step(e.shiftKey?-1:1);
   else if(k=='ArrowRight'||k=='ArrowLeft')step(k=='ArrowRight'?1:-1);

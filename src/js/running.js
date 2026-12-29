@@ -203,12 +203,12 @@ static bool Lay(string s){if(rim==null)return false;bool ok=false;rim.Invoke(new
 static uint loop;static bool got;static System.Threading.AutoResetEvent done=new System.Threading.AutoResetEvent(false);
 static void Tell(string s){Console.Out.WriteLine(s);Console.Out.Flush();}
 static bool Held(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);return GetKeyState(0x11)<0;}
-static void Pressed(int d){IntPtr f=GetForegroundWindow();hold=true;again=false;Tell(~K~+d+~ ~+f.ToInt64());Stopwatch w=Stopwatch.StartNew();bool up=false;Msg g;
+static void Pressed(int d){try{Process.GetCurrentProcess().PriorityClass=ProcessPriorityClass.Normal;}catch(Exception){}IntPtr f=GetForegroundWindow();hold=true;again=false;Tell(~K~+d+~ ~+f.ToInt64());Stopwatch w=Stopwatch.StartNew();bool up=false;Msg g;
 while(Held()&&w.ElapsedMilliseconds<60000){if(PeekMessageW(out g,IntPtr.Zero,0x312,0x312,1)){if(again){again=false;up=false;w=Stopwatch.StartNew();f=GetForegroundWindow();}Tell(~K~+g.w.ToInt64()+~ ~+f.ToInt64());}
 if(!up&&w.ElapsedMilliseconds>130){up=true;Tell(~H~);}System.Threading.Thread.Sleep(12);}Shut();Tell(~U~);}
 static void Keys(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);loop=GetCurrentThreadId();done.Set();
 while(GetMessageW(out g,IntPtr.Zero,0,0)>0){if(g.m==0x8001){UnregisterHotKey(IntPtr.Zero,1);UnregisterHotKey(IntPtr.Zero,2);int k=g.w.ToInt32();uint v=k==2?0xE2u:k==3?0x70u:9u;got=k==0||RegisterHotKey(IntPtr.Zero,1,0x4002,v);if(k!=0&&got)RegisterHotKey(IntPtr.Zero,2,0x4006,v);done.Set();}else if(g.m==0x312)Pressed(g.w.ToInt32());}}
-static bool Hot(int k){if(k!=0)Warm();if(loop==0){if(k==0)return true;System.Threading.Thread t=new System.Threading.Thread(Keys);t.IsBackground=true;t.Start();if(!done.WaitOne(3000))return false;}
+static bool Hot(int k){if(k!=0)Warm();if(loop==0){if(k==0)return true;System.Threading.Thread t=new System.Threading.Thread(Keys);t.IsBackground=true;t.Priority=System.Threading.ThreadPriority.Highest;t.Start();if(!done.WaitOne(3000))return false;}
 got=false;done.Reset();return PostThreadMessageW(loop,0x8001,new IntPtr(k),IntPtr.Zero)&&done.WaitOne(3000)&&got;}
 public static string Act(string line){if(line.Length>2&&(line[0]==(char)115||line[0]==(char)98)&&line[1]==(char)32){int e=line.IndexOf((char)32,2);string y=line.Substring(e+1);return ~A~+line.Substring(2,e-2)+((line[0]==(char)98?Lay(y):Paint(y))?~ 1~:~ 0~);}
 string[] a=line.Split((char)32);long v;if(a.Length!=3||!long.TryParse(a[1],out v))return ~~;IntPtr h=new IntPtr(v);bool ok=IsWindow(h);
@@ -220,6 +220,7 @@ if(a[0]==~g~&&(!ok||!IsWindowVisible(h)||IsIconic(h)))return ~A~+a[2]+~ 0~;
 if(ok&&(a[0]==~f~||a[0]==~g~))return ~A~+a[2]+~ 1 ~+Raise(h);
 else if(ok&&a[0]==~v~){Quiet(h);ok=Seen(h);}
 else if(ok&&a[0]==~q~)Quiet(h);
+else if(ok&&a[0]==~o~){System.Threading.Thread.Sleep(150);if(!Front(h)&&!IsIconic(h)&&(GetWindowLong(h,-20)&8)!=0)ShowWindowAsync(h,6);}
 else if(ok&&a[0]==~m~)ShowWindowAsync(h,6);
 else if(ok&&a[0]==~c~)PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero);
 return ~A~+a[2]+(ok?~ 1~:~ 0~);}
@@ -251,14 +252,14 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   /* this app's own window does not belong on its own taskbar */
   const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine){ahead=f.id;Switch.touch('x:'+f.id)}if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
   far();const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
- /* asks for the shortcut, or gives it back: not while locked or in a game */
+ /* asks for the shortcut, or gives it back: not while locked. In a game too, except Ctrl+Tab: there it means crouch and scoreboard */
  const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
- async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||Game.on?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
+ async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||S.hot=='tab'&&Game.play?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
   if(ok)hotno='';else if(hotno!=S.hot){hotno=S.hot;toast(t('{k} already belongs to another program. Choose another one in Settings.',{k:hotName()}),{title:t('Switch window'),kind:'run',acts:[{n:t('Settings'),p:1,f:()=>openWin('settings',{cat:'keys'})}]})}}
  /* when the desktop of Windows would come up, this window comes instead (S.deskup). Not in a game, not for a moment
     after this window made room for a program (pause), and not after "Minimize" until it is used again (rest) */
  let put='0',rest=0,pause=0,rim='0';
- const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+({top:2,left:3,right:4}[side()]||1):'0';if(k!=rim){rim=k;tell('t',k)}far()};
+ const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.play?mine+({top:2,left:3,right:4}[side()]||1):'0';if(k!=rim){rim=k;tell('t',k)}far()};
  /* while another program is in front only the helper brings the taskbar up, never the mouse itself: two of them would come */
  const far=()=>{const f=rim!='0'&&!document.hasFocus()&&list.find(w=>w.fg);$('os').classList.toggle('far',!!f&&f.id!=mine)};window.addEventListener('focus',()=>$('os').classList.remove('far'));
  function desk(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.deskup&&!Game.on&&!rest&&Date.now()>=pause?mine:'0';if(k==put)return;put=k;return tell('d',k)}
@@ -308,7 +309,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  /* where the real icon of a window's program is, for js/own.js */
  const from=w=>/^explorer$/i.test(w.exe)?null:/^applicationframehost$/i.test(w.exe)?'':'e:'+w.exe;
  const html=()=>groups().map(g=>`<button data-act="ext" data-v="${esc(g.key)}" class="${g.w.every(w=>w.min)?'min':''}" aria-label="${esc(g.n)}${g.w.length>1?', '+g.w.length:''}">${orb(g.i,g.w.length>1?`<b class="num">${g.w.length}</b>`:'',g.n,from(g.w[0]))}</button>`).join('');
- return{sync,from,front,keys,desk,strip,bar,get fg(){return list.find(w=>w.fg)?.id||''},yield:yield_,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
+ return{sync,from,front,keys,desk,strip,bar,get fg(){return list.find(w=>w.fg)?.id||''},yield:yield_,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),/* a game that lies above every other window would still cover the one chosen instead of it */out:id=>/^-?\d+$/.test(id)?tell('o',id):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
   /* what to send along when it does not work: no window titles, only the state */
   info:()=>`${VERSION} | ${WinApp.perm||'-'} | ${S.runbar?'on':'off'} | ${state} | ${way} | ${groups().length} | ${why||'-'} | ${WinApp.trace||'-'} | up ${raised||'-'} | ${side()} ${S.style} ${innerWidth}x${innerHeight} ${$('bar').querySelectorAll('.run button').length}`}
 })();
