@@ -92,6 +92,7 @@
 /* ---- glass: each piece has its own density, so only the one over a bright place gets denser (js/glass.js) ---- */
 .gn{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}.win,.card,.panel{isolation:isolate}#widget .card{position:relative}@media(min-width:700px){[data-c=moon] #widget .card{position:absolute}}
 .win,.card,.panel,.toast{--card:rgb(var(--cardt)/max(var(--carda),var(--need,0)));transition:background-color .5s}
+[data-c=moon] :is(#widget .card,.wg:not([data-col])){--card:rgb(var(--dockt)/max(var(--docka),var(--need,0)));background-image:var(--sky)}
 #bar,#lock .ul,#lock input,#lock button{--dock:rgb(var(--dockt)/max(var(--docka),var(--need,0)))}
 #menu,dialog{--pop:rgb(var(--popt)/max(var(--popa),var(--need,0)))}
 /* Claude next to Start, and the two shortcuts on top of the Start menu */

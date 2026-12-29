@@ -3,7 +3,7 @@
  "shell": 1,
  "files": {
   "css/desktop.css": "89663c1580ab0fea6b0375f6c7339591bc02189fd11c9f413e5f08a183739685",
-  "css/styles.css": "8e4c472540c7ba550ffdfbaf74c1b4ac495f09d2d39c16d5d3ffa0c73d1608b7",
+  "css/styles.css": "0f5629300ecbb83d5d116a285e03917d3b3f7ebd71f9d7166df8761128acf30b",
   "fonts/f0.woff2": "5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c",
   "fonts/f1.woff2": "2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa",
   "fonts/f10.woff2": "06e0964802e410fd695d9c8499ba51e31c03ec0d7e07b9533ee2e31721f7717a",
@@ -25,7 +25,7 @@
   "js/events.js": "cb68a582c2d4f79b0699f71906c6c1139973781c1f80553d8f6d2acfa6c62601",
   "js/files.js": "8f7e25628037dd9ad0d8356ab9f4e242c7092728823e027683bcff9db974c0a3",
   "js/game.js": "4a1e72efcae24d2ffd394a92c37f27d9a8549dacc69f3920746167c823f18843",
-  "js/glass.js": "583706b5ca63d52ef3ad62eae2c9acf95f599a7963a5bd7174bd33e5db4dcd87",
+  "js/glass.js": "f5ddc9a0282b13685fdecfc19bf138bfbc6b6c7ebae104a022e9df52e1cb853f",
   "js/i18n.js": "a4fb199763e0bbf6b401a598490e72061db2d1ad327605c28dc0e82867a9ee1c",
   "js/icons.js": "e22e18cb03f8ae0fe2fbda0faa06d432be4f66ff4aba839de0a39f2e24479cef",
   "js/launcher.js": "ba4154711eb0409f35ae4aef2855fd4d2312277fa00e3dc596e8a5c68f50847e",

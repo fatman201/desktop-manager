@@ -83,11 +83,14 @@ const Glass=(()=>{
  function step(){gt=0;if(document.hidden){now.set(aim);ink();for(const[e,g]of goal)write(e,g.v);goal.clear();return}let far=0;for(let i=0;i<now.length;i++){const d=aim[i]-now[i];now[i]+=d*.07;far=Math.max(far,Math.abs(d))}
   if(far>.004&&S.glass>50){ink();document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.querySelector(':scope>canvas.gn'))lay(e,r)})}
   for(const[e,g]of goal){if(!e.isConnected||Math.abs(g.c-g.v)<.002){goal.delete(e);continue}g.c+=(g.v-g.c)*.07;write(e,g.c)}if(far>.004&&S.glass>50||goal.size)glide()}
+ /* in Moon valley the cards of the desktop are made of the glass of the dock. It is thinner, so it is measured at any setting */
+ const CARDS='#widget .card,#wgs .card:not([data-col])',thin=()=>S.style=='moon',cards=(texts,slow)=>document.querySelectorAll(CARDS).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;e.querySelector(':scope>canvas.gn')?.remove();const b=behind(r);setNeed(e,b?needed(last.T.dock,texts,b,.82,4.6):.82,slow)});
  let looked='';const texts0=()=>[last.ink,last.mute,Looks.wall()];
- function fit(fresh=true){const T=last.T;if(!T)return;const clearer=S.glass>50,icons=S.ilook=='clear';if(!clearer&&!icons){document.querySelectorAll('[style*="--need"]').forEach(e=>setNeed(e,0));document.querySelector('.gwin')?.style.setProperty('--gneed',0);bare();return}
+ function fit(fresh=true){const T=last.T;if(!T)return;const clearer=S.glass>50,icons=S.ilook=='clear';if(!clearer&&!icons){const m=thin();document.querySelectorAll('[style*="--need"]').forEach(e=>m&&e.matches(CARDS)||setNeed(e,0));if(m){if(fresh||!map)look();cards([last.ink,last.mute])}document.querySelector('.gwin')?.style.setProperty('--gneed',0);bare();return}
   if(fresh||!map)look();const key=[S.glass,S.ilook,S.dim,Pics.now&&imgOf,texts0()].join(),same=key==looked;looked=key;
   const texts=[last.ink,last.mute],all=[...texts,last.l?[179,38,30]:[255,180,168]];
-  if(!clearer)bare();else{const ok=fresh||!plotted?plotted=plot(T.card,all):true;document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;setNeed(e,ok?0:T.card[3]);if(ok)lay(e,r)})}
+  if(!clearer)bare();else{const ok=fresh||!plotted?plotted=plot(T.card,all):true;document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||thin()&&e.matches(CARDS))return;setNeed(e,ok?0:T.card[3]);if(ok)lay(e,r)})}
+  if(thin())cards(texts,same);
   for(const[q,k]of KIND)document.querySelectorAll(q).forEach(e=>{if(!clearer)return setNeed(e,0);const r=e.getBoundingClientRect();if(!r.width)return;let b=behind(r),base=T[k];if(!b)return setNeed(e,base[3]);if(e.id=='dlg')b=b.map(c=>c.map(v=>v*.6));
    let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}setNeed(e,v,same)});
   /* the sample in Settings stands for the same place on the whole wallpaper */
