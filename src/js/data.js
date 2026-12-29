@@ -33,7 +33,7 @@ const C={Navy:'#1a2750',Violet:'#3b2063',Teal:'#0f4a4a',Rose:'#5a1f3d',Amber:'#5
 
 /* The windows this desktop has. w/h: first size. one: only one can be open. */
 const W={
- tasks:{n:'Tasks',i:'check',w:640,h:600,one:1},cal:{n:'Calendar',i:'cal',w:900,h:620,one:1},notes:{n:'Notes',i:'note',w:820,h:560,one:1},files:{n:'Files',i:'folder',w:860,h:560},
+ tasks:{n:'Tasks',i:'check',w:640,h:600,one:1},cal:{n:'Calendar',i:'cal',w:900,h:620,one:1},notes:{n:'Notes',i:'note',w:820,h:560,one:1},files:{n:'Files',i:'folder',w:900,h:640},
  calc:{n:'Calculator',i:'calc',w:330,h:520,one:1},apps:{n:'Apps',i:'grid',w:680,h:520,one:1},links:{n:'Social and websites',i:'users',w:560,h:520,one:1},ws:{n:'Workspaces',i:'layers',w:680,h:560,one:1},
  settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1},
  space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'},   /* js/space.js */
@@ -111,7 +111,7 @@ function norm(o){
  id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
  id=ids();N.log=A('log').slice(0,50).map(x=>({id:id(x),k:str(x.k,300),p:x.p&&typeof x.p=='object'?x.p:{},go:str(x.go,40),at:num(x.at,Date.now()),read:!!x.read}));
  return N}
-const FRESH=()=>({tasks:[{t:'Pay the internet bill',d:T(1)},{t:'Back up photos',d:T(3)}],notes:['Ideas for the app'],apps:[],links:[['Facebook','https://www.facebook.com'],['Instagram','https://www.instagram.com'],['YouTube','https://www.youtube.com'],['TikTok','https://www.tiktok.com'],['X','https://x.com'],['Reddit','https://www.reddit.com'],['WhatsApp','https://web.whatsapp.com'],['Gmail','https://mail.google.com']]});
+const FRESH=()=>({tasks:[{t:'Internetszámla befizetése',d:T(1)},{t:'Fényképek mentése',d:T(3)}],notes:['Ötletek'],apps:[],links:[['Facebook','https://www.facebook.com'],['Instagram','https://www.instagram.com'],['YouTube','https://www.youtube.com'],['TikTok','https://www.tiktok.com'],['X','https://x.com'],['Reddit','https://www.reddit.com'],['WhatsApp','https://web.whatsapp.com'],['Gmail','https://mail.google.com']]});
 
 /* ---- storage. 'dm3' is this version; 'dm' is what the earlier version saved and is only read, never changed ---- */
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
