@@ -37,12 +37,14 @@ public class DmEdge:DmPop{
 [DllImport(~user32.dll~)]static extern bool IsWindow(IntPtr h);
 [DllImport(~user32.dll~)]static extern bool IsZoomed(IntPtr h);
 [DllImport(~user32.dll~)]static extern bool GetWindowRect(IntPtr h,out Rectangle r);
+[DllImport(~user32.dll~,CharSet=CharSet.Unicode)]static extern IntPtr FindWindowW(string c,string n);
+static int Tray(Rectangle s){Rectangle r;IntPtr h=FindWindowW(~Shell_TrayWnd~,null);if(h==IntPtr.Zero||!GetWindowRect(h,out r))return 1;int w=r.Width-r.X,t=r.Height-r.Y;return w>=t?(r.Y+r.Height>s.Y+s.Bottom?1:2):(r.X+r.Width>s.X+s.Right?4:3);}
 public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;int edge;IntPtr own;Timer t=new Timer();int near;
 public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=70;t.Stop();t.Start();}};}
 public void Set(IntPtr o,int e){own=o;edge=e;near=0;if(e==0){t.Stop();Hide();Bar.Off();}else{t.Interval=400;t.Start();Look();}}
 static bool Full(IntPtr f,Rectangle s){Rectangle r;return !IsZoomed(f)&&GetWindowRect(f,out r)&&r.X<=s.X&&r.Y<=s.Y&&r.Width>=s.Right&&r.Height>=s.Bottom;}
 void Look(){try{if(near==1){near=2;t.Interval=400;if(Visible&&!Bar.Visible&&Bounds.Contains(Cursor.Position)&&MouseButtons==MouseButtons.None)Ask();return;}near=0;
-IntPtr f=GetForegroundWindow();Rectangle s=Screen.PrimaryScreen.Bounds;bool on=edge!=0&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Off();return;}
+IntPtr f=GetForegroundWindow();Rectangle s=Screen.PrimaryScreen.Bounds;if(edge!=0)edge=Tray(s);bool on=edge!=0&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Off();return;}
 Rectangle r=edge==1?new Rectangle(s.X,s.Bottom-3,s.Width,3):edge==2?new Rectangle(s.X,s.Y,s.Width,3):edge==3?new Rectangle(s.X,s.Y,3,s.Height):new Rectangle(s.Right-3,s.Y,3,s.Height);if(Bounds!=r)Bounds=r;Up();}catch(Exception){}}
 public int Side{get{return edge;}}
 }
@@ -71,7 +73,7 @@ using(Font f=new Font(~Segoe UI~,15*k,FontStyle.Bold,GraphicsUnit.Pixel))using(F
 for(int i=0;i<L.Count;i++){It e=L[i];Rectangle r=e.r;if(e.s==9){if(edge<3)g.FillRectangle(t,r.X+Z(4),r.Y+Z(10),Math.Max(1,Z(1)),Z(28));else g.FillRectangle(t,r.X+Z(10),r.Y+Z(4),Z(28),Math.Max(1,Z(1)));continue;}
 bool on=i==over;if(on)using(GraphicsPath o=Round(r,Math.Min(r.Height,r.Width)))g.FillPath(t,o);
 TextFormatFlags c2=TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.NoPadding;
-if(e.a.Length>0){int y=r.Y+(r.Height-Z(36))/2;TextRenderer.DrawText(g,e.a,f,new Rectangle(r.X,y,r.Width,Z(19)),c[1],c2);TextRenderer.DrawText(g,e.b,fs,new Rectangle(r.X,y+Z(19),r.Width,Z(16)),c[1],c2);continue;}
+if(e.a.Length>0){int y=r.Y+(r.Height-Z(36))/2;if(edge>2)r.Inflate(Z(7),0);TextRenderer.DrawText(g,e.a,f,new Rectangle(r.X,y,r.Width,Z(19)),c[1],c2);TextRenderer.DrawText(g,e.b,fs,new Rectangle(r.X,y+Z(19),r.Width,Z(16)),c[1],c2);continue;}
 int w=Z(on?42:38),u=e.s>0?Z(-2):0;if(e.p!=null)g.DrawImage(e.p,new Rectangle(r.X+(r.Width-w)/2,r.Y+(r.Height-w)/2+u,w,w));
 if(e.s>0){int l=Z(e.s==2?16:6),x=r.X+(r.Width-l)/2;using(GraphicsPath o=Round(new Rectangle(x,r.Bottom-Z(4),l,Z(4)),Math.Max(2,Z(4))))g.FillPath(d,o);}}}
 }
@@ -232,7 +234,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  /* when the desktop of Windows would come up, this window comes instead (S.deskup). Not in a game, not for a moment
     after this window made room for a program (pause), and not after "Minimize" until it is used again (rest) */
  let put='0',rest=0,pause=0,rim='0';
- const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const e=S.edgebar&&!S.locked&&!Game.on?{bottom:1,top:2,left:3,right:4}[side()]:0,k=e?mine+e:'0';if(k!=rim){rim=k;tell('t',k)}};
+ const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+'1':'0';if(k!=rim){rim=k;tell('t',k)}};
  function desk(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.deskup&&!Game.on&&!rest&&Date.now()>=pause?mine:'0';if(k==put)return;put=k;return tell('d',k)}
  function yield_(hand){if(hand)rest=2;else{pause=Date.now()+1e4;setTimeout(desk,10100)}return Promise.race([desk(),nap(500)])}
  const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(()=>{keys();desk();strip()},1000);
