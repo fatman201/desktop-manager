@@ -1,5 +1,5 @@
 {
- "version": "5.22",
+ "version": "5.23",
  "shell": 1,
  "files": {
   "css/desktop.css": "2305ba352f6fc11b79bb80c679718530cb67528fe4aad6ec35bb02485906b41d",
@@ -38,13 +38,13 @@
   "js/pc.js": "10686e2121a969e62d465d9ce96ba87811a1aaf79453b209a87b22d71c124150",
   "js/pics.js": "646cb49ea4a3daca775043f4d1577ca685fe594ef762f46cab38942cdc460ca6",
   "js/psh.js": "577ed47548819ee6e3399d3e06fa6049b042bfc2ceb71b6840f004afe339025b",
-  "js/running.js": "4d32041d2f8d3583abb6855644cbf418916a1bad0deccac7cef90ce206888237",
+  "js/running.js": "71281516abfbd50b7241afe88cc95821b68709f89d1d59ddb2283090994cdd53",
   "js/search.js": "6786a8bb48d1f8ffc2e081e2923cf91e7cf49158b81f637009d17ae8c76f9981",
-  "js/settings.js": "956eee2a9995fdc3c18259d64fce119c52f8fea22a52e8e2d7e4db7ee5c326c3",
+  "js/settings.js": "4d24dddbc8a93ad5b22df1eef323b5cbc4c96c88de1dc32d1b1fde4eb478c7b5",
   "js/shell.js": "6651e32e1e903e59da2dc0ac63398824b4e4a7ed4dcd8b688577656469142018",
   "js/space.js": "bc0b2bd9f09cc652cce98c0c2ad753d74b2b7f0e8e255f84645be7c122fe7cd9",
   "js/spotify.js": "9cca281308843baad1ac646703c2a2bf71b4636b16efae346d8f5e2b16036133",
-  "js/switch.js": "b0fc8a5878a919539ad5a8df5b9a0b715a4a6eaa4c7328b3ed59c50ca7e42354",
+  "js/switch.js": "6788243b9da91a84580437592401c35da441be6b596b48dfdd236e5f26880cb4",
   "js/tick.js": "546af7e96f8ec420fce24890b1297d883f346d295b3e66f084406a4833fbf9e8",
   "js/time.js": "d487958f4a4933cbb29d2b7cd5f4f6186aa4f6fff4a22904071a5bacb3fcd792",
   "js/update.js": "61e18b3a9cf03ba62525524a418c500968e9dbbeb2966e4715c52eaa4781fc01",
