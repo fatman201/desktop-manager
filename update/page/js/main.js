@@ -153,6 +153,8 @@ document.addEventListener('keydown',e=>{const g=e.target;if(!e.key)return;
  if(onlyOn()&&(e.key=='Escape'||e.key=='Enter'||e.key==' ')){e.preventDefault();return e.repeat?0:onlyBg(false)}
  if($('dlg').open){if(e.key=='Enter'&&!e.isComposing&&g.matches('input:not([type=checkbox])')){e.preventDefault();A.ok()}return}
  if(!$('menu').hidden){const l=[...$('menu').querySelectorAll('button:not(:disabled)')],i=l.indexOf(document.activeElement);if(e.key=='Escape'){e.preventDefault();closeMenu(true)}else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();l[(i+(e.key=='ArrowDown'?1:-1)+l.length)%l.length]?.focus()}else if(e.key=='Tab')closeMenu(true);return}
+ /* Ctrl+Tab always opens the switcher, for keyboards without a usable Alt; a browser keeps it for its own tabs */
+ if(e.key=='Tab'&&e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();return Switch.open(e.shiftKey?-1:1,'ctrlKey',e.code)}
  const c=combo(e),k=c&&Object.keys(S.keys).find(k=>S.keys[k]==c);if(k=='next'&&/^(Alt|Ctrl)\+/.test(c)){e.preventDefault();return Switch.open(1,c[0]=='A'?'altKey':'ctrlKey',e.code)}if(k){e.preventDefault();if(!e.repeat||k=='next')K[k]();return}
  if(e.key=='Escape'&&/^(ev|ico|wdg)$/.test(D?.k)){e.preventDefault();return drop(null)}
  if(e.key=='Escape'&&g.dataset?.pcaddr!=null){e.preventDefault();return PC.blur(winOf(g))}

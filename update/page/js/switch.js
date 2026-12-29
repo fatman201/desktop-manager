@@ -28,7 +28,7 @@ const Switch=(()=>{
  function step(d){if(!list.length)return;at=(at+d+list.length)%list.length;mark()}
  /* mod: the key that keeps it open, 'altKey' or 'ctrlKey' */
  function open(d,mod,code){if(held)return step(d);if($('dlg').open||S.locked||$('ring').open)return;onlyBg(false);closePanels();closeMenu();list=all();if(!list.length)return say(t('No window is open.'));
-  held=mod;base=code;const here=active?'w:'+active:'';at=list[0].k==here?(d<0?list.length-1:Math.min(1,list.length-1)):d<0?list.length-1:0;timer=setTimeout(draw,130)}
+  held=mod;base=code;const here=active?'w:'+active:'',end=list.length-(list.length>1&&list.at(-1).k=='desk'?2:1);at=list[0].k==here?(d<0?end:Math.min(1,list.length-1)):d<0?end:0;timer=setTimeout(draw,130)}
  function close(){clearTimeout(timer);held='';if(box){box.remove();box=null;if(back?.isConnected)back.focus?.({preventScroll:true})}back=null}
  function go(i=at){const o=list[i];close();if(!o)return;if(o.w)win(o.w.id)&&focusWin(o.w.id,true);else if(o.x)Running.front(o.x.id);else showDesk()}
  /* true: the key belonged to the switcher */
