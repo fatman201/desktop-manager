@@ -38,13 +38,17 @@ public class DmEdge:DmPop{
 [DllImport(~user32.dll~)]static extern bool IsZoomed(IntPtr h);
 [DllImport(~user32.dll~)]static extern bool GetWindowRect(IntPtr h,out Rectangle r);
 [DllImport(~user32.dll~,CharSet=CharSet.Unicode)]static extern IntPtr FindWindowW(string c,string n);
+[DllImport(~user32.dll~)]static extern IntPtr WindowFromPoint(Point p);
+[DllImport(~user32.dll~)]static extern IntPtr GetAncestor(IntPtr h,uint f);
+public bool Seen(){Rectangle r;if(!GetWindowRect(own,out r))return false;int n=0,d;using(Graphics g=CreateGraphics())d=(int)(44*g.DpiX/96);int w=r.Width-r.X,t=r.Height-r.Y;for(int i=0;i<9;i++){float q=0.3f+i*0.05f;Point p=edge==1?new Point(r.X+(int)(w*q),r.Height-d):edge==2?new Point(r.X+(int)(w*q),r.Y+d):edge==3?new Point(r.X+d,r.Y+(int)(t*q)):new Point(r.Width-d,r.Y+(int)(t*q));if(GetAncestor(WindowFromPoint(p),2)==own)n++;}return n>4;}
+public void Again(){if(near==0&&edge!=0)Look();}
 static int Tray(Rectangle s){Rectangle r;IntPtr h=FindWindowW(~Shell_TrayWnd~,null);if(h==IntPtr.Zero||!GetWindowRect(h,out r))return 1;int w=r.Width-r.X,t=r.Height-r.Y;return w>=t?(r.Y+r.Height>s.Y+s.Bottom?1:2):(r.X+r.Width>s.X+s.Right?4:3);}
 public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;public DmEdge Main;int edge;IntPtr own;Timer t=new Timer();int near;
 public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(Main==null&&near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=70;t.Stop();t.Start();}};}
 public void Set(IntPtr o,int e){own=o;edge=e;near=0;if(e==0){t.Stop();Hide();Bar.Off();}else{t.Interval=400;t.Start();Look();}}
 static bool Full(IntPtr f,Rectangle s){Rectangle r;return !IsZoomed(f)&&GetWindowRect(f,out r)&&r.X<=s.X&&r.Y<=s.Y&&r.Width>=s.Right&&r.Height>=s.Bottom;}
 void Look(){try{if(near==1){near=2;t.Interval=400;if(Visible&&!Bar.Visible&&Bounds.Contains(Cursor.Position)&&MouseButtons==MouseButtons.None)Ask();return;}near=0;
-IntPtr f=GetForegroundWindow();Rectangle s=Screen.PrimaryScreen.Bounds;if(Main!=null&&edge!=0)edge=Tray(s);bool on=edge!=0&&(Main==null||edge!=Main.edge)&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Away();return;}
+IntPtr f=GetForegroundWindow();if(f==IntPtr.Zero&&edge!=0)return;Rectangle s=Screen.PrimaryScreen.Bounds;if(Main!=null&&edge!=0)edge=Tray(s);bool on=edge!=0&&(Main==null||edge!=Main.edge)&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Away();return;}
 Rectangle r=edge==1?new Rectangle(s.X,s.Bottom-3,s.Width,3):edge==2?new Rectangle(s.X,s.Y,s.Width,3):edge==3?new Rectangle(s.X,s.Y,3,s.Height):new Rectangle(s.Right-3,s.Y,3,s.Height);if(Bounds!=r)Bounds=r;Up();}catch(Exception){}}
 public int Side{get{return edge;}}
 }
@@ -187,9 +191,9 @@ delegate void Ev(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)]static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev p,uint q,uint t,uint f);
 static Ev fore;static long home;static int rising;
 static bool Desk(IntPtr h){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();return z==~Progman~||z==~WorkerW~;}
-static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(home!=0&&(Desk(h)||e==0x16&&h.ToInt64()==home)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
+static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(rim!=null&&e==3){rim.Again();wall.Again();}if(home!=0&&(Desk(h)||e==0x16&&h.ToInt64()==home)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
 static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home),f=GetForegroundWindow();if(t==IntPtr.Zero||!IsWindow(t)||!(Desk(f)||f==IntPtr.Zero||f==t&&IsIconic(t))||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
-static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side);};DmEdge y=new DmEdge();y.Bar=r;y.Desk=Desk;y.Main=g;if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero&&y.Handle!=IntPtr.Zero){bar=r;rim=g;wall=y;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
+static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side+(g.Seen()?~o~:~~));};DmEdge y=new DmEdge();y.Bar=r;y.Desk=Desk;y.Main=g;if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero&&y.Handle!=IntPtr.Zero){bar=r;rim=g;wall=y;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
 static void Warm(){if(warm)return;warm=true;System.Threading.Thread t=new System.Threading.Thread(Stage);t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 static bool warm;
 static void Shut(){hold=false;DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(b.Off));}
@@ -239,8 +243,8 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   if(line[0]=='A'){const[,id,ok,n]=/^A(\d+) ([01])(?: (\d))?/.exec(line)||[];if(n)raised=(raised+n).slice(-12);wait.get(+id)?.(ok=='1');wait.delete(+id);return}
   /* the shortcut that works in every program: K pressed (forward or back, and who is in front), H held for a moment, C a picture was clicked, U Ctrl was let go */
   if(line[0]=='K'){const[,k,f]=/^K([12]) (-?\d+)$/.exec(line)||[];if(k)Switch.open(k=='2'?-1:1,'far','',f==mine?'':f);return}if(line[0]=='H')return Switch.show();if(line[0]=='C')return Switch.pick(+line.slice(1));if(line[0]=='U')return Switch.end();
-  /* the mouse is at the edge of the screen over another program: B; X: a button of the taskbar shown there */
-  if(line[0]=='B')return Edge.show(+line[1]||1);if(line[0]=='X')return Edge.hit(+line.slice(1));
+  /* the mouse is at the edge of the screen over another program: B (o: this window shows there as well); X: a button of the taskbar shown there */
+  if(line[0]=='B')return Edge.show(+line[1]||1,false,line[2]=='o');if(line[0]=='X')return Edge.hit(+line.slice(1));
   if(line[0]!='W')return;if(state!='on'){state='on';setTimeout(()=>calm(refresh))}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
