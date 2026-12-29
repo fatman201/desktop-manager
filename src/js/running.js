@@ -39,12 +39,12 @@ public class DmEdge:DmPop{
 [DllImport(~user32.dll~)]static extern bool GetWindowRect(IntPtr h,out Rectangle r);
 [DllImport(~user32.dll~,CharSet=CharSet.Unicode)]static extern IntPtr FindWindowW(string c,string n);
 static int Tray(Rectangle s){Rectangle r;IntPtr h=FindWindowW(~Shell_TrayWnd~,null);if(h==IntPtr.Zero||!GetWindowRect(h,out r))return 1;int w=r.Width-r.X,t=r.Height-r.Y;return w>=t?(r.Y+r.Height>s.Y+s.Bottom?1:2):(r.X+r.Width>s.X+s.Right?4:3);}
-public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;int edge;IntPtr own;Timer t=new Timer();int near;
-public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=70;t.Stop();t.Start();}};}
+public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;public DmEdge Main;int edge;IntPtr own;Timer t=new Timer();int near;
+public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(Main==null&&near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=70;t.Stop();t.Start();}};}
 public void Set(IntPtr o,int e){own=o;edge=e;near=0;if(e==0){t.Stop();Hide();Bar.Off();}else{t.Interval=400;t.Start();Look();}}
 static bool Full(IntPtr f,Rectangle s){Rectangle r;return !IsZoomed(f)&&GetWindowRect(f,out r)&&r.X<=s.X&&r.Y<=s.Y&&r.Width>=s.Right&&r.Height>=s.Bottom;}
 void Look(){try{if(near==1){near=2;t.Interval=400;if(Visible&&!Bar.Visible&&Bounds.Contains(Cursor.Position)&&MouseButtons==MouseButtons.None)Ask();return;}near=0;
-IntPtr f=GetForegroundWindow();Rectangle s=Screen.PrimaryScreen.Bounds;if(edge!=0)edge=Tray(s);bool on=edge!=0&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Away();return;}
+IntPtr f=GetForegroundWindow();Rectangle s=Screen.PrimaryScreen.Bounds;if(Main!=null&&edge!=0)edge=Tray(s);bool on=edge!=0&&(Main==null||edge!=Main.edge)&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Away();return;}
 Rectangle r=edge==1?new Rectangle(s.X,s.Bottom-3,s.Width,3):edge==2?new Rectangle(s.X,s.Y,s.Width,3):edge==3?new Rectangle(s.X,s.Y,3,s.Height):new Rectangle(s.Right-3,s.Y,3,s.Height);if(Bounds!=r)Bounds=r;Up();}catch(Exception){}}
 public int Side{get{return edge;}}
 }
@@ -55,18 +55,18 @@ public class DmBar:DmPop{
 [DllImport(~gdi32.dll~)]static extern bool DeleteObject(IntPtr o);
 [DllImport(~gdi32.dll~)]static extern bool DeleteDC(IntPtr d);
 [DllImport(~dwmapi.dll~)]static extern int DwmFlush();
-class It{public string n;public Image p;public Rectangle r,i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
-List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen,born;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();ToolTip tip=new ToolTip();public Action<int> Pick;public Action Bare;
-public DmBar(){tip.ShowAlways=true;tip.InitialDelay=350;t.Tick+=delegate{try{Tick();}catch(Exception){Off();}};}
+class It{public Image p;public Rectangle r,i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
+List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen,born;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick;public Action Bare;
+public DmBar(){t.Tick+=delegate{try{Tick();}catch(Exception){Off();}};}
 protected override CreateParams CreateParams{get{CreateParams q=base.CreateParams;q.ExStyle|=0x80000;return q;}}
 public bool Hot{get{return Visible&&!gone&&goal.Contains(Cursor.Position);}}
-public void Off(){t.Stop();over=down=-1;pos=to=0;tip.Hide(this);Hide();}
+public void Off(){t.Stop();over=down=-1;pos=to=0;Hide();}
 public void Away(){if(Visible)Glide(0);}
-void Glide(float v){if(to==v)return;from=pos;to=v;t0=w.ElapsedMilliseconds;if(v==0)tip.Hide(this);t.Interval=10;t.Start();}
+void Glide(float v){if(to==v)return;from=pos;to=v;t0=w.ElapsedMilliseconds;t.Interval=10;t.Start();}
 Rectangle Q(string[] q,int i){return new Rectangle(Z(int.Parse(q[i])),Z(int.Parse(q[i+1])),Z(int.Parse(q[i+2])),Z(int.Parse(q[i+3])));}
 public void Put(string s,int e,Rectangle a){foreach(It i in L)if(i.p!=null)i.p.Dispose();L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);
 k=(float)a.Width/int.Parse(o[0]);if(Math.Abs(k-1)<0.01f)k=1;goal=Q(o,1);goal.Offset(a.Location);pad=Z(int.Parse(o[5]));tile=Color.FromArgb(int.Parse(o[6]));back=Pic(o[7]);
-for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.n=q[0];n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;n.i=Q(q,7);n.p=Pic(q[11]);L.Add(n);}
+for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;n.i=Q(q,7);n.p=Pic(q[11]);L.Add(n);}
 over=down=-1;gone=false;seen=born=w.ElapsedMilliseconds;if(!Visible)pos=to=0;dirty=true;Build();Send();Up();Send();Glide(1);}
 void Build(){dirty=false;if(all==null||all.Size!=goal.Size){if(all!=null)all.Dispose();all=new Bitmap(goal.Width,goal.Height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);}
 using(Graphics g=Graphics.FromImage(all)){g.Clear(Color.Transparent);g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawImage(back,0,0,goal.Width,goal.Height);
@@ -85,7 +85,7 @@ for(int i=0;i<L.Count;i++){It e=L[i];float a=gone||i!=over?1:i==down?0.95f:e.z;i
 if(dirty){Build();go=true;}if(go)Send();if(!gone){if(Hot||n-born<1500&&Side(Cursor.Position)){seen=n;Glide(1);}else if(n-seen>380)Glide(0);}
 t.Interval=wake||pos!=to?10:50;if(wake)try{DwmFlush();}catch(Exception){}}
 int Find(Point p){p.Offset(src);if(!gone)for(int i=0;i<L.Count;i++)if(L[i].r.Contains(p))return i;return -1;}
-void Over(int i){if(i==over)return;over=i;down=-1;dirty=true;tip.SetToolTip(this,i<0?~~:L[i].n);t.Interval=10;}
+void Over(int i){if(i==over)return;over=i;down=-1;dirty=true;t.Interval=10;}
 protected override void OnMouseMove(MouseEventArgs v){Over(Find(v.Location));}
 protected override void OnMouseLeave(EventArgs v){Over(-1);}
 protected override void OnMouseDown(MouseEventArgs v){if(v.Button==MouseButtons.Left){down=Find(v.Location);t.Interval=10;}}
@@ -176,19 +176,19 @@ if(!Seen(h)&&(GetWindowLong(h,-20)&8)==0){SetWindowPos(h,new IntPtr(-1),0,0,0,0,
 if(!Front(h)){n++;Ask(h);}
 Quiet(h);return Front(h)?n:9;}
 [DllImport(~user32.dll~)]static extern bool SetProcessDPIAware();
-static DmBox box;static DmBar bar;static DmEdge rim;static volatile bool hold,again;static System.Threading.ManualResetEvent boxed=new System.Threading.ManualResetEvent(false);
+static DmBox box;static DmBar bar;static DmEdge rim,wall;static volatile bool hold,again;static System.Threading.ManualResetEvent boxed=new System.Threading.ManualResetEvent(false);
 delegate void Ev(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)]static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev p,uint q,uint t,uint f);
 static Ev fore;static long home;static int rising;
 static bool Desk(IntPtr h){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();return z==~Progman~||z==~WorkerW~;}
 static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(home!=0&&(Desk(h)||e==0x16&&h.ToInt64()==home)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
 static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home),f=GetForegroundWindow();if(t==IntPtr.Zero||!IsWindow(t)||!(Desk(f)||f==IntPtr.Zero||f==t&&IsIconic(t))||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
-static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side);};if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero){bar=r;rim=g;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
+static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};DmBar r=new DmBar();r.Pick=delegate(int i){Tell(~X~+i);};r.Bare=delegate{Tell(~X-1~);};DmEdge g=new DmEdge();g.Bar=r;g.Desk=Desk;g.Ask=delegate{Tell(~B~+g.Side);};DmEdge y=new DmEdge();y.Bar=r;y.Desk=Desk;y.Main=g;if(r.Handle!=IntPtr.Zero&&g.Handle!=IntPtr.Zero&&y.Handle!=IntPtr.Zero){bar=r;rim=g;wall=y;}if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
 static void Warm(){if(warm)return;warm=true;System.Threading.Thread t=new System.Threading.Thread(Stage);t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 static bool warm;
 static void Shut(){hold=false;DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(b.Off));}
 static bool Paint(string s){Warm();if(!boxed.WaitOne(4000)||box==null)return false;bool ok=false;box.Invoke(new MethodInvoker(delegate{try{if(hold)box.Put(s,Screen.FromHandle(GetForegroundWindow()).WorkingArea);ok=true;}catch(Exception){box.Off();}}));return ok;}
-static bool Strip(long v){if(v%10!=0)Warm();if(!warm)return true;if(!boxed.WaitOne(4000)||rim==null)return false;rim.BeginInvoke(new MethodInvoker(delegate{rim.Set(new IntPtr(v/10),(int)(v%10));}));return true;}
+static bool Strip(long v){if(v%10!=0)Warm();if(!warm)return true;if(!boxed.WaitOne(4000)||rim==null)return false;rim.BeginInvoke(new MethodInvoker(delegate{IntPtr h=new IntPtr(v/10);int e=(int)(v%10);rim.Set(h,e);wall.Set(h,e);}));return true;}
 static bool Lay(string s){if(rim==null)return false;bool ok=false;rim.Invoke(new MethodInvoker(delegate{try{if(rim.Side!=0)bar.Put(s,rim.Side,Screen.PrimaryScreen.Bounds);ok=true;}catch(Exception){bar.Off();}}));return ok;}
 static uint loop;static bool got;static System.Threading.AutoResetEvent done=new System.Threading.AutoResetEvent(false);
 static void Tell(string s){Console.Out.WriteLine(s);Console.Out.Flush();}
@@ -247,7 +247,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  /* when the desktop of Windows would come up, this window comes instead (S.deskup). Not in a game, not for a moment
     after this window made room for a program (pause), and not after "Minimize" until it is used again (rest) */
  let put='0',rest=0,pause=0,rim='0';
- const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+'1':'0';if(k!=rim){rim=k;tell('t',k)}};
+ const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+({top:2,left:3,right:4}[side()]||1):'0';if(k!=rim){rim=k;tell('t',k)}};
  function desk(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.deskup&&!Game.on&&!rest&&Date.now()>=pause?mine:'0';if(k==put)return;put=k;return tell('d',k)}
  function yield_(hand){if(hand)rest=2;else{pause=Date.now()+1e4;setTimeout(desk,10100)}return Promise.race([desk(),nap(500)])}
  const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(()=>{keys();desk();strip()},1000);

@@ -49,7 +49,7 @@ function Run($a){switch($a[1]){'get'{if($a[2] -notmatch '^\d+(\.\d+){1,2}$'){thr
   catch(e){going=false;show();toast(t('It could not restart by itself. Close it with Alt+F4 and open it again: the new version starts then.'),{title:t('Update'),stay:true,kind:'upd'})}}
  const text=()=>!EXE&&!state?t('Shows how the program updates. A browser always has the newest version.'):going?t('Restarting…'):state=='look'?t('Looking for a new version…'):state=='ready'?t('Version {n} is ready. It takes a few seconds.',{n:next}):state=='new'?t('You have the newest version.'):state=='net'?t('The update could not be reached. Check the internet connection.'):WHY[state]?t(WHY[state]):t('Looks for updates by itself, too.');
  const row=()=>`<p class="mute small">${esc(text())}</p><div>${state=='ready'?`<button class="p" data-act="updgo" ${going?'disabled':''}>${ic('restart')}${t('Update and restart')}</button>`:`<button data-act="updlook" ${busy?'disabled':''}>${ic('restart')}${t('Look for updates')}</button>`}</div>`;
- const bar=()=>state=='ready'?`<button class="ic upd" data-act="updgo" aria-label="${t('Update and restart')}" title="${t('Update and restart')}">${ic('restart')}</button>`:'';
+ const bar=()=>state=='ready'?`<button class="ic upd" data-act="updgo" aria-label="${t('Update and restart')}">${ic('restart')}</button>`:'';
  if(EXE){setTimeout(look,40000);setInterval(()=>Game.on||look(),12e5)}
  return{row,bar,look,script:()=>PSH_BASE+PS+PSH_LOOP,acts:{updlook:()=>look(true),updgo:()=>restart()},get state(){return state}}
 })();

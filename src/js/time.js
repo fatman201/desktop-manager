@@ -79,7 +79,7 @@ const Tmr=(()=>{
   for(const e of document.querySelectorAll('[data-tmr]')){const x=find_('tmr',e.dataset.tmr);if(x)e.style.strokeDashoffset=100-left(x)/x.ms*100}
   for(const e of document.querySelectorAll('[data-tma]')){const v=until(+e.dataset.tma);if(+e.dataset.tma>Date.now()&&e.textContent!=v)e.textContent=v}}
  const first=()=>S.tmr.filter(x=>x.end).sort((a,b)=>a.end-b.end)[0];
- const bar=()=>{const x=first();return x?`<button class="tmc" data-act="tmopen" data-v="t" aria-label="${esc(t('Timer')+': '+name(x))}" title="${esc(name(x))}">${ic('timer')}<b data-tml="${x.id}">${fmt(left(x))}</b></button>`:''};
+ const bar=()=>{const x=first();return x?`<button class="tmc" data-act="tmopen" data-v="t" aria-label="${esc(t('Timer')+': '+name(x))}">${ic('timer')}<b data-tml="${x.id}">${fmt(left(x))}</b></button>`:''};
 
  /* ================= stopwatch ================= */
  const swv=()=>S.sw.acc+(S.sw.at?Date.now()-S.sw.at:0),sfmt=ms=>{const c=Math.floor(ms/10),s=Math.floor(c/100),h=Math.floor(s/3600);return`${h?h+':'+two(Math.floor(s/60)%60):two(Math.floor(s/60))}:${two(s%60)}<small>,${two(c%100)}</small>`};

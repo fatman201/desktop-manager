@@ -3,14 +3,14 @@
    Edge: this taskbar over other programs (Windows app only).
 
    While another program is in front, the helper of js/running.js keeps a thin,
-   invisible strip over the edge where the taskbar of Windows hides, so that
-   one stays away. The mouse on the strip asks for
-   the taskbar (show); it gets pictures of #bar as it would look at that edge
+   invisible strip over the edge where this taskbar is set to be, and one over
+   the edge where the taskbar of Windows hides, so that one stays away.
+   The mouse on the first strip asks for the taskbar (show); it gets pictures of #bar as it would look at that edge
    (js/skin.js), slides them in, and tells which button was clicked (hit).
    Nothing of Windows is hidden or changed.
    ===================================================================== */
 const Edge=(()=>{
- const PAD=26,SIDE=['','bottom','top','left','right'];let keys=[],last=0,was=1;
+ const PAD=26,SIDE=['','bottom','top','left','right'];let keys=[],last=0;
  /* a copy of the taskbar at one side of the screen, taken apart: the bar itself, and each icon with its place */
  function parts(at){const b=$('bar').cloneNode(true),near=new Set(Running.groups().filter(g=>g.w.some(w=>w.id==Running.fg)).map(g=>g.key));
   b.querySelectorAll('[aria-pressed],.run button').forEach(e=>{if(e.dataset.act!='spot')e.setAttribute('aria-pressed',e.dataset.act=='ext'&&near.has(e.dataset.v))});b.style.removeProperty('--need');
@@ -21,7 +21,7 @@ const Edge=(()=>{
    /* where the wallpaper shows through: the bar, or in some styles each part of it */
    const holes=[],hole=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width&&(c.backdropFilter!='none'||!/rgba\(0, 0, 0, 0\)/.test(c.backgroundColor)))holes.push([r.left-R.left,r.top-R.top,r.width,r.height,['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=c['border'+k+'Radius'];return Math.min(r.width/2,r.height/2,parseFloat(v)*(/%/.test(v)?r.width/100:1)||0)})]);else if(e==b)[...b.children].forEach(hole)};hole(b);
    return{bar:Skin.read(b,skip),R,l,holes,tile:Skin.argb(getComputedStyle(b).getPropertyValue('--tile'))}},SIDE[at])}
- async function show(at=1,ahead){if(S.locked||Game.on||!ahead&&Date.now()-last<500)return;if(!ahead){last=Date.now();drawBar()}was=at;const W=screen.width,H=screen.height,k=Skin.k,p=parts(SIDE[at]?at:1),w=await Skin.behind(W,H),{R}=p;
+ async function show(at=1,ahead){if(S.locked||Game.on||!ahead&&Date.now()-last<500)return;if(!ahead){last=Date.now();drawBar()}const W=screen.width,H=screen.height,k=Skin.k,p=parts(SIDE[at]?at:1),w=await Skin.behind(W,H),{R}=p;
   const under=g=>{for(const[x,y,a,b,r]of p.holes){g.save();g.beginPath();g.roundRect(x+.5,y+.5,a-1,b-1,r);g.clip();g.drawImage(w.c,(R.left+x)*w.k,(R.top+y)*w.k,a*w.k,b*w.k,x,y,a,b);g.restore()}};
   const[base,...pics]=await Promise.all([Skin.draw(p.bar,k,PAD,under),...p.l.map(x=>x.m&&Skin.draw(x.m,k,14))]);if(ahead)return;keys=p.l;const q=v=>Math.round(v*k),X=v=>q(v-R.left+PAD),Y=v=>q(v-R.top+PAD);
   await Running.bar([q(W),q(R.left-PAD),q(R.top-PAD),base.w,base.h,q(PAD),p.tile,base.d],p.l.map((x,i)=>[x.n,X(x.r.left),Y(x.r.top),q(x.r.width),q(x.r.height),q(x.t),Math.round(x.z*1000),...(x.m?[X(x.m.x-14),Y(x.m.y-14),pics[i].w,pics[i].h,pics[i].d]:[0,0,0,0,''])]))}
@@ -31,5 +31,5 @@ const Edge=(()=>{
   onlyBg(false);closePanels();await Running.home();if(!x)return;if(x.a=='task')return win(x.v)&&focusWin(x.v,true);if(x.a=='spot'&&!$('sp').hidden)return;
   [...$('bar').querySelectorAll(`[data-act="${x.a}"]`)].find(e=>(e.dataset.v||'')==x.v)?.click()}
  /* another program came to the front: draw everything once, so it is there at once when asked for */
- window.addEventListener('blur',()=>setTimeout(()=>{if(S.edgebar&&Running.state=='on'&&!document.hasFocus())show(was,true).catch(()=>{})},700));
+ window.addEventListener('blur',()=>setTimeout(()=>{if(S.edgebar&&Running.state=='on'&&!document.hasFocus())show(Math.max(1,SIDE.indexOf(side())),true).catch(()=>{})},700));
  return{show,hit}})();
