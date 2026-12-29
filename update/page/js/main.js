@@ -2,8 +2,8 @@
 /* What clicks, drags and keys do, and how the page starts. */
 const upd=()=>{save();refresh()},ido=e=>e.closest('[data-id]')?.dataset.id;
 const calWin=()=>{const w=S.wins.find(w=>w.app=='cal');if(w)drawBody(w)};
-const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.acts,...Mixer.acts,...Game.acts,...Use.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
- open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
+const A={...CalActs,...PC.acts,...Bin.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.acts,...Mixer.acts,...Game.acts,...Use.acts,...Music.acts,...Yt.acts,...Widgets.acts,...Upd.acts,power(e){const r=e.getBoundingClientRect();menu(r.right-230,r.top-(WinApp.on?230:275),powerMenu())},progs:()=>Progs.read(true),
+ open:e=>openKey(e.dataset.v),start:()=>openStart(),find:()=>openStart(),center:()=>openCenter(),showdesk:()=>{closePanels();showDesk()},onlybg:()=>onlyBg(),lock:()=>lock(),unlock:()=>unlock(),forgot,hit:e=>hit(+e.dataset.n),
  task(e){const w=win(e.dataset.v);closePanels();if(w)w.min||active!=w.id?focusWin(w.id,true):minWin(w.id)},
  ext(e){const r=e.getBoundingClientRect();closePanels();Running.press(e.dataset.v,r)},runretry:()=>Running.retry(),runinfo:()=>copyInfo(Running.info()),
  mi(e){const it=mItems[+e.dataset.n];closeMenu(true);it?.f?.()},
@@ -79,7 +79,8 @@ function ctx(g,x,y){const q=s=>g.closest?.(s);let e;
  if(q('#bar .cla'))return[{n:t('Open Claude'),i:'ask',f:()=>openClaude()},{n:t('Hide from the taskbar'),i:'x',f:()=>{set('clbar',false);say(t('You can bring it back in Settings, under Desktop and taskbar.'),()=>set('clbar',true))}}];
  if(q('input,textarea'))return null;if(e=q('.yr'))return Yt.menuOf(e);if(e=q('.srw'))return Music.songMenu(e.firstElementChild);if(q('#sp'))return Music.panelMenu(x,y);if(e=q('[data-pane]'))return paneMenu(winOf(e));
  if(e=q('[data-wg]'))return Widgets.menuOf(e.dataset.wg);
- if(q('#bar'))return[{n:t('Show desktop'),i:'desk',f:showDesk},{n:t('Taskbar settings'),i:'tune',f:()=>openWin('settings',{cat:'desk'})}];
+ if(q('#only'))return[{n:t('Back to the desktop'),i:'desk',f:()=>onlyBg(false)}];
+ if(q('#bar'))return[{n:t('Show desktop'),i:'desk',f:showDesk},{n:t('Only the background'),i:'image',f:()=>onlyBg(true)},{n:t('Taskbar settings'),i:'tune',f:()=>openWin('settings',{cat:'desk'})}];
  if(q('#icons'))return deskMenu(x,y);return null}
 document.addEventListener('contextmenu',e=>{if($('dlg').open||S.locked)return;let{clientX:x,clientY:y}=e;if(!x&&!y&&e.target.getBoundingClientRect){const r=e.target.getBoundingClientRect();x=r.left+20;y=r.top+20}const m=ctx(e.target,x,y);if(m){e.preventDefault();drop(false);menu(x,y,m)}});
 
@@ -140,7 +141,7 @@ async function openClaude(){closePanels();const web=m=>{Launcher.web('https://cl
 /* Windows' own File Explorer, or one of its folders */
 async function openExplorer(p=''){closePanels();const n=t('File Explorer'),no=(m,a)=>toast(t(m),{title:n,kind:'say',ms:9000,acts:a?[{n:t('Permissions'),p:1,f:()=>WinApp.manage()}]:[]});if(!WinApp.on)return no('This opens only from the Windows app. A browser can’t open File Explorer.');
  try{await WinApp.explorer(p)}catch(e){e.code=='denied'?no('Opening File Explorer is not allowed yet.',1):no('Windows could not open File Explorer.')}}
-const K={claude:()=>openClaude(),full:fullKey,clip:()=>openWin('clip'),search:()=>openStart(),start:()=>openStart(),settings:()=>openWin('settings'),lock,desk:showDesk,next:nextWin,close:()=>active&&closeWin(active),max:()=>active&&maxWin(active),down:()=>{const w=win(active);if(w)w.st!='n'?setSt(w.id,'n'):minWin(w.id)},left:()=>active&&setSt(active,'l'),right:()=>active&&setSt(active,'r')};
+const K={claude:()=>openClaude(),full:fullKey,clip:()=>openWin('clip'),search:()=>openStart(),start:()=>openStart(),settings:()=>openWin('settings'),lock,desk:showDesk,only:()=>onlyBg(),next:nextWin,close:()=>active&&closeWin(active),max:()=>active&&maxWin(active),down:()=>{const w=win(active);if(w)w.st!='n'?setSt(w.id,'n'):minWin(w.id)},left:()=>active&&setSt(active,'l'),right:()=>active&&setSt(active,'r')};
 document.addEventListener('keydown',e=>{const g=e.target;if(!e.key)return;
  /* a lone Alt is not a use: js/running.js presses it when Windows refuses to bring a program forward */
  if(e.key!='Alt'&&!e.repeat)lastUse=Date.now();
@@ -149,6 +150,7 @@ document.addEventListener('keydown',e=>{const g=e.target;if(!e.key)return;
  const typing=g.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select');
  if(e.key=='F11'&&WinApp.on&&!RK){e.preventDefault();return e.repeat?0:fullKey()}
  if(S.locked)return;if(RK)return record(e);
+ if(onlyOn()&&(e.key=='Escape'||e.key=='Enter'||e.key==' ')){e.preventDefault();return e.repeat?0:onlyBg(false)}
  if($('dlg').open){if(e.key=='Enter'&&!e.isComposing&&g.matches('input:not([type=checkbox])')){e.preventDefault();A.ok()}return}
  if(!$('menu').hidden){const l=[...$('menu').querySelectorAll('button:not(:disabled)')],i=l.indexOf(document.activeElement);if(e.key=='Escape'){e.preventDefault();closeMenu(true)}else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();l[(i+(e.key=='ArrowDown'?1:-1)+l.length)%l.length]?.focus()}else if(e.key=='Tab')closeMenu(true);return}
  const c=combo(e),k=c&&Object.keys(S.keys).find(k=>S.keys[k]==c);if(k){e.preventDefault();if(!e.repeat||k=='next')K[k]();return}
@@ -166,7 +168,7 @@ document.addEventListener('keydown',e=>{const g=e.target;if(!e.key)return;
    let b=null,bd=1e9;for(const[x,q]of Object.entries(GRID.at)){const a=(q.c-p.c)*v[0]+(q.r-p.r)*v[1],o=Math.abs((q.c-p.c)*v[1]+(q.r-p.r)*v[0]);if(a>0&&a+o*3<bd){bd=a+o*3;b=x}}if(b)$('icons').querySelector(`[data-ic="${CSS.escape(b)}"]`)?.focus();return}
   if(key.startsWith('fs:')){if(e.key=='F2'){e.preventDefault();rename(key.slice(3))}if(e.key=='Delete')trash([key.slice(3)])}return}
  const w=win(active);if(!w||typing)return;
- if(w.app=='calc'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const m={Enter:'=','=':'=',Backspace:'B',Escape:'C',Delete:'C',',':'.','÷':'/','×':'*'}[e.key]||(/^[\d.+\-*/()%]$/.test(e.key)?e.key:'');if(m){e.preventDefault();ckey(m)}return}
+ if(w.app=='calc'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const m=ckeys(e.key);if(m){e.preventDefault();ckey(m)}return}
  if(w.app=='files'&&PC.is(w.a.dir))return PC.key(e,w);
  if(w.app=='files'&&w.a.dir!='@loc'){const s=[...(ts(w).sel||[])],d=w.a.dir||'root',ctrl=e.ctrlKey||e.metaKey,x=e.key.toLowerCase(),fo=g.closest?.('[data-fs]')?.dataset.fs,l=s.length?s:fo?[fo]:[];
   if(ctrl&&x=='a'){e.preventDefault();selAll(w)}else if(ctrl&&x=='v'&&d!='trash'){e.preventDefault();paste(d)}

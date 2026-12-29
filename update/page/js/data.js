@@ -34,7 +34,7 @@ const C={Navy:'#1a2750',Violet:'#3b2063',Teal:'#0f4a4a',Rose:'#5a1f3d',Amber:'#5
 /* The windows this desktop has. w/h: first size. one: only one can be open. */
 const W={
  tasks:{n:'Tasks',i:'check',w:640,h:600,one:1},cal:{n:'Calendar',i:'cal',w:900,h:620,one:1},notes:{n:'Notes',i:'note',w:820,h:560,one:1},files:{n:'Files',i:'folder',w:900,h:640},
- calc:{n:'Calculator',i:'calc',w:330,h:520,one:1},apps:{n:'Apps',i:'grid',w:680,h:520,one:1},links:{n:'Social and websites',i:'users',w:560,h:520,one:1},ws:{n:'Workspaces',i:'layers',w:680,h:560,one:1},
+ calc:{n:'Calculator',i:'calc',w:330,h:560,one:1,s:'tudományos számológép számolás szinusz gyök hatvány scientific calculator'},apps:{n:'Apps',i:'grid',w:680,h:520,one:1},links:{n:'Social and websites',i:'users',w:560,h:520,one:1},ws:{n:'Workspaces',i:'layers',w:680,h:560,one:1},
  settings:{n:'Settings',i:'tune',w:900,h:640,one:1},text:{n:'Text file',i:'text',w:620,h:480,hid:1},image:{n:'Picture',i:'image',w:720,h:540,hid:1},
  space:{n:'Storage',i:'pie',w:820,h:640,one:1,s:'helyfoglalás hely takarítás lemez letöltések rendezése disk space cleanup tidy downloads'},   /* js/space.js */
  time:{n:'Timer and alarm',i:'timer',w:600,h:600,one:1,s:'időzítő ébresztő stopper visszaszámláló óra timer alarm stopwatch countdown'},   /* js/time.js */
@@ -51,7 +51,7 @@ const SYS={explorer:{n:'File Explorer',i:'drive'},claude:{n:'Claude',i:'ask'},
  progs:{n:'Installed programs',i:'gear',x:'ms-settings:appsfeatures',w:'program eltávolítása uninstall telepített alkalmazások'},wu:{n:'Windows Update',i:'gear',x:'ms-settings:windowsupdate',w:'frissítés'}};
 const PLACES=[['shell:Downloads','Downloads','download'],['shell:Personal','Documents','text'],['shell:My Pictures','Pictures','image'],['shell:Desktop','Desktop','desk'],['shell:MyComputerFolder','This PC','drive']];
 const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'Downloads'},SYSI={root:'folder',desk:'desk',docs:'text',pics:'image',dl:'download'};
-const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C',clip:'Alt+V'};
+const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',only:'Alt+H',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C',clip:'Alt+V'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
  icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
@@ -90,7 +90,7 @@ function norm(o){
  const D=DEF();for(const k in D)N[k]=typeof D[k]=='boolean'?(k in o?!!o[k]:D[k]):OPT[k]?(OPT[k].includes(o[k])?o[k]:D[k]):D[k];
  N.col=Object.values(C).includes(o.col)?o.col:C.Navy;N.shape=SHAPES.includes(o.shape)?o.shape:'Waves';N.dim=clamp(num(o.dim,0),0,80);N.cksize=clamp(Math.round(num(o.cksize,100)),50,150);N.glass=clamp(Math.round(num(o.glass,50)),0,100);
  N.tmvol=clamp(Math.round(num(o.tmvol,70)),0,100);N.ytvol=clamp(Math.round(num(o.ytvol,70)),0,100);
- N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C'],['clip','Alt+Shift+V']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
+ N.boot=A('boot').map(String);N.keys={...KEYS};for(const k in KEYS)if(typeof o.keys?.[k]=='string'&&o.keys[k].length<40)N.keys[k]=o.keys[k];for(const[f,alt]of[['full','Ctrl+Alt+F'],['claude','Alt+Shift+C'],['clip','Alt+Shift+V'],['only','Alt+Shift+H']])if(Object.keys(KEYS).some(k=>k!=f&&N.keys[k]==N.keys[f]))N.keys[f]=alt;
  N.pin=/^[0-9a-f]{8}:[0-9a-f]{64}$/.test(o.pin)?o.pin:'';N.locked=!!o.locked;N.cur=str(o.cur,20);N.fview=o.fview=='list'?'list':'grid';N.fsort=['n','at','k'].includes(o.fsort)?o.fsort:'n';N.due=str(o.due,10);
  N.psort=/^-?(n|at|k|z)$/.test(o.psort)?o.psort:'n';N.phid=!!o.phid;N.tidyno=[...new Set(A('tidyno').filter(k=>/^(pic|vid|mus|doc|ins|zip)$/.test(k)))];
  N.ev=Ev.cleanAll(o.ev);N.calv=['m','w','d'].includes(o.calv)?o.calv:'m';N.rem=clamp(num(o.rem,0),0,Date.now());
