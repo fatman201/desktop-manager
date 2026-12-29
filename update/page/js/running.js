@@ -117,9 +117,9 @@ delegate void Ev(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)]static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev p,uint q,uint t,uint f);
 static Ev fore;static long home;static int rising;
 static bool Desk(IntPtr h){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();return z==~Progman~||z==~WorkerW~;}
-static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(home!=0&&Desk(h)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
-static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home);if(t==IntPtr.Zero||!IsWindow(t)||!Desk(GetForegroundWindow())||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
-static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
+static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(home!=0&&(Desk(h)||e==0x16&&h.ToInt64()==home)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
+static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home),f=GetForegroundWindow();if(t==IntPtr.Zero||!IsWindow(t)||!(Desk(f)||f==IntPtr.Zero||f==t&&IsIconic(t))||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
+static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
 static void Warm(){if(warm)return;warm=true;System.Threading.Thread t=new System.Threading.Thread(Stage);t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 static bool warm;
 static void Shut(){hold=false;DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(b.Off));}

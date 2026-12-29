@@ -7,7 +7,7 @@ const from = (a, b) => l.slice(l.findIndex(x => x.startsWith(a)), l.findIndex(x 
 const out = ['using System;using System.Text;using System.Windows.Forms;using System.Runtime.InteropServices;', 'public static class DmWin{',
   ...l.filter(x => /static extern .* (IsWindow|IsWindowVisible|IsIconic|GetClassNameW|GetWindowLong|GetWindow|GetForegroundWindow|SetForegroundWindow|ShowWindowAsync|keybd_event|SendInput|FlashWindowEx)\(/.test(x)),
   l.filter(x => /static extern bool SetWindowPos/.test(x))[0], ...from('static bool Front', '[DllImport(~user32.dll~)]static extern bool SetProcessDPIAware'), ...from('delegate void Ev', 'static void Stage'),
-  'public static void Start(){System.Threading.Thread t=new System.Threading.Thread(delegate(){fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);Application.Run();});t.IsBackground=true;t.Start();}',
+  'public static void Start(){System.Threading.Thread t=new System.Threading.Thread(delegate(){fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);SetWinEventHook(0x16,0x16,IntPtr.Zero,fore,0,0,0);Application.Run();});t.IsBackground=true;t.Start();}',
   'public static void Home(long v){home=v;}', 'public static string At(long v){IntPtr h=new IntPtr(v),f=GetForegroundWindow();return (f==h?~app~:Desk(f)?~desktop~:~other~)+(IsIconic(h)?~ minimized~:~~);}',
   'public static bool Min(long v){return IsIconic(new IntPtr(v));}', 'public static void Show(long v,int c){ShowWindowAsync(new IntPtr(v),c);}', '}'].join('\n');
 console.log(`$ErrorActionPreference='Stop'
