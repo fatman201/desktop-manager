@@ -1,8 +1,8 @@
 {
- "version": "5.32",
+ "version": "5.33",
  "shell": 1,
  "files": {
-  "css/desktop.css": "64c07f8e783d73dba24a39c7686ecee74941376979181d7336e69702f086b02b",
+  "css/desktop.css": "7eb7aa7ff02b6e18c061695509e15b58aae65dbac29ac322b1c5dca203f66e7d",
   "css/styles.css": "ce900c9cbf9bdddd85d5d12f96fc13377fa778f1eff216a4ca7bb9e055acbd45",
   "fonts/f0.woff2": "5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c",
   "fonts/f1.woff2": "2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa",
@@ -22,7 +22,7 @@
   "js/apps.js": "b3a2b260fb78baaceed4bde676e1c4efa04164fe91c628d4e35aa80c12010605",
   "js/bin.js": "20ba0a4e1be7f4a371c306d3bfc435b6cb939d78396cbbb41f882d72b874d957",
   "js/calc.js": "8fdfa1a79af26277215fdb343d08b74e702c8173b60eef17a63903ac55fcc75b",
-  "js/calendar.js": "716a2de831c1c45cd75fe46b6d52084b27989d18446b97987703b9f71dd7887c",
+  "js/calendar.js": "b59988030bee733aeec361e87033fccedc191968b73311bd3d3a95a365ea9fb9",
   "js/data.js": "c288a1b6963c2305f232177104392ef352d454d72d272f61ec6cf67473b69deb",
   "js/edge.js": "2aafe8fe95f0abc6abd0965cf405dcd80aa8ecfa72840be5c1f1ede304f36986",
   "js/events.js": "cb68a582c2d4f79b0699f71906c6c1139973781c1f80553d8f6d2acfa6c62601",
@@ -42,7 +42,7 @@
   "js/psh.js": "577ed47548819ee6e3399d3e06fa6049b042bfc2ceb71b6840f004afe339025b",
   "js/running.js": "8b147f49f9e865c642ee252b8df905f2504e665d90799b1183e0d330d1df1851",
   "js/search.js": "7a415f22445ef6168ed7e2d2f13b91690d9d4fbcbd55cb8fe5ddd78c5d1d9202",
-  "js/settings.js": "5e26083a0c053f0ed5550dd554d75234d1bfc9f242c9bb2bf92c2b14ccf30a2b",
+  "js/settings.js": "777e7c549871613afbb2fdee9506e13b5cf8ce284a6bfdf1330b03a4e656d21d",
   "js/shell.js": "dea983eb47f391d760e9085c5dde15addd6834387a6330a52400868cc4064306",
   "js/skin.js": "1a9d5a7db785aaa164ef2be60339c840f25f88a1b51c58f83deb5ecdd1d4d2f3",
   "js/space.js": "bc0b2bd9f09cc652cce98c0c2ad753d74b2b7f0e8e255f84645be7c122fe7cd9",
@@ -53,7 +53,7 @@
   "js/update.js": "4ed251938f589f33b76b546cb4aff324a224235d5ab3ae3f1e9c9761d19600da",
   "js/wall.js": "8a6519f42197fd85889f695b6411471bd20567c8b8c97f0a6512fbdb82c19b6d",
   "js/watch.js": "011a40fd7bfb675e02af6d7aa62dc3721e1122f9b43160e57412ce378309bf9f",
-  "js/widgets.js": "b3075e84eef29b15389392a0437bc9edf51267768a935dfdfb8d589fcd2c045d",
+  "js/widgets.js": "6d6f1671c0866d41bd73450644686aacee9a56b833ae990630f9561b0eae4efa",
   "js/windows-app.js": "3bf57f9adc76c42d1ea9ba59fc020a45b1308edc51e09f6d2c3e176ad2004c30",
   "js/youtube.js": "ade0e9f2afc4a6fe6ff232702b5516a961ea3c3770a64164543a54c935133288"
  }

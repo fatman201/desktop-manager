@@ -188,6 +188,8 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  function draw(){const n=narrow();ready();home(n);if(on('imp')&&el('imp'))dress(el('imp'),'imp');if(on('dat')&&el('dat'))el('dat').dataset.z=S.wgz.dat||'m';const was=[...block].join();block=new Set();if(n){for(const k in els_)els_[k].style.left=els_[k].style.top='';return was!=''}
   const L=loose();for(const k of PART)el(k)?.classList.toggle('mv',L);
   const[aw,ah]=area(),z={},M=mine();for(const k in M)z[k]=[M[k].offsetWidth,M[k].offsetHeight];if(!free_)arrange(z,aw,ah);const R=rects();for(const k in R)setAt(M[k],R[k][0],R[k][1]);
+  /* icons keep away from the clock too where the style puts it */
+  if(!L){const o=$('desk').getBoundingClientRect();for(const k of PART){const r=on(k)&&el(k)?.getBoundingClientRect();if(r?.width)R[k]=[r.left-o.left,r.top-o.top,r.width,r.height]}}
   const[cw,ch]=cell();for(const k in R)for(let c=Math.max(0,Math.floor((R[k][0]-8)/cw));8+c*cw<R[k][0]+R[k][2];c++)for(let r=Math.max(0,Math.floor((R[k][1]-8)/ch));8+r*ch<R[k][1]+R[k][3];r++)if(hit_([8+c*cw,8+r*ch,cw-8,ch-8],R[k],-10))block.add(c+','+r);
   return[...block].join()!=was}
  const keepAll=()=>{S.wgs=left_;for(const k in mine())if(!S.wgp[k]&&auto.get(k))S.wgp[k]=auto.get(k)};
@@ -199,7 +201,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   d.at=[clamp(x,0,aw-w),clamp(y,0,ah-h),w,h];setAt(d.e,d.at[0],d.at[1]);Glass.soon(true)}
  function place(k,r){keepAll();const[aw,ah]=area();S.wgp[k]=edge(r,aw,ah);free_=false;save();drawDesk()}
  const land=(d,ok)=>{if(ok&&d.at)place(d.w.k,d.at);else{free_=false;autoKey='';drawDesk()}};
- function nudge(k,dx,dy){if(PART.includes(k))loosen();const r=rects()[k],[aw,ah]=area();if(r)place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
+ function nudge(k,dx,dy){if(PART.includes(k))loosen();const r=rects()[k],[aw,ah]=area();if(!r)free_=false;else place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
  const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp,old=S.wgs;S.wgp={};S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>[...ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))})),'-',{n:t('Widget settings'),i:'tune',f:settings}];
  /* back to where the style puts them */
