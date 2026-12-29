@@ -216,7 +216,8 @@ if(a[0].Length==2&&a[0][0]==(char)107)return ~A~+a[2]+(Hot(a[0][1]-48)?~ 1~:~ 0~
 if(a[0]==~t~)return ~A~+a[2]+(Strip(v)?~ 1~:~ 0~);
 if(a[0]==~d~){home=v;if(v!=0)Warm();return ~A~+a[2]+~ 1~;}
 if(a[0]==~i~){DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(delegate{b.Go((int)v);}));return ~A~+a[2]+~ 1~;}
-if(ok&&a[0]==~f~)return ~A~+a[2]+~ 1 ~+Raise(h);
+if(a[0]==~g~&&(!ok||!IsWindowVisible(h)||IsIconic(h)))return ~A~+a[2]+~ 0~;
+if(ok&&(a[0]==~f~||a[0]==~g~))return ~A~+a[2]+~ 1 ~+Raise(h);
 else if(ok&&a[0]==~v~){Quiet(h);ok=Seen(h);}
 else if(ok&&a[0]==~q~)Quiet(h);
 else if(ok&&a[0]==~m~)ShowWindowAsync(h,6);
@@ -248,7 +249,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   if(line[0]!='W')return;if(state!='on'){state='on';setTimeout(()=>calm(refresh))}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
-  const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine)Switch.touch('x:'+f.id);if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
+  const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine){ahead=f.id;Switch.touch('x:'+f.id)}if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
   far();const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
  /* asks for the shortcut, or gives it back: not while locked or in a game */
  const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
@@ -289,11 +290,16 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  const nap=ms=>new Promise(r=>setTimeout(r,ms));
  async function front(id){const used=lastUse;closePanels();if(S.top&&WinApp.bare)await WinApp.aside();
   if(!await tell('f',id))return say(t('This window could not be opened. It may be closed already.'));
-  await nap(900);if(lastUse!=used)return;if(document.hasFocus()&&WinApp.bare&&!S.top){await tell('f',id);await nap(700);if(lastUse==used&&document.hasFocus()&&!document.hidden&&!await Running.seen(id)){await WinApp.away();await tell('f',id)}}
+  await nap(900);if(lastUse!=used)return;/* once more if Windows refused; a window that was minimized or put away since then stays so (g) */
+  const again=()=>tell(/^h/.test(id)?'f':'g',id);
+  if(document.hasFocus()&&WinApp.bare&&!S.top){if(!await again())return;await nap(700);if(lastUse==used&&document.hasFocus()&&!document.hidden&&!await Running.seen(id)&&await again()&&!await Running.seen(id)){await WinApp.away();await again()}}
   if(lastUse==used&&!/^h/.test(id))tell('q',id)}
  const act=async(c,id)=>{if(!await tell(c,id))say(t('Windows could not do this.'))};
- /* what a click and a right click on a button do */
- function press(key,r){const g=groups().find(g=>g.key==key);if(!g)return;g.w.length==1?front(g.w[0].id):choose(r,g)}
+ /* the click on a button takes the focus from the program: which one was in front just before it */
+ let ahead='',focusAt=0,was='';window.addEventListener('focus',()=>focusAt=Date.now());window.addEventListener('blur',()=>ahead='');
+ document.addEventListener('pointerdown',e=>{was=e.target.closest?.('#bar [data-act=ext]')&&(!document.hasFocus()||Date.now()-focusAt<400)?ahead:''},true);
+ /* what a click and a right click on a button do; the program in front goes away, as on the taskbar of Windows */
+ function press(key,r){const g=groups().find(g=>g.key==key),w=was;was='';if(!g)return;if(w&&g.w.length==1&&g.w[0].id==w)return act('m',w);g.w.length==1?front(g.w[0].id):choose(r,g)}
  /* the list of windows opens next to the taskbar, not over it */
  function choose(r,g){menu(r.left,r.top,g.w.map(w=>({n:w.title,i:g.i,f:()=>front(w.id)})));const b=$('bar').getBoundingClientRect(),m=$('menu'),z=m.getBoundingClientRect(),s=side(),c=(v,q)=>Math.max(8,Math.min(v,q-8));
   if(s=='bottom')m.style.top=c(b.top-z.height-8,innerHeight-z.height)+'px';else if(s=='top')m.style.top=b.bottom+8+'px';else m.style.left=c(s=='left'?b.right+8:b.left-z.width-8,innerWidth-z.width)+'px'}

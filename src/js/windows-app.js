@@ -264,7 +264,8 @@ const WinApp = (() => {
           const x = l.find(x => x.id == cur.id); if (!x) { cur = null; continue }
           const front = x.fg && !x.min;
           if (S.top) { if (!document.hidden) { await away(); await Running.raise(cur.id) } return mark('done') }
-          if (front) { if (tries) mark('in front'); tries = 0; continue }
+          if (front) { if (tries) mark('in front'); tries = 0; cur.up = true; continue }
+          if (cur.up && x.min) { mark('hidden'); cur = null; continue }   /* it was seen, and the person minimized it */
           if (!here && l.some(o => o.fg)) { if (!own.some(o => o.fg)) { mark('another in front'); Running.quiet(cur.id) } continue }   /* the person went on to another program */
           if (!tries) { await nap(400); if (over()) return hush(c, was); if (Running.raw().find(o => o.id == cur?.id)?.fg) continue }
           if (tries++ < 2) mark('raise ' + (await Running.raise(cur.id) ? 1 : 0));

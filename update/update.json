@@ -1,5 +1,5 @@
 {
- "version": "5.33",
+ "version": "5.34",
  "shell": 1,
  "files": {
   "css/desktop.css": "7eb7aa7ff02b6e18c061695509e15b58aae65dbac29ac322b1c5dca203f66e7d",
@@ -40,9 +40,9 @@
   "js/pc.js": "df051465620286b0c2f403a5f285f0ace77d145e83fc579106d5725243a7457a",
   "js/pics.js": "646cb49ea4a3daca775043f4d1577ca685fe594ef762f46cab38942cdc460ca6",
   "js/psh.js": "577ed47548819ee6e3399d3e06fa6049b042bfc2ceb71b6840f004afe339025b",
-  "js/running.js": "8b147f49f9e865c642ee252b8df905f2504e665d90799b1183e0d330d1df1851",
+  "js/running.js": "f616c5dd522bd3835d9f52121307d2dc474c76206c2c243f26f853ef6e687321",
   "js/search.js": "7a415f22445ef6168ed7e2d2f13b91690d9d4fbcbd55cb8fe5ddd78c5d1d9202",
-  "js/settings.js": "777e7c549871613afbb2fdee9506e13b5cf8ce284a6bfdf1330b03a4e656d21d",
+  "js/settings.js": "673d02120874adf2cb224c83c072a701f1b0d8fa62ca4c36966578af9594077f",
   "js/shell.js": "dea983eb47f391d760e9085c5dde15addd6834387a6330a52400868cc4064306",
   "js/skin.js": "1a9d5a7db785aaa164ef2be60339c840f25f88a1b51c58f83deb5ecdd1d4d2f3",
   "js/space.js": "bc0b2bd9f09cc652cce98c0c2ad753d74b2b7f0e8e255f84645be7c122fe7cd9",
@@ -54,7 +54,7 @@
   "js/wall.js": "8a6519f42197fd85889f695b6411471bd20567c8b8c97f0a6512fbdb82c19b6d",
   "js/watch.js": "011a40fd7bfb675e02af6d7aa62dc3721e1122f9b43160e57412ce378309bf9f",
   "js/widgets.js": "6d6f1671c0866d41bd73450644686aacee9a56b833ae990630f9561b0eae4efa",
-  "js/windows-app.js": "3bf57f9adc76c42d1ea9ba59fc020a45b1308edc51e09f6d2c3e176ad2004c30",
+  "js/windows-app.js": "3ac2189c0ed824f50b340613cd9aa23dffb14fd430cd81268a460d0e6b926f2f",
   "js/youtube.js": "ade0e9f2afc4a6fe6ff232702b5516a961ea3c3770a64164543a54c935133288"
  }
 }
