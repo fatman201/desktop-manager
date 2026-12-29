@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.28';
+const VERSION='5.29';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['game','Game mode','game'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',only:'Only the background',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -16,6 +16,7 @@ const SET=[
  {c:'look',n:'Accent color',w:'color szín kiemelőszín kék lila piros zöld narancs rózsaszín',h:()=>`<div class="accs">${Object.keys(ACC).map(k=>`<button data-act="setacc" data-v="${k}" aria-pressed="${k==S.acc}"><i style="background:${k=='auto'?'var(--auto)':`hsl(${ACC[k]} 85% 56%)`}"></i>${t(k=='auto'?ACC.auto:k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
  {c:'look',n:'Dim background',w:'sötétítés fényerő brightness',h:()=>`<input type="range" data-dim min="0" max="80" value="${S.dim}" aria-label="${t('Dim background')}">`},
  {c:'look',k:'size',n:'Text size',w:'font betű méret nagy kicsi',o:[[.9,'Small'],[1,'Normal'],[1.15,'Large'],[1.3,'Largest']]},
+ {c:'look',k:'own',n:'Programs keep their own sign',d:'Drawn from the real icon of each program, in the shape and colors of the style. Works only in the Windows app.',w:'ikon icon saját jel logó program alkalmazás'},
  {c:'look',k:'bub',n:'Bubble effect',d:'What the mouse points at grows a little, then goes back',w:'buborék nagyítás egér hover'},
  {c:'look',k:'motion',n:'Animations',d:'Flowing background and smooth transitions',w:'motion mozgás'},
  {c:'clock',n:'Preview',w:'óra előnézet',h:()=>`<div class="ckprev" style="background-image:${esc(wallImg())}"><div class="bigclock" data-clock="big">${bigClock()}</div></div>`},

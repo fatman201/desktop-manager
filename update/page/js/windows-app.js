@@ -347,7 +347,7 @@ const WinApp = (() => {
     async allow() { await d.permissions.request(['full-access']).catch(() => {}); await check() },
     async manage() { await d.permissions.manage().catch(() => {}); await check() },
     async openPlace(p) { const was = look(), used = lastUse; p = await expand(p.trim().replace(/^"(.*)"$/, '$1')); if (!await d.fs.exists(p)) throw err('missing'); await d.shell.openPath(p); bring(ANY, was, used) },
-    get busy() { return busy }, get trace() { return trace.join(', ') }, part, power, ping, names: a => known(a).s || [], async askNotes() { if (await notes() == 'prompt') await d.permissions.request(['notifications']).catch(() => {}) },
+    get busy() { return busy }, get trace() { return trace.join(', ') }, part, power, ping, names: a => known(a).s || [], exeOf: a => known(a).e || '', async askNotes() { if (await notes() == 'prompt') await d.permissions.request(['notifications']).catch(() => {}) },
     get mode() { return mode }, get bare() { return bare }, screen, claude, explorer, aside, away,
     async askFull() { await d.permissions.request(['full-access', 'overlay']).catch(() => {}); await check(); wish = ''; await screen(1) },
     /* the window was just rebuilt: startup programs are running already */

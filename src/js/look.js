@@ -14,9 +14,9 @@ const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hsl=([r,g,b])=>{r/=25
 const toRgb=(h,s,l)=>{s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]};
 const lum=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
 const apart=(a,b)=>((a-b+540)%360)-180;
-function iconColors(hues,main){const out={},css=(h,s,l)=>`hsl(${Math.round((h+360)%360)} ${Math.round(s)}% ${Math.round(l)}%)`,con=(a,b)=>{a=lum(a);b=lum(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},fit=(h,s,l,step,to,k)=>{while(l>8&&l<94&&con(toRgb((h+360)%360,s,l),to)<k)l+=step;return l};
+function iconColors(hues,main,only){const out={},css=(h,s,l)=>`hsl(${Math.round((h+360)%360)} ${Math.round(s)}% ${Math.round(l)}%)`,con=(a,b)=>{a=lum(a);b=lum(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},fit=(h,s,l,step,to,k)=>{while(l>8&&l<94&&con(toRgb((h+360)%360,s,l),to)<k)l+=step;return l};
  const near=(h,m)=>{const p=hues.reduce((x,y)=>Math.abs(apart(h,y))<Math.abs(apart(h,x))?y:x,main);return h+clamp(apart(p,h)*.3,-m,m)},W=[255,255,255];
- for(const n in HUES){const[h0,kind,s,g0]=HUES[n],h=near(h0,s<20?0:8),g=g0==null?h:near(g0,8);let c,G;
+ for(const n of only||Object.keys(HUES)){const[h_,kind,s,g0]=HUES[n],h0=h_??main,h=near(h0,s<20?0:8),g=g0==null?h:near(g0,8);let c,G;
   if(kind=='w'){const l=fit(h,s,s<20?52:62,-1,W,s<20?4.4:3.5);c=[h,s,l];G=[0,0,100]}
   else if(kind=='l'){c=[s<20?main:h,s<20?14:38,s<20?88:95];G=[g,s,fit(g,s,56,-1,toRgb(...c.map((v,i)=>i?v:(v+360)%360)),s<20?5:3.900)]}
   else if(kind=='d'){c=[h,s,h>35&&h<70?60:h>90&&h<180?63:71];G=[h,Math.min(s,70),fit(h,Math.min(s,70),28,-1,toRgb((h+360)%360,c[1],c[2]),5)]}
@@ -24,6 +24,8 @@ function iconColors(hues,main){const out={},css=(h,s,l)=>`hsl(${Math.round((h+36
   out['i-'+n]=css(...c);out['g-'+n]=css(...G);out['h-'+n]=s<20&&kind!='k'?(kind=='w'?css(h,46,50):css(g,6,82)):kind=='w'?css(...c):kind=='d'?css(h,s,50):css(g,Math.max(s,kind=='k'?80:s),52)}
  return out}
 
+/* the colors of one more icon, while the page is already painted */
+let iconArgs=null;const dyeOne=n=>{if(iconArgs)for(const[k,v]of Object.entries(iconColors(...iconArgs,[n])))root.style.setProperty('--'+k,v)};
 /* Glass is neutral; only the accent takes its hue from the wallpaper. */
 let bgKey='',hue_=220;   /* hue_: hue of the accent now */
 function paint(){WinApp.screen();const own=S.usePic&&pic;if(own)readPic();const p=Pics.now,l=isLight(),wn=Looks.wall(),w=WALLS[wn],h=S.acc!='auto'?ACC[S.acc]:own?picHue:w.h[l?0:1],x=(s,L,a=1)=>`hsla(${h},${s}%,${L}%,${a})`,onDark=p||!l||S.dim>35;hue_=h;
@@ -31,7 +33,7 @@ function paint(){WinApp.screen();const own=S.usePic&&pic;if(own)readPic();const 
  const V=l?{accent:safe(90,lo?17:40,240),deep:safe(88,lo?27:50),solid:'#f7f8fc',side:'#ffffff59',pane:'#ffffff4d',tile:x(40,25,.08),line:x(40,20,.13),rim:'#ffffffc7',shade:x(60,20,.22),glow:x(90,50,.3),mute:x(24,27),ink:x(35,10),warn:'#b3261e'}
  :{accent:x(100,82),deep:safe(82,lo?30:h>200?56:48),solid:'#1d1f2a',side:'#ffffff0a',pane:'#ffffff0a',tile:'#ffffff1c',line:'#ffffff1f',rim:'#ffffff3d',shade:'#0008',glow:x(100,65,.35),mute:'#c3c8db',ink:'#f7f8fd',warn:'#ffb4a8'};
  V.dink=onDark?'#fff':x(45,12);V.dsh=onDark?'0 1px 2px #0007,0 1px 12px #0005':'0 1px 10px #ffffffa6';V.fs=S.size;V.orb=V.deep;
- {const hs=own?picHues:[...new Set(w.dark.slice(2,5).map(c=>Math.round(hsl(rgbOf(c))[0])))],ic=iconColors(hs,own?picHue:w.h[l?0:1]);Object.assign(V,ic)}
+ {const hs=own?picHues:[...new Set(w.dark.slice(2,5).map(c=>Math.round(hsl(rgbOf(c))[0])))],ic=iconColors(...iconArgs=[hs,own?picHue:w.h[l?0:1]]);Object.assign(V,ic)}
  /* glass: the same colors as always, with the density set by the slider */
  const G=l?{card:p?[247,248,252,.878]:[249,250,255,.69],dock:[255,255,255,.451],pop:[248,249,253,.922]}:{card:p?[20,22,31,.859]:[22,24,36,.659],dock:[18,20,31,.651],pop:[26,28,39,.91]};
  V.ckc=S.ckc=='auto'?V.dink:S.ckc=='accent'?(onDark?x(100,78):x(85,34)):onDark?`hsl(${ACC[S.ckc]} 92% 74%)`:`hsl(${ACC[S.ckc]} 78% 36%)`;V.ckz=S.cksize/100;

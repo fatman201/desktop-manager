@@ -27,7 +27,10 @@ const seed=n=>{let h=2166136261;for(const c of fold(n))h=Math.imul(h^c.codePoint
 const tone=(k,name)=>{const own=new Set(['folder','check','cal','note','calc','tune','trash','grid','users','layers','drive','ask','gear','pulse','panel','pie']),id=a=>a.i+'|'+fold(a.n),me=k+'|'+fold(name);
  for(const a of S.apps||[]){let c=HUES[a.i]?a.i:'app';if(c=='app'||own.has(c)){let q=seed(a.n);for(let i=0;i<10&&own.has('a'+q);i++)q=(q+1)%10;c='a'+q}own.add(c);if(id(a)==me)return c}
  return k=='app'?'a'+seed(name):k};
-const orb=(n,x='',name='')=>{const k=HUES[n]?n:'app',c=name?tone(k,name):k;return`<span class="orb" data-t="${HUES[c][1]}" style="${orbVars(c)}">${k=='app'&&name?mono(name):glyph(n)}${x}</span>`};
+/* from: only for programs, where their real icon can be found (js/own.js) */
+const orb=(n,x='',name='',from=null)=>{const o=from!=null&&Own.sign(name,from);if(o)return`<span class="orb" data-t="${o[2]}" style="${orbVars(o[0])}">${o[1]}${x}</span>`;const k=HUES[n]?n:'app',c=name?tone(k,name):k;return`<span class="orb" data-t="${HUES[c][1]}" style="${orbVars(c)}">${k=='app'&&name?mono(name):glyph(n)}${x}</span>`};
+/* a website whose sign another one before it already has gets its letter */
+const linkSign=x=>S.links.find(l=>l.i==x.i)==x?x.i:'app';
 const guess=(n,d)=>[[/mail|outlook/i,'mail'],[/insta|photo|camera/i,'camera'],[/youtube|video|netflix|twitch/i,'play'],[/music|spotify|tiktok/i,'music'],[/facebook|linkedin/i,'users'],[/whatsapp|phone/i,'phone'],[/^x$|reddit|discord|chat|messenger/i,'chat'],[/game|steam/i,'game'],[/code|editor/i,'code'],[/browser|chrome|edge|firefox/i,'globe']].find(r=>r[0].test(n))?.[1]||d;
 const C={Navy:'#1a2750',Violet:'#3b2063',Teal:'#0f4a4a',Rose:'#5a1f3d',Amber:'#5c3510',Gray:'#2b2f3a'},HUE={Navy:230,Violet:266,Teal:176,Rose:336,Amber:30,Gray:220},SHAPES=['Waves','Circles','Triangles','Plain'];
 
@@ -55,7 +58,7 @@ const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Al
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
  icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
- ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,hot:'lt',deskup:true,edgebar:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
+ ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,hot:'lt',deskup:true,edgebar:true,own:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* what a saved look holds: js/looks.js */
 const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','ckdate','cktask','wid','wauto','wtm','wwx','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
 const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus','tim','scr'];
