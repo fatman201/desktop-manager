@@ -60,7 +60,7 @@ public class DmBar:DmPop{
 [DllImport(~gdi32.dll~)]static extern bool DeleteDC(IntPtr d);
 [DllImport(~dwmapi.dll~)]static extern int DwmFlush();
 class It{public int[] p;public int pw,ph;public Rectangle r;public RectangleF i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
-List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen,born;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick;public Action Bare;
+List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick;public Action Bare;
 public DmBar(){t.Tick+=delegate{try{Tick();}catch(Exception){Off();}};}
 protected override CreateParams CreateParams{get{CreateParams q=base.CreateParams;q.ExStyle|=0x80000;return q;}}
 public bool Hot{get{return Visible&&!gone&&goal.Contains(Cursor.Position);}}
@@ -71,7 +71,7 @@ Rectangle Q(string[] q,int i){return new Rectangle(Z(int.Parse(q[i])),Z(int.Pars
 public void Put(string s,int e,Rectangle a){L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);
 k=(float)a.Width/int.Parse(o[0]);if(Math.Abs(k-1)<0.01f)k=1;goal=Q(o,1);goal.Offset(a.Location);pad=Z(int.Parse(o[5]));tile=Color.FromArgb(int.Parse(o[6]));back=Pic(o[7]);
 for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;if(q[11].Length>0){n.i=new RectangleF(int.Parse(q[7])*k/2,int.Parse(q[8])*k/2,int.Parse(q[9])*k/2,int.Parse(q[10])*k/2);using(Image m=Pic(q[11]))using(Bitmap b=new Bitmap(m.Width,m.Height,PF)){using(Graphics g=Graphics.FromImage(b))g.DrawImage(m,new Rectangle(0,0,m.Width,m.Height));n.pw=m.Width;n.ph=m.Height;n.p=Raw(b,null);}}L.Add(n);}
-over=down=-1;gone=false;seen=born=w.ElapsedMilliseconds;if(!Visible)pos=to=0;dirty=true;Build();Send();Up();Send();Glide(1);}
+over=down=-1;gone=false;seen=w.ElapsedMilliseconds;if(!Visible)pos=to=0;dirty=true;Build();Send();Up();Send();Glide(1);}
 void Build(){dirty=false;if(all==null||all.Size!=goal.Size){if(all!=null)all.Dispose();all=new Bitmap(goal.Width,goal.Height,PF);}
 using(Graphics g=Graphics.FromImage(all)){g.Clear(Color.Transparent);g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawImage(back,0,0,goal.Width,goal.Height);
 for(int j=0;j<L.Count;j++){It e=L[j];float v=e.g,h=e.z>1?Math.Max(0,Math.Min(1,(v-1)/(e.z-1))):j==over?1:0;if(e.t>=0&&h>0)using(SolidBrush d=new SolidBrush(Color.FromArgb((int)(tile.A*h),tile)))using(GraphicsPath o=Soft(BigF(e.r,v),Math.Max(2,e.t*2*v)))g.FillPath(d,o);}}
@@ -92,7 +92,7 @@ static float Back(float q){q-=1;return 1+2.9f*q*q*q+1.9f*q*q;}
 void Tick(){long n=w.ElapsedMilliseconds;bool go=pos!=to,wake=go;if(go){float q=Math.Min(1,(n-t0)/(to==1?320f:300f)),x=1-q;pos=from+(to-from)*(to==1?1-x*x*x*x:q*q*(3-2*q));if(q==1)pos=to;}
 if(pos==0&&to==0){Off();return;}
 for(int i=0;i<L.Count;i++){It e=L[i];float a=gone||i!=over?1:i==down?0.95f:e.z;if(a!=e.b){e.a=e.g;e.b=a;e.w=n;}if(e.g!=e.b){float q=Math.Min(1,(n-e.w)/380f);e.g=q==1?e.b:e.a+(e.b-e.a)*Back(q);dirty=wake=true;}}
-if(dirty){Build();go=true;}if(go)Send();if(!gone){if(Hot||n-born<1500&&Side(Cursor.Position)){seen=n;Glide(1);}else if(n-seen>380)Glide(0);}
+if(dirty){Build();go=true;}if(go)Send();if(!gone){if(Hot||Side(Cursor.Position)){seen=n;Glide(1);}else if(n-seen>380)Glide(0);}
 t.Interval=wake||pos!=to?10:50;if(wake)try{DwmFlush();}catch(Exception){}}
 int Find(Point p){p.Offset(src);if(!gone)for(int i=0;i<L.Count;i++)if(L[i].r.Contains(p))return i;return -1;}
 void Over(int i){if(i==over)return;over=i;down=-1;dirty=true;t.Interval=10;}
