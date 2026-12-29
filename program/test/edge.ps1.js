@@ -7,11 +7,12 @@ const cut = (a, b) => l.slice(l.findIndex(x => x.startsWith(a)), l.findIndex(x =
 [DllImport(~user32.dll~)]static extern bool SetProcessDPIAware();
 [DllImport(~user32.dll~)]public static extern IntPtr GetForegroundWindow();
 [DllImport(~user32.dll~)]public static extern void mouse_event(uint f,int x,int y,int d,UIntPtr e);
+[DllImport(~user32.dll~)]static extern bool GetWindowRect(IntPtr h,out Rectangle r);
 public static DmBar bar;public static Form blue;public static string said=~~;
 public static void Start(){System.Threading.Thread t=new System.Threading.Thread(delegate(){SetProcessDPIAware();Rectangle s=Screen.PrimaryScreen.Bounds;blue=new Form();blue.Text=~DMTEST~;blue.FormBorderStyle=FormBorderStyle.None;blue.TopMost=true;blue.BackColor=Color.Blue;blue.StartPosition=FormStartPosition.Manual;blue.Bounds=new Rectangle(s.Right-300,s.Y+100,300,s.Height-200);blue.Show();
 bar=new DmBar();bar.Pick=delegate(int i){said+=~X~+i+~ ~;};bar.Bare=delegate{said+=~X-1 ~;};IntPtr a=bar.Handle;Application.Run();});t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 public static string Put(string s,int e){string r=~ok~;bar.Invoke(new MethodInvoker(delegate{try{bar.Put(s,e,Screen.PrimaryScreen.Bounds);}catch(Exception x){r=x.ToString();}}));return r;}
-public static string Watch(int ms){StringBuilder o=new StringBuilder();Stopwatch w=Stopwatch.StartNew();int last=-1;while(w.ElapsedMilliseconds<ms){int x=bar.Visible?bar.Width:0;if(x!=last){o.Append(w.ElapsedMilliseconds+~:~+x+~ ~);last=x;}System.Threading.Thread.Sleep(1);}return o.ToString().Trim();}
+public static string Watch(int ms){IntPtr h=IntPtr.Zero;bar.Invoke(new MethodInvoker(delegate{h=bar.Handle;}));Rectangle q;StringBuilder o=new StringBuilder();Stopwatch w=Stopwatch.StartNew();int last=-1;while(w.ElapsedMilliseconds<ms){int x=bar.Visible&&GetWindowRect(h,out q)?q.Width-q.X:0;if(x!=last){o.Append(w.ElapsedMilliseconds+~:~+x+~ ~);last=x;}System.Threading.Thread.Sleep(1);}return o.ToString().Trim();}
 public static void Click(){mouse_event(2,0,0,0,UIntPtr.Zero);System.Threading.Thread.Sleep(40);mouse_event(4,0,0,0,UIntPtr.Zero);}
 }`;
 console.log(`param([string]$Out='bar.png')
