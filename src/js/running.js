@@ -113,14 +113,14 @@ bool pk,hx;Rectangle near;int left;Timer t=new Timer();public Action Gone;
 public DmBox(){t.Interval=50;t.Tick+=delegate{if(In())left=0;else if(++left>6)Off();};}
 bool In(){Point p=Cursor.Position;return near.Contains(p)||Bounds.Contains(p);}
 static Rectangle Q(string[] o,int i,Point z){return new Rectangle(int.Parse(o[i])+z.X,int.Parse(o[i+1])+z.Y,int.Parse(o[i+2]),int.Parse(o[i+3]));}
-Rectangle Cross(It e){return new Rectangle(e.r.Right-Z(36),e.r.Y+Z(8),Z(26),Z(26));}
+Rectangle Cross(It e){return new Rectangle(e.r.Right-Z(34),e.r.Y+Z(8),Z(24),Z(24));}
 protected override void OnMouseMove(MouseEventArgs v){if(!pk)return;int n=-1;bool x=false;for(int i=0;i<L.Count;i++)if(L[i].r.Contains(v.Location)){n=i;x=Cross(L[i]).Contains(v.Location);}if(n!=at||x!=hx){at=n;hx=x;Invalidate();}}
 protected override void OnMouseLeave(EventArgs v){if(pk){at=-1;hx=false;Invalidate();}}
 protected override void OnMouseUp(MouseEventArgs v){if(!pk||v.Button!=MouseButtons.Left||at<0)return;if(hx)Kill(at);else Pick(at);}
 void Drop(){foreach(It i in L)if(i.t!=IntPtr.Zero){DwmUnregisterThumbnail(i.t);i.t=IntPtr.Zero;}}
 void Clean(){Drop();foreach(It i in L)foreach(Image m in new Image[]{i.p,i.q,i.s})if(m!=null)m.Dispose();L.Clear();if(back!=null)back.Dispose();back=null;}
 public void Off(){t.Stop();Drop();if(pk&&Visible)Gone();Hide();}
-public void Put(string s,Rectangle a){Clean();string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);at=int.Parse(o[0]);for(int i=0;i<4;i++)c[i]=i==3?Color.FromArgb(int.Parse(o[4])):Rgb(o[i+1]);turn=int.Parse(o[5]);back=Pic(o[6]);pk=o.Length>7;cw=pk?240:196;ch=pk?182:172;cp=pk?42:10;ct=pk?130:114;cu=pk?10:16;
+public void Put(string s,Rectangle a){Clean();string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);at=int.Parse(o[0]);for(int i=0;i<4;i++)c[i]=i==3?Color.FromArgb(int.Parse(o[4])):Rgb(o[i+1]);turn=int.Parse(o[5]);back=Pic(o[6]);pk=o.Length>7;cw=pk?212:196;ch=pk?160:172;cp=pk?38:10;ct=pk?112:114;cu=pk?10:16;
 for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It e=new It();e.h=new IntPtr(long.Parse(q[0]));e.p=Pic(q[1]);e.q=Pic(q[2]);e.s=Pic(q[3]);L.Add(e);}
 if(pk){k=int.Parse(o[7])/1000f;cols=int.Parse(o[8]);rows=99;top=left=0;hx=false;Point j=Screen.PrimaryScreen.Bounds.Location;IntPtr m=new IntPtr(long.Parse(o[9]));if(m!=IntPtr.Zero){j=Point.Empty;ClientToScreen(m,ref j);}near=Q(o,10,j);Bounds=Q(o,14,j);if(!In()){Off();if(!Visible)Gone();return;}Shape(Z(turn));Place();Up();Refresh();t.Start();return;}
 using(Graphics g=CreateGraphics())k=g.DpiX/96f;int n=L.Count,w=Z(196),h=Z(172),y=Z(10),u=Z(16);
@@ -141,7 +141,7 @@ using(SolidBrush t=new SolidBrush(c[3]))
 for(int i=0;i<L.Count;i++){It e=L[i];if(e.r.IsEmpty)continue;if(i==at){using(GraphicsPath o=Round(e.r,Z(36))){g.FillPath(t,o);using(Pen q=new Pen(c[2],Z(2)))g.DrawPath(q,o);}}
 Rectangle b=Inner(e.r);if(!e.pic){using(GraphicsPath o=Round(b,Z(24)))g.FillPath(t,o);if(e.p!=null)g.DrawImage(e.p,e.p.Width!=e.p.Height?b:new Rectangle(b.X+(b.Width-Z(84))/2,b.Y+(b.Height-Z(84))/2,Z(84),Z(84)));}
 Image m=i==at&&!pk?e.s:e.q;if(m!=null)g.DrawImage(m,new Rectangle(b.X,pk?e.r.Y+Z(8):b.Bottom+Z(9),b.Width,b.Width*m.Height/m.Width));
-if(pk){Rectangle x=Cross(e);bool z=i==at&&hx;if(z)using(SolidBrush d=new SolidBrush(Color.FromArgb(217,65,65)))using(GraphicsPath o=Round(x,Z(16)))g.FillPath(d,o);x.Inflate(-Z(8),-Z(8));using(Pen q=new Pen(z?Color.White:c[1],Z(1.6f))){g.DrawLine(q,x.X,x.Y,x.Right,x.Bottom);g.DrawLine(q,x.Right,x.Y,x.X,x.Bottom);}}}}
+if(pk){Rectangle x=Cross(e);bool z=i==at&&hx;if(z)using(SolidBrush d=new SolidBrush(Color.FromArgb(217,65,65)))using(GraphicsPath o=Round(x,Z(15)))g.FillPath(d,o);x.Inflate(-Z(8),-Z(8));using(Pen q=new Pen(z?Color.White:c[1],Z(1.6f))){g.DrawLine(q,x.X,x.Y,x.Right,x.Bottom);g.DrawLine(q,x.Right,x.Y,x.X,x.Bottom);}}}}
 protected override void OnMouseDown(MouseEventArgs v){if(!pk)for(int i=0;i<L.Count;i++)if(L[i].r.Contains(v.Location)&&Pick!=null){Pick(i);return;}}
 }
 public static class DmWin{

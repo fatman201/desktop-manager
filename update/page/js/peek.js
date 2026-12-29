@@ -11,7 +11,7 @@
    Over other programs (js/edge.js) the helper draws all of them.
    ===================================================================== */
 const Peek=(()=>{
- const CW=240,CH=182,GAP=10,PAD=10,REST=380;
+ const CW=212,CH=160,PW=192,PH=112,GAP=10,PAD=10,REST=380;
  /* now: {k: which button, l: its windows, r: its place, far: on the taskbar over other programs, drawn: by the helper} */
  let now=null,box=null,timer=0,off=0,muted='',turn=0,again=0,wait=()=>{};
  const id=(a,v)=>a+':'+v;
@@ -28,10 +28,10 @@ const Peek=(()=>{
  /* ---- drawn by this page ---- */
  function here(l,z){const e=make(l,z),old=box;box=e;document.body.append(e);e.querySelectorAll('.tswp').forEach((p,i)=>l[i].w&&Switch.small({...l[i],min:false},p));old?old.remove():anim(e,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],130)}
  /* ---- drawn by the helper: the same card, as pictures ---- */
- async function pic(w,k){const e=els.get(w.id);if(!e)return'';const hid=e.hidden;e.hidden=false;const c=document.createElement('canvas');c.width=220*k;c.height=130*k;const W=e.offsetWidth,H=e.offsetHeight,s=Math.min(220/W,130/H),old=e.style.cssText;let p;
+ async function pic(w,k){const e=els.get(w.id);if(!e)return'';const hid=e.hidden;e.hidden=false;const c=document.createElement('canvas');c.width=PW*k;c.height=PH*k;const W=e.offsetWidth,H=e.offsetHeight,s=Math.min(PW/W,PH/H),old=e.style.cssText;let p;
   try{e.style.scale='none';e.style.transform='none';e.style.transition='none';p=Skin.read(e)}finally{e.style.cssText=old;e.hidden=hid}
   if(!W)return'';
-  const d=await Skin.draw(p,k*s*1.5),i=new Image();i.src='data:image/png;base64,'+d.d;await i.decode();const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();x.roundRect((220-W*s)/2*k,(130-H*s)/2*k,W*s*k,H*s*k,6*k);x.clip();x.fillStyle=getComputedStyle(e).getPropertyValue('--solid');x.fillRect(0,0,c.width,c.height);x.drawImage(i,(220-W*s)/2*k,(130-H*s)/2*k,W*s*k,H*s*k);return c.toDataURL('image/png').split(',')[1]}
+  const d=await Skin.draw(p,k*s*1.5),i=new Image();i.src='data:image/png;base64,'+d.d;await i.decode();const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();x.roundRect((PW-W*s)/2*k,(PH-H*s)/2*k,W*s*k,H*s*k,6*k);x.clip();x.fillStyle=getComputedStyle(e).getPropertyValue('--solid');x.fillRect(0,0,c.width,c.height);x.drawImage(i,(PW-W*s)/2*k,(PH-H*s)/2*k,W*s*k,H*s*k);return c.toDataURL('image/png').split(',')[1]}
  async function sent(l,z,b,far,me){const k=Skin.k,VW=far?screen.width:innerWidth,VH=far?screen.height:innerHeight,q=v=>Math.round(v*k),e=make(l,z);
   const p=Skin.stage(e,()=>{const need=Glass.need('card',e,{left:z.x,top:z.y,right:z.x+z.w,bottom:z.y+z.h,width:z.w,height:z.h});if(need)e.style.setProperty('--need',need);const cs=getComputedStyle(e),v=x=>Skin.argb(cs.getPropertyValue(x));
    return{bg:cs.backgroundColor,turn:Math.round(2*parseFloat(cs.borderTopLeftRadius))||48,c:['--solid','--ink','--accent','--tile'].map(v),a:[...e.querySelectorAll('.pko')].map(o=>[Skin.read(o.querySelector('.tswp .orb')),Skin.read(o.querySelector('.pkh'),new Set(o.querySelectorAll('.pkx')))])}});
