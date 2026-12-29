@@ -27,8 +27,8 @@ $was=[Windows.Forms.Cursor]::Position
 [DmRun]::Start();Start-Sleep -Milliseconds 900;$s=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$y=[int]($s.Height/2)
 function Pic($w,$h,$f){$b=New-Object Drawing.Bitmap $w,$h;$g=[Drawing.Graphics]::FromImage($b);$g.SmoothingMode='AntiAlias';&$f $g;$g.Dispose();$m=New-Object IO.MemoryStream;$b.Save($m,[Drawing.Imaging.ImageFormat]::Png);[Convert]::ToBase64String($m.ToArray())}
 $back=Pic 116 400 {param($g);$q=New-Object Drawing.Drawing2D.GraphicsPath;$q.AddArc(26,26,64,64,180,180);$q.AddArc(26,310,64,64,0,180);$q.CloseFigure();$g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(128,200,0,0))),$q)}
-$icon=Pic 70 70 {param($g);$g.FillEllipse([Drawing.Brushes]::Gold,14,14,42,42)}
-$u=[string][char]31;$X=$s.Width-102;$data=(($s.Width,$X,($y-200),116,400,26,0x40FFFFFF,$back -join $u),('One',26,60,64,54,-1,1130,23,52,70,70,$icon -join $u),('Two',36,140,44,44,22,1130,23,127,70,70,$icon -join $u)) -join [char]30
+$icon=Pic 140 140 {param($g);$g.FillEllipse([Drawing.Brushes]::Gold,28,28,84,84)}
+$u=[string][char]31;$X=$s.Width-102;$data=(($s.Width,$X,($y-200),116,400,26,0x40FFFFFF,$back -join $u),('One',26,60,64,54,-1,1130,46,104,140,140,$icon -join $u),('Two',36,140,44,44,22,1130,46,254,140,140,$icon -join $u)) -join [char]30
 $bx=$X+58;$by=$y-200+87;[Windows.Forms.Cursor]::Position=New-Object Drawing.Point $bx,($y+60);$fg=[DmRun]::GetForegroundWindow()
 $r.put=[DmRun]::Put($data,4);$r.slideIn=[DmRun]::Watch(600);$r.sameFront=[DmRun]::GetForegroundWindow() -eq $fg;$r.bounds=[string][DmRun]::bar.Bounds
 function Shot($n){$i=New-Object Drawing.Bitmap 102,400;[Drawing.Graphics]::FromImage($i).CopyFromScreen((New-Object Drawing.Point $X,($y-200)),[Drawing.Point]::Empty,$i.Size);if($n){$i.Save($n)};$i}

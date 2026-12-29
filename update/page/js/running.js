@@ -55,7 +55,7 @@ public class DmBar:DmPop{
 [DllImport(~gdi32.dll~)]static extern bool DeleteObject(IntPtr o);
 [DllImport(~gdi32.dll~)]static extern bool DeleteDC(IntPtr d);
 [DllImport(~dwmapi.dll~)]static extern int DwmFlush();
-class It{public Image p;public Rectangle r,i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
+class It{public int[] p;public int pw,ph;public Rectangle r;public RectangleF i;public int t;public float z,g=1,a=1,b=1;public long w=-999;}
 List<It> L=new List<It>();Image back;Bitmap all;Color tile;int over=-1,down=-1,edge,pad;Point src;Rectangle goal,scr;float pos,from,to;long t0,seen,born;bool gone,dirty;Stopwatch w=Stopwatch.StartNew();Timer t=new Timer();public Action<int> Pick;public Action Bare;
 public DmBar(){t.Tick+=delegate{try{Tick();}catch(Exception){Off();}};}
 protected override CreateParams CreateParams{get{CreateParams q=base.CreateParams;q.ExStyle|=0x80000;return q;}}
@@ -64,16 +64,22 @@ public void Off(){t.Stop();over=down=-1;pos=to=0;Hide();}
 public void Away(){if(Visible)Glide(0);}
 void Glide(float v){if(to==v)return;from=pos;to=v;t0=w.ElapsedMilliseconds;t.Interval=10;t.Start();}
 Rectangle Q(string[] q,int i){return new Rectangle(Z(int.Parse(q[i])),Z(int.Parse(q[i+1])),Z(int.Parse(q[i+2])),Z(int.Parse(q[i+3])));}
-public void Put(string s,int e,Rectangle a){foreach(It i in L)if(i.p!=null)i.p.Dispose();L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);
+public void Put(string s,int e,Rectangle a){L.Clear();if(back!=null)back.Dispose();edge=e;scr=a;string[] f=s.Split((char)30);string[] o=f[0].Split((char)31);
 k=(float)a.Width/int.Parse(o[0]);if(Math.Abs(k-1)<0.01f)k=1;goal=Q(o,1);goal.Offset(a.Location);pad=Z(int.Parse(o[5]));tile=Color.FromArgb(int.Parse(o[6]));back=Pic(o[7]);
-for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;n.i=Q(q,7);n.p=Pic(q[11]);L.Add(n);}
+for(int i=1;i<f.Length;i++){string[] q=f[i].Split((char)31);It n=new It();n.r=Q(q,1);n.t=Z(int.Parse(q[5]));n.z=int.Parse(q[6])/1000f;if(q[11].Length>0){n.i=new RectangleF(int.Parse(q[7])*k/2,int.Parse(q[8])*k/2,int.Parse(q[9])*k/2,int.Parse(q[10])*k/2);using(Image m=Pic(q[11]))using(Bitmap b=new Bitmap(m.Width,m.Height,PF)){using(Graphics g=Graphics.FromImage(b))g.DrawImage(m,new Rectangle(0,0,m.Width,m.Height));n.pw=m.Width;n.ph=m.Height;n.p=Raw(b,null);}}L.Add(n);}
 over=down=-1;gone=false;seen=born=w.ElapsedMilliseconds;if(!Visible)pos=to=0;dirty=true;Build();Send();Up();Send();Glide(1);}
-void Build(){dirty=false;if(all==null||all.Size!=goal.Size){if(all!=null)all.Dispose();all=new Bitmap(goal.Width,goal.Height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);}
+void Build(){dirty=false;if(all==null||all.Size!=goal.Size){if(all!=null)all.Dispose();all=new Bitmap(goal.Width,goal.Height,PF);}
 using(Graphics g=Graphics.FromImage(all)){g.Clear(Color.Transparent);g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawImage(back,0,0,goal.Width,goal.Height);
-for(int j=0;j<L.Count;j++){It e=L[j];float v=e.g,h=e.z>1?Math.Max(0,Math.Min(1,(v-1)/(e.z-1))):j==over?1:0;if(e.t>=0&&h>0)using(SolidBrush d=new SolidBrush(Color.FromArgb((int)(tile.A*h),tile)))using(GraphicsPath o=Round(Big(e.r,e.r,v),Math.Max(2,(int)(e.t*2*v))))g.FillPath(d,o);
-if(e.p==null)continue;if(v==1&&k==1)g.DrawImage(e.p,new Rectangle(e.i.Location,e.p.Size));else g.DrawImage(e.p,BigF(e.i,v));}}}
-static Rectangle Big(Rectangle r,Rectangle c,float v){return Rectangle.Round(BigF(r,v));}
-static RectangleF BigF(Rectangle r,float v){return new RectangleF(r.X-r.Width*(v-1)/2,r.Y-r.Height*(v-1)/2,r.Width*v,r.Height*v);}
+for(int j=0;j<L.Count;j++){It e=L[j];float v=e.g,h=e.z>1?Math.Max(0,Math.Min(1,(v-1)/(e.z-1))):j==over?1:0;if(e.t>=0&&h>0)using(SolidBrush d=new SolidBrush(Color.FromArgb((int)(tile.A*h),tile)))using(GraphicsPath o=Soft(BigF(e.r,v),Math.Max(2,e.t*2*v)))g.FillPath(d,o);}}
+int[] u=Raw(all,null);foreach(It e in L)if(e.p!=null)Lay(u,e);Raw(all,u);}
+const System.Drawing.Imaging.PixelFormat PF=System.Drawing.Imaging.PixelFormat.Format32bppPArgb;
+static int[] Raw(Bitmap b,int[] u){bool w=u!=null;if(!w)u=new int[b.Width*b.Height];System.Drawing.Imaging.BitmapData d=b.LockBits(new Rectangle(0,0,b.Width,b.Height),w?System.Drawing.Imaging.ImageLockMode.WriteOnly:System.Drawing.Imaging.ImageLockMode.ReadOnly,PF);try{if(w)Marshal.Copy(u,0,d.Scan0,u.Length);else Marshal.Copy(d.Scan0,u,0,u.Length);}finally{b.UnlockBits(d);}return u;}
+void Lay(int[] u,It e){RectangleF r=BigF(e.i,e.g);int W=all.Width,H=all.Height,w=e.pw,h=e.ph,x1=Math.Min(W,(int)Math.Ceiling(r.Right)),y1=Math.Min(H,(int)Math.Ceiling(r.Bottom)),x0=Math.Max(0,(int)r.X);
+for(int y=Math.Max(0,(int)r.Y);y<y1;y++){float b=(y+0.5f-r.Y)*h/r.Height-0.5f;int m=(int)Math.Floor(b);b-=m;for(int x=x0;x<x1;x++){float a=(x+0.5f-r.X)*w/r.Width-0.5f;int l=(int)Math.Floor(a);a-=l;float A=0,R=0,G=0,B=0;
+for(int c=0;c<4;c++){int X=l+(c&1),Y=m+(c>>1);if(X<0||Y<0||X>=w||Y>=h)continue;int p=e.p[Y*w+X];if(p==0)continue;float f=((c&1)==0?1-a:a)*(c<2?1-b:b);A+=f*(p>>24&255);R+=f*(p>>16&255);G+=f*(p>>8&255);B+=f*(p&255);}
+if(A<0.5f)continue;int o=u[y*W+x];float q=1-A/255;u[y*W+x]=(int)(A+q*(o>>24&255)+0.5f)<<24|(int)(R+q*(o>>16&255)+0.5f)<<16|(int)(G+q*(o>>8&255)+0.5f)<<8|(int)(B+q*(o&255)+0.5f);}}}
+static GraphicsPath Soft(RectangleF r,float d){GraphicsPath g=new GraphicsPath();g.AddArc(r.X,r.Y,d,d,180,90);g.AddArc(r.Right-d,r.Y,d,d,270,90);g.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);g.AddArc(r.X,r.Bottom-d,d,d,90,90);g.CloseFigure();return g;}
+static RectangleF BigF(RectangleF r,float v){return new RectangleF(r.X-r.Width*(v-1)/2,r.Y-r.Height*(v-1)/2,r.Width*v,r.Height*v);}
 void Send(){int full=edge==1?scr.Bottom-goal.Y:edge==2?goal.Bottom-scr.Y:edge==3?goal.Right-scr.X:scr.Right-goal.X,d=(int)Math.Round((1-pos)*full);Rectangle r=goal;if(edge==1)r.Y+=d;else if(edge==2)r.Y-=d;else if(edge==3)r.X-=d;else r.X+=d;
 Rectangle v=Rectangle.Intersect(r,scr);if(v.Width<1||v.Height<1)v=new Rectangle(edge==4?scr.Right-1:scr.X,edge==1?scr.Bottom-1:scr.Y,1,1);src=new Point(v.X-r.X,v.Y-r.Y);if(src.X<0||src.Y<0||src.X>=goal.Width||src.Y>=goal.Height)src=Point.Empty;
 IntPtr c=CreateCompatibleDC(IntPtr.Zero),b=all.GetHbitmap(Color.FromArgb(0)),was=SelectObject(c,b);try{Point p=v.Location;Size z=v.Size;int m=0x01FF0000;UpdateLayeredWindow(Handle,IntPtr.Zero,ref p,ref z,c,ref src,0,ref m,2);}finally{SelectObject(c,was);DeleteObject(b);DeleteDC(c);}}

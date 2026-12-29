@@ -38,10 +38,12 @@ const Skin=(()=>{
  const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
  /* one picture: p from read(), k pixels for each unit of the page, pad room for shadows, back(x) draws below it */
  async function draw(p,k,pad=0,back=null,key='',type='image/png'){const w=Math.ceil((p.w+2*pad)*k),h=Math.ceil((p.h+2*pad)*k),s=document.createElementNS(NS,'svg'),f=document.createElementNS(NS,'foreignObject'),d=document.createElement('div');
-  s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w/k} ${h/k}`);f.setAttribute('width','100%');f.setAttribute('height','100%');d.setAttribute('style',`position:absolute;left:${pad}px;top:${pad}px;width:${p.w}px;height:${p.h}px;opacity:${p.o}`);d.append(...p.boxes.map(b=>b.cloneNode(true)));f.append(d);s.append(f);
-  const x=new XMLSerializer().serializeToString(s),id=x+JSON.stringify(p.text)+key;if(made.has(id))return made.get(id);
+  s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w/k} ${h/k}`);f.setAttribute('width','100%');f.setAttribute('height','100%');d.setAttribute('style',`position:absolute;left:${pad}px;top:${pad}px;width:${p.w}px;height:${p.h}px`);d.append(...p.boxes.map(b=>b.cloneNode(true)));f.append(d);s.append(f);
+  const x=new XMLSerializer().serializeToString(s),id=x+JSON.stringify(p.text)+p.o+key;if(made.has(id))return made.get(id);
   const job=(async()=>{const i=p.boxes.length?await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)):null,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.save();g.scale(k,k);g.translate(pad,pad);back?.(g);g.restore();if(i)g.drawImage(i,0,0,w,h);
-   g.scale(k,k);g.translate(pad,pad);for(const l of p.text){g.font=l.font;g.letterSpacing=l.sp+'px';g.fillStyle=l.color;g.globalAlpha=l.op*p.o;let s=l.s;if(l.max)while(s.length>1&&g.measureText(s).width>l.max+.5)s=s.replace(/\s*.…?$/u,'…');const m=g.measureText(s),a=m.fontBoundingBoxAscent,b=m.fontBoundingBoxDescent;g.fillText(s,l.x+(s.length==1?(l.w-m.width)/2:0),l.y+(l.h-a-b)/2+a)}
+   g.scale(k,k);g.translate(pad,pad);for(const l of p.text){g.font=l.font;g.letterSpacing=l.sp+'px';g.fillStyle=l.color;g.globalAlpha=l.op;let s=l.s;if(l.max)while(s.length>1&&g.measureText(s).width>l.max+.5)s=s.replace(/\s*.…?$/u,'…');const m=g.measureText(s),a=m.fontBoundingBoxAscent,b=m.fontBoundingBoxDescent;g.fillText(s,l.x+(s.length==1?(l.w-m.width)/2:0),l.y+(l.h-a-b)/2+a)}
+   /* a faded part fades as a whole */
+   if(p.o<1){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.fillStyle=`rgb(0 0 0/${p.o})`;g.fillRect(0,0,w,h)}
    return{w,h,d:c.toDataURL(type,.9).split(',')[1]}})();
   if(made.size>240)made.clear();made.set(id,job);job.catch(()=>made.delete(id));return job}
  /* ---- the wallpaper as seen through the glass, small, for the whole screen ---- */
