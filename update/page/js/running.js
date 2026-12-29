@@ -43,13 +43,13 @@ public class DmEdge:DmPop{
 public bool Seen(){Rectangle r;if(!GetWindowRect(own,out r))return false;int n=0,d;using(Graphics g=CreateGraphics())d=(int)(44*g.DpiX/96);int w=r.Width-r.X,t=r.Height-r.Y;for(int i=0;i<9;i++){float q=0.3f+i*0.05f;Point p=edge==1?new Point(r.X+(int)(w*q),r.Height-d):edge==2?new Point(r.X+(int)(w*q),r.Y+d):edge==3?new Point(r.X+d,r.Y+(int)(t*q)):new Point(r.Width-d,r.Y+(int)(t*q));if(GetAncestor(WindowFromPoint(p),2)==own)n++;}return n>4;}
 public void Again(){if(near==0&&edge!=0)Look();}
 static int Tray(Rectangle s){Rectangle r;IntPtr h=FindWindowW(~Shell_TrayWnd~,null);if(h==IntPtr.Zero||!GetWindowRect(h,out r))return 1;int w=r.Width-r.X,t=r.Height-r.Y;return w>=t?(r.Y+r.Height>s.Y+s.Bottom?1:2):(r.X+r.Width>s.X+s.Right?4:3);}
-public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;public DmEdge Main;int edge;IntPtr own;Timer t=new Timer();int near;
-public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(Main==null&&near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=70;t.Stop();t.Start();}};}
+public Func<IntPtr,bool> Desk;public Action Ask;public DmBar Bar;public DmEdge Main;int edge;IntPtr own;Timer t=new Timer();int near;bool done;
+public DmEdge(){Opacity=0.01;BackColor=Color.Black;t.Tick+=delegate{Look();};MouseMove+=delegate{if(Main==null&&near==0&&!Bar.Visible&&MouseButtons==MouseButtons.None){near=1;t.Interval=25;t.Stop();t.Start();}};}
 public void Set(IntPtr o,int e){own=o;edge=e;near=0;if(e==0){t.Stop();Hide();Bar.Off();}else{t.Interval=400;t.Start();Look();}}
 static bool Full(IntPtr f,Rectangle s){Rectangle r;return !IsZoomed(f)&&GetWindowRect(f,out r)&&r.X<=s.X&&r.Y<=s.Y&&r.Width>=s.Right&&r.Height>=s.Bottom;}
 void Look(){try{if(near==1){near=2;t.Interval=400;if(Visible&&!Bar.Visible&&Bounds.Contains(Cursor.Position)&&MouseButtons==MouseButtons.None)Ask();return;}near=0;
 IntPtr f=GetForegroundWindow();if(f==IntPtr.Zero&&edge!=0)return;Rectangle s=Screen.PrimaryScreen.Bounds;if(Main!=null&&edge!=0)edge=Tray(s);bool on=edge!=0&&(Main==null||edge!=Main.edge)&&IsWindow(own)&&f!=own&&f!=IntPtr.Zero&&!Desk(f)&&!Full(f,s);if(!on){if(Visible)Hide();if(Bar.Visible&&!Bar.Hot)Bar.Away();return;}
-Rectangle r=edge==1?new Rectangle(s.X,s.Bottom-3,s.Width,3):edge==2?new Rectangle(s.X,s.Y,s.Width,3):edge==3?new Rectangle(s.X,s.Y,3,s.Height):new Rectangle(s.Right-3,s.Y,3,s.Height);if(Bounds!=r)Bounds=r;Up();}catch(Exception){}}
+Rectangle r=edge==1?new Rectangle(s.X,s.Bottom-3,s.Width,3):edge==2?new Rectangle(s.X,s.Y,s.Width,3):edge==3?new Rectangle(s.X,s.Y,3,s.Height):new Rectangle(s.Right-3,s.Y,3,s.Height);if(Bounds!=r)Bounds=r;Up();if(Main==null){if(!Bounds.Contains(Cursor.Position))done=false;else if(Bar.Visible)done=true;else if(MouseButtons==MouseButtons.None&&(!done||Seen()))Ask();}}catch(Exception){}}
 public int Side{get{return edge;}}
 }
 public class DmBar:DmPop{
@@ -249,7 +249,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
   const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine)Switch.touch('x:'+f.id);if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
-  const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
+  far();const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
  /* asks for the shortcut, or gives it back: not while locked or in a game */
  const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
  async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||Game.on?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
@@ -257,13 +257,15 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  /* when the desktop of Windows would come up, this window comes instead (S.deskup). Not in a game, not for a moment
     after this window made room for a program (pause), and not after "Minimize" until it is used again (rest) */
  let put='0',rest=0,pause=0,rim='0';
- const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+({top:2,left:3,right:4}[side()]||1):'0';if(k!=rim){rim=k;tell('t',k)}};
+ const strip=()=>{if(!proc||way!=1||state!='on'||!mine)return;const k=S.edgebar&&!S.locked&&!Game.on?mine+({top:2,left:3,right:4}[side()]||1):'0';if(k!=rim){rim=k;tell('t',k)}far()};
+ /* while another program is in front only the helper brings the taskbar up, never the mouse itself: two of them would come */
+ const far=()=>{const f=rim!='0'&&!document.hasFocus()&&list.find(w=>w.fg);$('os').classList.toggle('far',!!f&&f.id!=mine)};window.addEventListener('focus',()=>$('os').classList.remove('far'));
  function desk(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.deskup&&!Game.on&&!rest&&Date.now()>=pause?mine:'0';if(k==put)return;put=k;return tell('d',k)}
  function yield_(hand){if(hand)rest=2;else{pause=Date.now()+1e4;setTimeout(desk,10100)}return Promise.race([desk(),nap(500)])}
  const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(()=>{keys();desk();strip()},1000);
  let known=null,added='',raised='';const draw=()=>{drawBar();drawStart(true);if(added){$('bar').querySelector(`.run [data-v="${CSS.escape(added)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});added=''}},show=()=>calm(draw);
  function groups(){const m=new Map();for(const w of list)if(w.id!=mine){const x=dress(w);m.has(x.key)?m.get(x.key).w.push(x):m.set(x.key,{key:x.key,n:x.n,i:x.i,w:[x]})}return[...m.values()]}
- function kill(){const p=proc;proc=null;hot='0|';put=rim='0';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
+ function kill(){$('os').classList.remove('far');const p=proc;proc=null;hot='0|';put=rim='0';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
  function stop(){kill();list=[];sig='';if(state!='fail')state='off'}
  /* called when the setting or the permission changes */
  function sync(desk,perm){d=desk||d;const on=!!d&&S.runbar&&perm=='granted';if(!on){if(proc||list.length){stop();show()}return}if(!proc&&state!='fail'&&!later)start()}
