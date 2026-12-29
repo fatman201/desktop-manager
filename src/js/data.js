@@ -57,10 +57,10 @@ const SYSD={root:'My files',desk:'Desktop',docs:'Documents',pics:'Pictures',dl:'
 const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Alt+M',only:'Alt+H',next:'Alt+Q',close:'Alt+W',max:'Alt+Shift+ArrowUp',down:'Alt+Shift+ArrowDown',left:'Alt+Shift+ArrowLeft',right:'Alt+Shift+ArrowRight',full:'Alt+Enter',claude:'Alt+C',clip:'Alt+V'};
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
- icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,ckdate:true,cktask:true,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wid:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
+ icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wgclk:true,wgdat:true,wgimp:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
  ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,hot:'lt',deskup:true,edgebar:true,own:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* what a saved look holds: js/looks.js */
-const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','ckdate','cktask','wid','wauto','wtm','wwx','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
+const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','wauto','wtm','wwx','wgclk','wgdat','wgimp','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
 const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus','tim','scr'];
 /* the letters of the clock: name, font, whether the digits need their usual width */
 const CKF={auto:['As the style',''],modern:['Modern','Inter'],round:['Rounded','Nunito'],soft:['Soft','Outfit'],tall:['Tall','Oswald'],classic:['Classic','Playfair Display'],mono:['Typewriter','JetBrains Mono'],digital:['Digital','Orbitron'],hand:['Handwritten','Pacifico']};
@@ -70,8 +70,10 @@ const OPT={style:Object.keys(STYLES),wall:Object.keys(WALLS),acc:Object.keys(ACC
 /* the city of the weather widget: a name, what it belongs to, and its place on the map */
 const cityOf=c=>{const n=String(c?.n??'').trim().slice(0,80),la=c?.la,lo=c?.lo;return n&&typeof la=='number'&&typeof lo=='number'&&Math.abs(la)<=90&&Math.abs(lo)<=180?{n,a:String(c.a??'').slice(0,120),la:+la.toFixed(2),lo:+lo.toFixed(2)}:null};
 /* Accepts what any earlier version (or a backup file) saved and returns clean data. */
+/* until 5.31 one switch showed the clock, the date and the important tasks together */
+function split_(o){if('wid' in o&&!('wgclk' in o)){const on=o.wid!==false;o={...o,wgclk:on,wgdat:on&&o.ckdate!==false,wgimp:on&&o.cktask!==false}}return o}
 function norm(o){
- o=o&&typeof o=='object'?o:{};const first=o.v!==3;
+ o=o&&typeof o=='object'?split_(o):{};const first=o.v!==3;
  const A=k=>Array.isArray(o[k])?o[k].filter(x=>x!=null):[],str=(s,n=500)=>String(s??'').slice(0,n),okId=s=>typeof s=='string'&&/^[a-z0-9]{1,20}$/.test(s),icon=(i,n,d)=>PICK.includes(i)?i:guess(n,d);
  const ids=()=>{const seen=new Set();return x=>{let i=okId(x.id)&&!seen.has(x.id)?x.id:uid();seen.add(i);return i}},num=(v,d)=>Number.isFinite(Number(v))&&v!==null&&v!==''?Number(v):d;
  const N={v:3};let id=ids();
@@ -108,8 +110,8 @@ function norm(o){
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};
  const ST=['n','max','l','r','tl','tr','bl','br'],geo=(x,a)=>({x:num(x.x,60),y:num(x.y,40),w:Math.max(280,num(x.w,W[a].w)),h:Math.max(200,num(x.h,W[a].h)),st:ST.includes(x.st)?x.st:'n'});
  /* widgets: distance from the left (r: right) and the top (b: bottom) edge of the desktop */
- N.wgp={};N.wgz={};N.wgt={};for(const k of WGS){if(/^[sl]$/.test(o.wgz?.[k]))N.wgz[k]=o.wgz[k];if(o.wgt?.[k]=='accent'||o.wgt?.[k]!='auto'&&Object.hasOwn(ACC,o.wgt?.[k]))N.wgt[k]=o.wgt[k];const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wgs=!!o.wgs;N.wcity=cityOf(o.wcity);{const pick=(d,v)=>Object.fromEntries(Object.keys(d).map(k=>[k,OPT.wall.includes(v?.[k])?v[k]:d[k]]));N.wtm=pick(WTM,o.wtm);N.wwx=pick(WWX,o.wwx)}if(N.wauto!='off')N.usePic=false;N.wgn=str(o.wgn,20);
- id=ids();N.looks=A('looks').filter(x=>x.s&&typeof x.s=='object').slice(0,24).map(x=>{const l=LOOK.filter(k=>k in x.s),q=norm({v:3,...Object.fromEntries(l.map(k=>[k,x.s[k]]))});return{id:id(x),n:str(x.n,40)||'?',s:Object.fromEntries(l.map(k=>[k,q[k]]))}});
+ N.wgp={};N.wgz={};N.wgt={};for(const k of['clk','dat','imp',...WGS]){if(/^[sl]$/.test(o.wgz?.[k]))N.wgz[k]=o.wgz[k];if(o.wgt?.[k]=='accent'||o.wgt?.[k]!='auto'&&Object.hasOwn(ACC,o.wgt?.[k]))N.wgt[k]=o.wgt[k];const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wgs=!!o.wgs;N.wcity=cityOf(o.wcity);{const pick=(d,v)=>Object.fromEntries(Object.keys(d).map(k=>[k,OPT.wall.includes(v?.[k])?v[k]:d[k]]));N.wtm=pick(WTM,o.wtm);N.wwx=pick(WWX,o.wwx)}if(N.wauto!='off')N.usePic=false;N.wgn=str(o.wgn,20);
+ id=ids();N.looks=A('looks').filter(x=>x.s&&typeof x.s=='object').slice(0,24).map(x=>({...x,s:split_(x.s)})).map(x=>{const l=LOOK.filter(k=>k in x.s),q=norm({v:3,...Object.fromEntries(l.map(k=>[k,x.s[k]]))});return{id:id(x),n:str(x.n,40)||'?',s:Object.fromEntries(l.map(k=>[k,q[k]]))}});
  N.geo={};for(const[a,v]of Object.entries(o.geo||{}))if(W[a]&&v)N.geo[a]=geo(v,a);
  id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
  id=ids();N.log=A('log').slice(0,50).map(x=>({id:id(x),k:str(x.k,300),p:x.p&&typeof x.p=='object'?x.p:{},go:str(x.go,40),at:num(x.at,Date.now()),read:!!x.read}));

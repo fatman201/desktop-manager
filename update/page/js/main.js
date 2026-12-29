@@ -90,13 +90,14 @@ document.addEventListener('pointerdown',e=>{const g=e.target;if(!g.closest)retur
 
  if(!g.closest('#menu'))closeMenu();if(!g.closest('.panel,#bar,#toasts,#menu,dialog'))closePanels();
  const we=g.closest('.win');if(we){if(active!=we.dataset.win)focusWin(we.dataset.win)}else if(g.closest('#icons,#wgs')&&active){active=null;S.wins.forEach(place);drawBar()}
- if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],[data-sz],[data-clp],[data-alm],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
+ if(e.button)return;clearTimeout(press);if(touch&&g.closest('[data-ic],[data-fs],[data-pc],[data-sz],[data-clp],[data-alm],#icons,#wgs,[data-pane],[data-key],.hit')&&!g.closest('.card:not(.wg,[data-wg]),textarea')){const{clientX:x,clientY:y}=e;press=setTimeout(()=>{const m=ctx(g,x,y);if(m){drop(false);skip=true;menu(x,y,m);setTimeout(()=>skip=false,700)}},550)}
  const o={x:e.clientX,y:e.clientY,on:false},rz=g.closest('[data-rz]'),tb=g.closest('[data-tb]');let i;
  if(rz&&!narrow()){const w=winOf(rz),[x,y,a,b]=rect(w);D={...o,k:'rz',d:rz.dataset.rz,w,r:[x,y,a,b]}}
  else if(tb&&!g.closest('button')&&!narrow()){const w=winOf(tb);D={...o,k:'win',w,r:rect(w),was:{x:w.x,y:w.y}}}
  else if((i=g.closest('[data-ic]'))&&!narrow())D={...o,k:'ico',e:i,key:i.dataset.ic};
  else if((i=g.closest('[data-fs]'))&&!touch){const s=ts(winOf(i)).sel;D={...o,k:'ico',e:i,key:'fs:'+i.dataset.fs,ids:s?.has(i.dataset.fs)?[...s]:[i.dataset.fs]}}
  else if((i=g.closest('[data-pc]'))&&!touch){const s=ts(winOf(i)).sel;D={...o,k:'ico',e:i,key:'pc:'+i.dataset.pc,pc:s?.has(i.dataset.pc)?[...s]:[i.dataset.pc]}}
+ else if((i=g.closest('#start .hit,#start [data-key]'))&&!touch&&!narrow()){const h=i.dataset.n!=null?hits[+i.dataset.n]:{key:i.dataset.key};if(h&&(h.p||h.key&&!h.line&&info(h.key)))D={...o,k:'ico',e:i,key:h.key||'x:',out:h}}
  else if((i=g.closest('.view [data-ev]'))&&!(touch&&narrow()))D={...o,k:'ev',e:i,key:i.dataset.ev,rs:!!g.closest('.evr')};
  else if((i=g.closest('[data-wg]'))&&!narrow()&&!S.wglock&&!g.closest('textarea'))D={...o,k:'wdg',e:i};
  else if(i=g.closest('[data-grip]')){const it=i.closest('[data-id]');D={...o,k:'row',it,box:it.parentNode}}
@@ -105,7 +106,7 @@ document.addEventListener('pointermove',e=>{if(down&&!e.buttons&&e.pointerType==
  if(!D.on){if(Math.hypot(dx,dy)<6)return;D.on=true;clearTimeout(press);document.body.classList.add('drag-'+D.k);if(/^(win|rz|wdg)$/.test(D.k))Glass.watch();if(D.k=='wdg')D.w=Widgets.lift(D.e.dataset.wg);getSelection()?.removeAllRanges();
   if(D.k=='win'&&D.w.st!='n'){const[x,,a]=D.r,f=(D.x-x)/a,p=$('desk').getBoundingClientRect();D.w.st='n';const nw=Math.min(D.w.w,p.width);D.r=[D.x-p.left-nw*f,D.r[1],nw,D.w.h];drawTitle(D.w)}
   if(D.k=='rz'){const w=D.w;[w.x,w.y,w.w,w.h]=D.r;w.st='n';drawTitle(w)}
-  if(D.k=='ico'){const r=D.e.getBoundingClientRect(),c=D.e.cloneNode(true);c.id='ghost';c.removeAttribute('data-ic');c.removeAttribute('data-fs');c.removeAttribute('data-pc');c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;$('os').append(c);D.g=c;const n=(D.ids||D.pc)?.length;if(n>1)c.insertAdjacentHTML('beforeend',`<b class="cnt">${n}</b>`)}
+  if(D.out)D.g=outGhost(D.out,D.x,D.y);else if(D.k=='ico'){const r=D.e.getBoundingClientRect(),c=D.e.cloneNode(true);c.id='ghost';c.removeAttribute('data-ic');c.removeAttribute('data-fs');c.removeAttribute('data-pc');c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;$('os').append(c);D.g=c;const n=(D.ids||D.pc)?.length;if(n>1)c.insertAdjacentHTML('beforeend',`<b class="cnt">${n}</b>`)}
   if(D.k=='row')D.it.classList.add('drag')}
  if(D.k=='win'){const w=D.w;w.x=Math.round(D.r[0]+dx);w.y=Math.round(D.r[1]+dy);place(w);D.s=snapAt(e.clientX,e.clientY);const s=$('snap');s.classList.toggle('on',!!D.s);if(D.s){const[x,y,a,b]=rect({st:D.s});Object.assign(s.style,{left:x+6+'px',top:y+6+'px',width:a-12+'px',height:b-12+'px'})}}
  else if(D.k=='rz'){const w=D.w,[x,y,a,b]=D.r,[aw,ah]=area(),d=D.d;if(d.includes('e'))w.w=clamp(a+dx,280,aw-x);if(d.includes('s'))w.h=clamp(b+dy,200,ah-y);if(d.includes('w')){const n=clamp(x+dx,0,x+a-280);w.w=x+a-n;w.x=n}if(d.includes('n')){const n=clamp(y+dy,0,y+b-200);w.h=y+b-n;w.y=n}place(w)}
@@ -113,14 +114,19 @@ document.addEventListener('pointermove',e=>{if(down&&!e.buttons&&e.pointerType==
  else if(D.k=='wdg')Widgets.move(D,dx,dy);
  else if(D.k=='ev')evDrag(D,e);
  else if(D.k=='row'){const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]');if(o&&o!=D.it&&o.parentNode==D.box){const k=[...D.box.children];k.indexOf(D.it)<k.indexOf(o)?o.after(D.it):o.before(D.it)}}});
-const target=e=>{const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');return z&&z!=D.e?z:z==D.e&&D.key.startsWith('fs:')&&D.e.dataset.fs?null:$('icons').contains(z)?$('icons'):null};
+/* a program taken out of the Start menu: the menu goes away, the windows let the desktop be seen through them */
+function outGhost(h,x,y){const i=h.p?{n:h.p.n,i:h.i}:info(h.key),[w,q]=cell().map(v=>v-8),c=document.createElement('div');closePanels();document.body.classList.add('drag-out');c.className='dico b';c.id='ghost';c.style.cssText=`position:fixed;left:${x-w/2}px;top:${y-q/2}px;width:${w}px;height:${q}px`;
+ c.innerHTML=`${orb(i.i,'',i.n,h.p?h.p.x||'':from_(i))}<span class="lb">${esc(i.n)}</span>`;$('os').append(c);return c}
+/* returns nothing: the program stands on the desktop afterwards, where it was let go */
+function takeOut(h,e){if(h.p)return dropIcon(addProg(h.p,true),e.clientX,e.clientY);const k=h.key,on=onDesk(k);if(!on)S.desk.push(k);dropIcon(k,e.clientX,e.clientY);if(!on){refresh();say(t('“{n}” is on the desktop',{n:info(k).n}),()=>{if(onDesk(k))toggleDesk(k)})}}
+const target=e=>{if(D.out){const z=document.elementFromPoint(e.clientX,e.clientY);return z&&$('desk').contains(z)?$('icons'):null}const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');return z&&z!=D.e?z:z==D.e&&D.key.startsWith('fs:')&&D.e.dataset.fs?null:$('icons').contains(z)?$('icons'):null};
 function drop(e){clearTimeout(press);const d=D;D=null;if(!d?.on)return;document.body.classList.remove('drag-'+d.k);skip=true;setTimeout(()=>skip=false,40);
  if(d.k=='win'){$('snap').classList.remove('on');if(e&&d.s){Object.assign(d.w,d.was);setSt(d.w.id,d.s)}else save()}
  else if(d.k=='rz'){save();if(d.w.app=='cal')drawBody(d.w)}
  else if(d.k=='wdg')Widgets.land(d,!!e);
  else if(d.k=='ev')evDrop(d,!!e);
  else if(d.k=='row'){d.it.classList.remove('drag');commit(d.box)}
- else if(d.k=='ico'){d.g.remove();d.z?.classList.remove('over');const to=e&&d.z?.dataset.drop;if(!to)return;
+ else if(d.k=='ico'){d.g.remove();d.z?.classList.remove('over');document.body.classList.remove('drag-out');if(d.out)return e&&d.z?takeOut(d.out,e):undefined;const to=e&&d.z?.dataset.drop;if(!to)return;
   if(d.pc){if(PC.is(to))return PC.drop(to,d.pc,e.ctrlKey);if(to=='desk'&&d.z.id=='icons'){const k='pc:'+d.pc[0];if(!onDesk(k))toggleDesk(k);return dropIcon(k,e.clientX,e.clientY)}return say(t('Files of the computer can’t be moved here.'))}
   if(PC.is(to))return d.e.dataset.ic&&d.z.closest('.win')?undefined:say(t('To take this out to the computer, use Save to computer.'));
   const ids=d.ids||(d.key.startsWith('fs:')?[d.key.slice(3)]:null),fromDesk=!!d.e.dataset.ic;

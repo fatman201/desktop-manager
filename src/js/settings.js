@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.31';
+const VERSION='5.32';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['game','Game mode','game'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',only:'Only the background',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -26,15 +26,16 @@ const SET=[
  {c:'clock',n:'Clock color',w:'óra szín',h:()=>`<div class="accs">${OPT.ckc.map(k=>`<button data-act="seg" data-k="ckc" data-v="${k}" aria-pressed="${k==S.ckc}"><i style="background:${k=='auto'?'var(--dink)':k=='accent'?'var(--accent)':`hsl(${ACC[k]} 85% 66%)`}"></i>${t(k=='auto'?'As the style':k=='accent'?'Accent color':k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>`},
  {c:'clock',k:'cke',n:'Effect',w:'óra stílus hatás ragyogás neon',o:[['auto','As the style'],['plain','Plain'],['fade','Fading'],['glow','Glowing']]},
  {c:'clock',k:'ckl',n:'Hours and minutes',w:'óra elrendezés egymás alatt',o:[['auto','As the style'],['line','Side by side'],['stack','One above the other']]},
- {c:'clock',k:'ckp',n:'Clock position',w:'óra helye fent lent középen',o:[['auto','As the style'],['top','Top'],['mid','Middle'],['low','Bottom']]},
+ {c:'clock',k:'ckp',n:'Clock position',d:'You can also drag the clock, the date and the important tasks anywhere on the desktop.',w:'óra helye fent lent középen',o:[['auto','As the style'],['top','Top'],['mid','Middle'],['low','Bottom']]},
  {c:'clock',k:'cksec',n:'Show seconds',w:'óra másodperc'},
- {c:'clock',k:'ckdate',n:'Show the date',w:'óra dátum nap'},
- {c:'clock',k:'cktask',n:'Show important tasks',d:'The card under the clock',w:'óra feladat kártya'},
  {c:'desk',n:'Full screen',d:'Without a title bar, over the Windows taskbar',w:'teljes képernyő fullscreen kilépés tálca keret windows taskbar',h:()=>fullRow()},
  {c:'desk',k:'deskup',n:'This desktop instead of the Windows one',d:'When the desktop of Windows would come up, for example with Win+D, this app comes up instead. To reach the Windows desktop, choose Minimize in the Start menu. Works only in the Windows app.',w:'windows asztal win d háttér minimalizálás'},
  {c:'desk',k:'edgebar',n:'This taskbar over other programs',d:'While another program is in front, move the mouse to the side of the screen where this taskbar is set to be, and it comes up. The hidden Windows taskbar stays away. Not over full-screen videos and games. Works only in the Windows app.',w:'tálca windows egér széle taskbar'},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
  {c:'desk',k:'dbl',n:'Open icons with a double click',d:'When off, one click opens them',w:'dupla kattintás egér mouse'},
+ {c:'wid',k:'wgclk',n:'Clock',d:'The large clock on the desktop',w:'óra widget'},
+ {c:'wid',k:'wgdat',n:'Date',d:'The day of the week, the month and the day',w:'dátum nap óra widget'},
+ {c:'wid',k:'wgimp',n:'Important tasks',d:'Tasks that are high priority or due within three days',w:'fontos feladat teendő widget'},
  {c:'wid',k:'wgwx',n:'Weather',d:'Now, today and the next five days',w:'időjárás hőmérséklet eső widget'},
  {c:'wid',k:'wgwxl',n:'Weather under the clock',d:'One short line below the large clock',w:'időjárás óra widget'},
  {c:'wid',n:'City',d:'The weather comes from Open-Meteo. Only the city is sent there.',w:'város hely időjárás',h:()=>Widgets.cityRow()},
@@ -47,7 +48,6 @@ const SET=[
  {c:'wid',n:'Size and color',d:'Of all widgets, or only of the one you choose here',w:'widget méret nagyság szín kicsi nagy',h:()=>Widgets.lookRow()},
  {c:'wid',k:'wglock',n:'Lock the widgets in place',d:'They can’t be moved by accident',w:'rögzítés zárolás widget'},
  {c:'wid',n:'Arrange widgets',d:'Drag a widget to move it. This button puts all of them back in order.',w:'elrendezés hely widget',h:()=>`<div><button data-act="wgtidy">${ic('grid')}${t('Arrange widgets')}</button></div>`},
- {c:'desk',k:'wid',n:'Clock and important tasks',d:'The large clock on the desktop',w:'widget óra feladat'},
  {c:'desk',k:'side',n:'Taskbar position',d:'On a narrow screen it is always at the bottom',w:'tálca helye oldal',o:[['bottom','Bottom'],['top','Top'],['left','Left'],['right','Right']]},
  {c:'desk',n:'Open programs on the taskbar',d:'Windows of your programs, next to the windows of this desktop',w:'futó megnyitott programok alkalmazások ablakok tálca running apps',h:()=>runRow()},
  {c:'desk',k:'sp',n:'Music panel',d:'Spotify and YouTube at the side, laid out like a phone app, in the colors of the background',w:'spotify youtube zene lejátszó music player oldalsáv'},
@@ -97,7 +97,7 @@ function setBody(w){const q=fold(ts(w).q||'').trim(),cat=w.a.cat||'look';if(q){c
 const settingsView=w=>`<div class="sw"><div class="snav"><input data-setq type="search" value="${esc(ts(w).q||'')}" placeholder="${t('Search settings')}" aria-label="${t('Search settings')}"><div class="slist">${CATS.map(([c,n,i])=>`<button data-act="cat" data-v="${c}" aria-label="${t(n)}" ${!ts(w).q&&(w.a.cat||'look')==c?'aria-current="page"':''}>${ic(i)}<span class="cut">${t(n)}</span></button>`).join('')}</div></div><div class="smain" data-scroll>${setBody(w)}</div></div>`;
 function flash(w,r){const e=els.get(w.id)?.querySelector(`.set[data-n="${CSS.escape(r.n)}"]`);if(e){e.scrollIntoView({block:'center'});anim(e,[{background:'var(--tile)'},{background:'transparent'}],1400)}}
 /* change one setting: it takes effect at once */
-function set(k,v){S[k]=v;paint();save();refresh()}
+function set(k,v){S[k]=v;if(k=='ckp')Widgets.settle();paint();save();refresh()}
 
 /* ---- shortcuts ---- */
 let RK='';

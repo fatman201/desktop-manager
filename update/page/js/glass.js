@@ -84,7 +84,7 @@ const Glass=(()=>{
   if(far>.004&&S.glass>50){ink();document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&e.querySelector(':scope>canvas.gn'))lay(e,r)})}
   for(const[e,g]of goal){if(!e.isConnected||Math.abs(g.c-g.v)<.002){goal.delete(e);continue}g.c+=(g.v-g.c)*.07;write(e,g.c)}if(far>.004&&S.glass>50||goal.size)glide()}
  /* in Moon valley the cards of the desktop are made of the glass of the dock. It is thinner, so it is measured at any setting */
- const CARDS='#widget .card,#wgs .card:not([data-col])',thin=()=>S.style=='moon',cards=(texts,slow)=>document.querySelectorAll(CARDS).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;e.querySelector(':scope>canvas.gn')?.remove();const b=behind(r);setNeed(e,b?needed(last.T.dock,texts,b,.82,4.6):.82,slow)});
+ const CARDS='#widget .card:not([data-col]),#wgs .card:not([data-col])',thin=()=>S.style=='moon',cards=(texts,slow)=>document.querySelectorAll(CARDS).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;e.querySelector(':scope>canvas.gn')?.remove();const b=behind(r);setNeed(e,b?needed(last.T.dock,texts,b,.82,4.6):.82,slow)});
  const enough=(base,texts,b,e)=>{let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}return v};
  /* the density a piece of glass (kind k of T) needs at a place where it is only drawn as a picture */
  function need(k,e,r=e.getBoundingClientRect()){const T=last.T;if(!T||S.glass<=50)return 0;look();const b=behind(r);return(b?enough(T[k],[last.ink,last.mute],b,e):T[k][3]).toFixed(3)}

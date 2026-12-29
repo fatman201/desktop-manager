@@ -11,7 +11,7 @@ const Progs=(()=>{let l=(parse(get('dm-prog'))||[]).filter?.(p=>p&&typeof p.n=='
 /* a program of this list as an app of this desktop */
 const progApp=(p,id='')=>({id,n:p.n,i:guess(p.n,'app'),l:p.l,u:'',x:p.x,ok:false});
 function addProg(p,desk){const a=progApp(p,uid()),k='app:'+a.id,o='x:'+(p.x||p.l);WinApp.trust(a);S.apps.push(a);if(S.use[o]){S.use[k]=S.use[o];delete S.use[o]}if(desk)S.desk.push(k);upd();
- say(t(desk?'“{n}” is on the desktop':'“{n}” was added to your apps',{n:p.n}),()=>{S.apps=S.apps.filter(x=>x!=a&&x.id!=a.id);S.desk=S.desk.filter(x=>x!=k);delete S.pos[k];upd()})}
+ say(t(desk?'“{n}” is on the desktop':'“{n}” was added to your apps',{n:p.n}),()=>{S.apps=S.apps.filter(x=>x!=a&&x.id!=a.id);S.desk=S.desk.filter(x=>x!=k);delete S.pos[k];upd()});return k}
 
 /* ---- what is used often: each use counts, and slowly fades ---- */
 const today_=()=>Math.floor(Date.now()/864e5),useOf=k=>{const u=S.use[k];return u?u[0]*.97**Math.max(0,today_()-u[1]):0};
