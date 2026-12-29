@@ -6,7 +6,7 @@
    One small PowerShell process runs next to the page. Once a second it
    asks Windows for the open windows (the same ones Alt+Tab shows) and
    writes the list when it changed. It also asks Windows for one shortcut
-   (Ctrl+Tab, or what Settings says) that works in every program and opens
+   (Ctrl+Í, or what Settings says) that works in every program and opens
    the window switcher; it sees no other key. Apart from that it only reads,
    and does three things when asked: bring a window forward, minimize it, or ask it to close,
    the way its own X button does. It ends when this app closes.
