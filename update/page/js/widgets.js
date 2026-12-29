@@ -176,10 +176,10 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  function solve(l,free,sizes,aw,ah){const auto=new Map();let bad=0;const o=$('desk').getBoundingClientRect(),busy_=[];for(const e of $('icons').querySelectorAll('#widget>:not(.mv)')){const r=e.getBoundingClientRect();if(r.width)busy_.push([r.left-o.left,r.top-o.top,r.width,r.height])}
   const G=layout(deskKeys(),true),cells=Object.values(G.at).map(p=>[8+p.c*G.cw,8+p.r*G.ch,G.cw-8,G.ch-8]);layout(deskKeys());
   /* the moon of a picture theme stays free as long as there is room elsewhere; there the cards stand at the bottom */
-  const K=Pics.keep(),pic_=K?[[K[0]-o.left,K[1]-o.top,K[2],K[3]]]:[];const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
+  const K=Pics.keep(),free_at=K=>K?[[K[0]-o.left,K[1]-o.top,K[2],K[3]]]:[],pic_=free_at(K),also=free_at(Pics.keep('also')),low=l=>also.length&&l.includes(also[0]);const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
   for(const k of free){const[w,h]=sizes[k];let got=null;
    /* no room left: a touch over the edge first, then over icons, which step aside, and over the clock only at last */
-   for(const[all,gap]of[...(K?[[[...busy_,...cells,...put,...pic_],12]]:[]),[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let i=16;i<=ah-h-8;i+=8){const y=K?ah-h-i:i;if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}}if(got)break;bad++}
+   for(const[all,gap]of[...(also.length?[[[...busy_,...cells,...put,...pic_,...also],12]]:[]),...(K?[[[...busy_,...cells,...put,...pic_],12]]:[]),[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let i=16;i<=ah-h-8;i+=8){const y=K?ah-h-i:i;if(low(all)&&i>ah/4)break;if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}}if(got)break;if(!low(all))bad++}
    got||=[Math.max(0,aw-w-16-put.length*24),Math.min(16+put.length*24,Math.max(0,ah-h)),w,h];put.push(got);auto.set(k,edge(got,aw,ah))}return[auto,bad]}
  const edge=([x,y,w,h],aw,ah)=>{const r=x+w/2>aw/2,b=y+h/2>ah/2;return{r,b,x:Math.round(r?aw-w-x:x),y:Math.round(b?ah-h-y:y)}};
  const rects=()=>{const[aw,ah]=area(),R={},M=mine();for(const k in M)if(S.wgp[k]||auto.get(k))R[k]=at(S.wgp[k]||auto.get(k),M[k].offsetWidth,M[k].offsetHeight,aw,ah);return R};

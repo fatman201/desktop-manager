@@ -218,7 +218,7 @@ i.eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px;margin-right:7
 @container(max-width:520px){.szv{flex-direction:column;align-items:stretch;gap:4px}.szv .seg button{flex:1;justify-content:center}.szv .crumbs{flex:none}.szf .grow{display:none}.szf button{flex:1 1 auto;justify-content:center}.szx .seg button{padding:0 10px}.szx svg.i{display:none}.szc{grid-template-columns:minmax(0,1fr)}}
 
 /* the clock, the date and the important tasks, once they were moved */
-#widget>.mv{position:absolute!important;right:auto!important;bottom:auto!important;margin:0!important;grid-area:auto!important;place-self:start!important;width:max-content;isolation:isolate}#widget>.card.mv{width:min(var(--iw,470px),100%)!important}html:is([data-c=night],[data-c=moon]){--iw:400px}[data-c=mist]{--iw:390px}.w-imp[data-z=s]{--iw:320px}.w-imp[data-z=l]{--iw:560px}
+#widget>.mv{position:absolute!important;right:auto!important;bottom:auto!important;margin:0!important;grid-area:auto!important;place-self:start!important;width:max-content;isolation:isolate}#widget>.card.mv{width:min(var(--iw,470px),100%)!important}html:is([data-c=night],[data-c=moon],[data-c=desert]){--iw:400px}[data-c=mist]{--iw:390px}.w-imp[data-z=s]{--iw:320px}.w-imp[data-z=l]{--iw:560px}
 #widget:has(>.mv)::before{display:none}.dk #widget>:is(.w-clk,.date).mv::before{content:"";position:absolute;z-index:-1;inset:-18% -12%;background:radial-gradient(closest-side,#0006,#0003 60%,#0000)}
 .drag-wdg #widget>*{cursor:grabbing}
 .date[data-z=s]{font-size:calc(17px*var(--fs))}.date[data-z=l]{font-size:calc(34px*var(--fs))}.w-imp{--wz:1}.w-imp[data-z=s]{--wz:.9}.w-imp[data-z=l]{--wz:1.25}:not(.flow)>#widget>.w-imp[data-z=s]{width:min(320px,100%)}:not(.flow)>#widget>.w-imp[data-z=l]{width:min(560px,100%)}

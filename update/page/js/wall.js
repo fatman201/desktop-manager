@@ -12,12 +12,13 @@ const WALLS={
  ribbon:{n:'Ribbon',k:6,h:[204,198],dark:['#060913','#0e1d3c','#1598f0','#7a5cff','#ff5fa2','#e6fbff'],light:['#f3f6fb','#d3e2f6','#58b8ff','#9b8cff','#ff94c2','#ffffff']},
  glow:{n:'Glow',k:7,h:[318,312],dark:['#160a30','#3b1583','#f23a78','#ff9a3a','#2b62f5','#fff1d6'],light:['#fff2e4','#ffd3c6','#ff8ca9','#ffc56e','#86aeff','#ffffff']},
  sand:{n:'Sand dunes',k:8,h:[28,30],dark:['#0d0b1a','#34203a','#7c3d33','#cf7a3f','#f3ae66','#ffe7c4'],light:['#bcd9e6','#a9715a','#cf9268','#eebd86','#f9dcae','#fffaf0']},
- /* a picture theme. pic: its picture comes from PICS. keep: the part that widgets stay clear of (left, top, right, bottom, of the picture) */
- moon:{n:'Moon valley',pic:1,keep:[.612,.19,.808,.45],h:[26,26],dark:['#070b16','#14233d','#34577f','#c98a5c','#f2c6a0','#fff0de'],light:['#e9edf5','#c9d6e6','#7fa3c8','#d79a6b','#f0c49c','#fffaf3']}};
-/* the pictures {src,thumb} of the picture themes: from js/theme-*.js, or from a theme file that was added on this computer (js/pics.js) */
+ /* a picture theme. pic: its picture comes from PICS. keep: the part that widgets stay clear of (left, top, right, bottom, of the picture), also: a smaller thing they do not cover if they need not */
+ moon:{n:'Moon valley',pic:1,keep:[.612,.19,.808,.45],h:[26,26],dark:['#070b16','#14233d','#34577f','#c98a5c','#f2c6a0','#fff0de'],light:['#e9edf5','#c9d6e6','#7fa3c8','#d79a6b','#f0c49c','#fffaf3']},
+ desert:{n:'Desert',pic:1,keep:[.616,.08,.82,.395],also:[.694,.59,.72,.655],h:[17,226],dark:['#0e1630','#262d49','#4a5280','#7d7596','#b9c0d8','#eef0f8'],light:['#7b5c76','#b07577','#d8744a','#f0904a','#a4517a','#fff3e2']}};
+/* the pictures {src,thumb} of the picture themes, and {lsrc,lthumb} for light mode if that has its own: from js/theme-*.js, or from a theme file that was added on this computer (js/pics.js) */
 const PICS={};
 /* a style is the look of the whole desktop (css/styles.css); it brings the wallpaper of the same name */
-const STYLES={drops:"600 34px Inter;letter-spacing:-.06em;transform:scaleY(1.2)",sand:"500 35px 'Playfair Display';letter-spacing:-.02em;font-variant-numeric:lining-nums",petal:"300 38px Outfit;letter-spacing:-.05em",night:"100 40px Inter;letter-spacing:-.05em",mist:"300 37px Nunito;letter-spacing:-.04em",dunes:"200 37px Manrope;letter-spacing:-.06em",silk:"200 38px Inter;letter-spacing:-.045em",moon:"200 36px Outfit;letter-spacing:.03em"};
+const STYLES={drops:"600 34px Inter;letter-spacing:-.06em;transform:scaleY(1.2)",sand:"500 35px 'Playfair Display';letter-spacing:-.02em;font-variant-numeric:lining-nums",petal:"300 38px Outfit;letter-spacing:-.05em",night:"100 40px Inter;letter-spacing:-.05em",mist:"300 37px Nunito;letter-spacing:-.04em",dunes:"200 37px Manrope;letter-spacing:-.06em",silk:"200 38px Inter;letter-spacing:-.045em",moon:"200 36px Outfit;letter-spacing:.03em",desert:"300 37px Outfit;letter-spacing:-.02em"};
 const Wall=(()=>{
  const FS=`precision highp float;uniform vec2 R;uniform float T,K;uniform vec3 C[6];uniform float L;
  /* A: about one pixel, so every edge is sharp at any size. ed: inside of a shape. shd: a soft shadow with a dark core at the edge; it takes the color of the picture in light mode */
@@ -211,7 +212,7 @@ const Wall=(()=>{
    if(!to||String(n)!=String(to)){from=motion?now:null;to=n;t0=performance.now()}
    if(cv.parentNode!=box)box.append(cv);size();if(!from){t0=-1e4;draw()}kick();return true},
   /* a small still picture for the settings */
-  thumb(name,light){if(PICS[name])return`url("${PICS[name].thumb}")`;if(WALLS[name].pic)return this.css(name,light);const id=name+light;if(tmb[id])return tmb[id];if(!cv&&!bad)start();if(bad)return this.css(name,light);
+  thumb(name,light){if(PICS[name])return`url("${light&&PICS[name].lthumb||PICS[name].thumb}")`;if(WALLS[name].pic)return this.css(name,light);const id=name+light;if(tmb[id])return tmb[id];if(!cv&&!bad)start();if(bad)return this.css(name,light);
    const o=[kind,now,from,to,clock,t0,cv.width,cv.height];kind=WALLS[name].k;from=null;clock=0;t0=-1e4;to=[...WALLS[name][light?'light':'dark'].flatMap(rgb),light?1:0];cv.width=320;cv.height=200;draw();const u=`url("${cv.toDataURL('image/jpeg',.86)}")`;
    [kind,now,from,to,clock,t0]=o;cv.width=o[6];cv.height=o[7];if(to)draw();return tmb[id]=u},
   css(name,light){const p=(WALLS[name]||WALLS.silk)[light?'light':'dark'];return`radial-gradient(90% 90% at 85% 95%,${p[4]},transparent 60%),radial-gradient(90% 100% at 20% 80%,${p[2]},transparent 70%),linear-gradient(${p[0]},${p[1]})`}}
