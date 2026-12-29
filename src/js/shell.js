@@ -84,7 +84,7 @@ function drawWins(){for(const[id,e]of els)if(!win(id)){e.remove();els.delete(id)
 function drawTitle(w){const e=els.get(w.id);if(e){keep(e.querySelector('.tb'),TB(w));e.setAttribute('aria-label',wtitle(w))}}
 function drawBody(w){const e=els.get(w.id);if(!e)return;drawTitle(w);keep(e.querySelector('.body'),V[w.app](w));if(w.app=='cal')calAfter(w);else if(w.app=='files'&&w.a.dir=='trash')Bin.after();else if(w.app=='files'&&PC.is(w.a.dir))PC.after(w);else if(w.app=='space')Space.after(w);else if(w.app=='time')Tmr.after(w);else if(w.app=='vol')Mixer.after(w)}
 const top_=()=>S.wins.filter(w=>!w.min).sort((a,b)=>b.z-a.z)[0];
-function focusWin(id,grab){const w=win(id);if(!w)return;const z=Math.max(0,...S.wins.map(x=>x.z));w.min=false;if(w.z<z||!w.z)w.z=z+1;active=id;
+function focusWin(id,grab){const w=win(id);if(!w)return;Switch.touch('w:'+id);const z=Math.max(0,...S.wins.map(x=>x.z));w.min=false;if(w.z<z||!w.z)w.z=z+1;active=id;
  if(w.z>900){S.wins.sort((a,b)=>a.z-b.z).forEach((x,i)=>x.z=i+1)}
  S.wins.forEach(place);drawBar();saveSoon();if(grab&&!els.get(id).contains(document.activeElement))els.get(id).focus({preventScroll:true})}
 function openWin(app,a={}){if(!W[app])return;onlyBg(false);closePanels();const plain_=!Object.keys(a).length;
