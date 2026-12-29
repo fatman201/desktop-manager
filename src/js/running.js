@@ -5,8 +5,10 @@
    Works only in the Windows app, after starting programs was allowed.
    One small PowerShell process runs next to the page. Once a second it
    asks Windows for the open windows (the same ones Alt+Tab shows) and
-   writes the list when it changed. It only reads, and does three things
-   when asked: bring a window forward, minimize it, or ask it to close,
+   writes the list when it changed. It also asks Windows for one shortcut
+   (Ctrl+Tab, or what Settings says) that works in every program and opens
+   the window switcher; it sees no other key. Apart from that it only reads,
+   and does three things when asked: bring a window forward, minimize it, or ask it to close,
    the way its own X button does. It ends when this app closes.
    Windows lets only the process with the last input change the window in
    front. A request it refuses makes the program's button flash and holds
@@ -36,6 +38,14 @@ delegate bool P(IntPtr h,IntPtr l);
 [DllImport(~user32.dll~)]static extern void keybd_event(byte k,byte s,uint f,UIntPtr x);
 [DllImport(~user32.dll~)]static extern uint SendInput(uint n,byte[] i,int s);
 [DllImport(~user32.dll~)]static extern bool FlashWindowEx(IntPtr[] i);
+[DllImport(~user32.dll~)]static extern bool RegisterHotKey(IntPtr h,int i,uint m,uint k);
+[DllImport(~user32.dll~)]static extern bool UnregisterHotKey(IntPtr h,int i);
+[StructLayout(LayoutKind.Sequential)]public struct Msg{public IntPtr h;public uint m;public IntPtr w;public IntPtr l;public uint t;public int x;public int y;}
+[DllImport(~user32.dll~)]static extern int GetMessageW(out Msg g,IntPtr h,uint a,uint b);
+[DllImport(~user32.dll~)]static extern bool PeekMessageW(out Msg g,IntPtr h,uint a,uint b,uint r);
+[DllImport(~user32.dll~)]static extern bool PostThreadMessageW(uint t,uint m,IntPtr w,IntPtr l);
+[DllImport(~user32.dll~)]static extern short GetKeyState(int k);
+[DllImport(~kernel32.dll~)]static extern uint GetCurrentThreadId();
 [DllImport(~dwmapi.dll~)]static extern int DwmGetWindowAttribute(IntPtr h,int a,out int v,int n);
 static Dictionary<uint,string[]> names=new Dictionary<uint,string[]>();
 static string Clean(string s){StringBuilder b=new StringBuilder();foreach(char c in s??~~)b.Append(char.IsControl(c)?(char)32:c);return b.ToString().Trim();}
@@ -61,7 +71,18 @@ if(IsIconic(h)){ShowWindowAsync(h,9);for(int i=0;i<12&&IsIconic(h);i++)System.Th
 if(!Seen(h)&&(GetWindowLong(h,-20)&8)==0){SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x4053);SetWindowPos(h,new IntPtr(-2),0,0,0,0,0x4053);}
 if(!Front(h)){n++;Ask(h);}
 Quiet(h);return Front(h)?n:9;}
+static uint loop;static bool got;static IntPtr home;static System.Threading.AutoResetEvent done=new System.Threading.AutoResetEvent(false);
+static void Tell(string s){Console.Out.WriteLine(s);Console.Out.Flush();}
+static bool Held(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);return GetKeyState(0x11)<0;}
+static void Pressed(int d){IntPtr f=GetForegroundWindow();Tell(~K~+d+~ ~+f.ToInt64());Stopwatch w=Stopwatch.StartNew();bool up=false;Msg g;
+while(Held()&&w.ElapsedMilliseconds<60000){if(PeekMessageW(out g,IntPtr.Zero,0x312,0x312,1))Tell(~K~+g.w.ToInt64()+~ ~+f.ToInt64());
+if(!up&&w.ElapsedMilliseconds>130){up=true;if(home!=IntPtr.Zero&&!Front(home))Raise(home);Tell(~H~);}System.Threading.Thread.Sleep(12);}Tell(~U~);}
+static void Keys(){Msg g;PeekMessageW(out g,IntPtr.Zero,0,0,0);loop=GetCurrentThreadId();done.Set();
+while(GetMessageW(out g,IntPtr.Zero,0,0)>0){if(g.m==0x8001){UnregisterHotKey(IntPtr.Zero,1);UnregisterHotKey(IntPtr.Zero,2);int k=g.w.ToInt32();uint v=k==2?0xE2u:k==3?0x70u:9u;got=k==0||RegisterHotKey(IntPtr.Zero,1,0x4002,v);if(k!=0&&got)RegisterHotKey(IntPtr.Zero,2,0x4006,v);done.Set();}else if(g.m==0x312)Pressed(g.w.ToInt32());}}
+static bool Hot(int k,IntPtr h){home=h;if(loop==0){if(k==0)return true;System.Threading.Thread t=new System.Threading.Thread(Keys);t.IsBackground=true;t.Start();if(!done.WaitOne(3000))return false;}
+got=false;done.Reset();return PostThreadMessageW(loop,0x8001,new IntPtr(k),IntPtr.Zero)&&done.WaitOne(3000)&&got;}
 public static string Act(string line){string[] a=line.Split((char)32);long v;if(a.Length!=3||!long.TryParse(a[1],out v))return ~~;IntPtr h=new IntPtr(v);bool ok=IsWindow(h);
+if(a[0].Length==2&&a[0][0]==(char)107)return ~A~+a[2]+(Hot(a[0][1]-48,h)?~ 1~:~ 0~);
 if(ok&&a[0]==~f~)return ~A~+a[2]+~ 1 ~+Raise(h);
 else if(ok&&a[0]==~v~){Quiet(h);ok=Seen(h);}
 else if(ok&&a[0]==~q~)Quiet(h);
@@ -87,14 +108,21 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   return{...w,key:frame?'t'+w.title:e||'t'+w.title,n:own?own.n:e=='explorer'?t('File Explorer'):frame?w.title.split(' - ').pop():w.desc||(w.exe?w.exe[0].toUpperCase()+w.exe.slice(1):w.title),i:own?own.i:SIGN[e]||(frame&&/számológép|calculator/i.test(w.title)?'calc':frame&&/beállítások|gépház|settings/i.test(w.title)?'tune':guess(frame?w.title:w.desc||w.exe||w.title,'app'))}}
  function read(line){
   if(line[0]=='A'){const[,id,ok,n]=/^A(\d+) ([01])(?: (\d))?/.exec(line)||[];if(n)raised=(raised+n).slice(-12);wait.get(+id)?.(ok=='1');wait.delete(+id);return}
+  /* the shortcut that works in every program: K pressed (forward or back, and who is in front), H this window is in front now, U Ctrl was let go */
+  if(line[0]=='K'){const[,k,f]=/^K([12]) (-?\d+)$/.exec(line)||[];if(k)Switch.open(k=='2'?-1:1,'far','',f==mine?'':f);return}if(line[0]=='H')return Switch.show();if(line[0]=='U')return Switch.end();
   if(line[0]!='W')return;if(state!='on'){state='on';setTimeout(()=>calm(refresh))}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
   const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine)Switch.touch('x:'+f.id)}
   const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
+ /* asks for the shortcut, or gives it back: not while locked or in a game */
+ const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
+ async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||Game.on?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
+  if(ok)hotno='';else if(hotno!=S.hot){hotno=S.hot;toast(t('{k} already belongs to another program. Choose another one in Settings.',{k:hotName()}),{title:t('Switch window'),kind:'run',acts:[{n:t('Settings'),p:1,f:()=>openWin('settings',{cat:'keys'})}]})}}
+ const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(keys,1000);
  let known=null,added='',raised='';const draw=()=>{drawBar();drawStart(true);if(added){$('bar').querySelector(`.run [data-v="${CSS.escape(added)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});added=''}},show=()=>calm(draw);
  function groups(){const m=new Map();for(const w of list)if(w.id!=mine){const x=dress(w);m.has(x.key)?m.get(x.key).w.push(x):m.set(x.key,{key:x.key,n:x.n,i:x.i,w:[x]})}return[...m.values()]}
- function kill(){const p=proc;proc=null;clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
+ function kill(){const p=proc;proc=null;hot='0|';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
  function stop(){kill();list=[];sig='';if(state!='fail')state='off'}
  /* called when the setting or the permission changes */
  function sync(desk,perm){d=desk||d;const on=!!d&&S.runbar&&perm=='granted';if(!on){if(proc||list.length){stop();show()}return}if(!proc&&state!='fail'&&!later)start()}
@@ -127,7 +155,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  function items(key){const g=groups().find(g=>g.key==key);if(!g)return null;const one=g.w.length==1;
   return[...(one?[{n:t('Bring to front'),i:'max',f:()=>front(g.w[0].id)},{n:t('Minimize'),i:'min',dis:g.w[0].min,f:()=>act('m',g.w[0].id)}]:g.w.map(w=>({n:w.title,i:g.i,f:()=>front(w.id)}))),'-',{n:t('Volume by program'),i:'vol',f:()=>openWin('vol')},{n:t(one?'Close window':'Close all windows'),i:'x',f:()=>g.w.forEach(w=>act('c',w.id))}]}
  const html=()=>groups().map(g=>`<button data-act="ext" data-v="${esc(g.key)}" class="${g.w.every(w=>w.min)?'min':''}" aria-label="${esc(g.n)}${g.w.length>1?', '+g.w.length:''}">${orb(g.i,g.w.length>1?`<b class="num">${g.w.length}</b>`:'',g.n)}</button>`).join('');
- return{sync,front,seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
+ return{sync,front,keys,home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
   /* what to send along when it does not work: no window titles, only the state */
   info:()=>`${VERSION} | ${WinApp.perm||'-'} | ${S.runbar?'on':'off'} | ${state} | ${way} | ${groups().length} | ${why||'-'} | ${WinApp.trace||'-'} | up ${raised||'-'} | ${side()} ${S.style} ${innerWidth}x${innerHeight} ${$('bar').querySelectorAll('.run button').length}`}
 })();
