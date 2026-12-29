@@ -85,6 +85,9 @@ const Glass=(()=>{
   for(const[e,g]of goal){if(!e.isConnected||Math.abs(g.c-g.v)<.002){goal.delete(e);continue}g.c+=(g.v-g.c)*.07;write(e,g.c)}if(far>.004&&S.glass>50||goal.size)glide()}
  /* in Moon valley the cards of the desktop are made of the glass of the dock. It is thinner, so it is measured at any setting */
  const CARDS='#widget .card,#wgs .card:not([data-col])',thin=()=>S.style=='moon',cards=(texts,slow)=>document.querySelectorAll(CARDS).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;e.querySelector(':scope>canvas.gn')?.remove();const b=behind(r);setNeed(e,b?needed(last.T.dock,texts,b,.82,4.6):.82,slow)});
+ const enough=(base,texts,b,e)=>{let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}return v};
+ /* the density a piece of glass (kind k of T) needs at a place where it is only drawn as a picture */
+ function need(k,e,r=e.getBoundingClientRect()){const T=last.T;if(!T||S.glass<=50)return 0;look();const b=behind(r);return(b?enough(T[k],[last.ink,last.mute],b,e):T[k][3]).toFixed(3)}
  let looked='';const texts0=()=>[last.ink,last.mute,Looks.wall()];
  function fit(fresh=true){const T=last.T;if(!T)return;const clearer=S.glass>50,icons=S.ilook=='clear';if(!clearer&&!icons){const m=thin();document.querySelectorAll('[style*="--need"]').forEach(e=>m&&e.matches(CARDS)||setNeed(e,0));if(m){if(fresh||!map)look();cards([last.ink,last.mute])}document.querySelector('.gwin')?.style.setProperty('--gneed',0);bare();return}
   if(fresh||!map)look();const key=[S.glass,S.ilook,S.dim,Pics.now&&imgOf,texts0()].join(),same=key==looked;looked=key;
@@ -92,7 +95,7 @@ const Glass=(()=>{
   if(!clearer)bare();else{const ok=fresh||!plotted?plotted=plot(T.card,all):true;document.querySelectorAll(BIG).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||thin()&&e.matches(CARDS))return;setNeed(e,ok?0:T.card[3]);if(ok)lay(e,r)})}
   if(thin())cards(texts,same);
   for(const[q,k]of KIND)document.querySelectorAll(q).forEach(e=>{if(!clearer)return setNeed(e,0);const r=e.getBoundingClientRect();if(!r.width)return;let b=behind(r),base=T[k];if(!b)return setNeed(e,base[3]);if(e.id=='dlg')b=b.map(c=>c.map(v=>v*.6));
-   let v=needed(base,texts,b,Math.max(base[3],.8),4.9);if(e.id=='bar'){const c=getComputedStyle(e.querySelector('.go')).color.match(/[\d.]+/g)?.map(Number);if(c)v=Math.max(v,needed(base,[c],b,.85,3.8))}setNeed(e,v,same)});
+   setNeed(e,enough(base,texts,b,e),same)});
   /* the sample in Settings stands for the same place on the whole wallpaper */
   const g=document.querySelector('.gwin');if(g){const w=innerWidth,h=innerHeight,b=clearer&&behind({left:w*.12,right:w*.88,top:h*.14,bottom:h*.42});g.style.setProperty('--gneed',b?needed(T.card,texts,b,Math.max(T.card[3],.8),4.9).toFixed(3):0)}
   document.querySelectorAll('.dico .orb').forEach(e=>{if(!icons)return setNeed(e,0);const b=behind(e.getBoundingClientRect(),0),base=last.l?[255,255,255]:[16,19,30];setNeed(e,b?needed(base,[last.l?[16,23,40]:[255,255,255]],b,.75,3.6):.6,same)});if(clearer||icons)glide()}
@@ -101,7 +104,7 @@ const Glass=(()=>{
  /* dragging over glass is the heaviest moment, so it is timed too */
  let n=0,sum=0,prev=0;function timed(ms){if(prev&&ms-prev<1000){sum+=ms-prev;n++}prev=ms;if(n>=45){if(sum/n>45)lighter();n=sum=0}if(document.body.className.includes('drag-'))requestAnimationFrame(timed);else prev=0}
  const watch=()=>{prev=0;requestAnimationFrame(timed)};
- return{vars,soon,lighter,retry,watch,get tier(){return tier},hold(v){hold=v;if(v){tier=0}},set(v){tier=v;keepTier();paint()}}
+ return{vars,soon,need,lighter,retry,watch,get tier(){return tier},hold(v){hold=v;if(v){tier=0}},set(v){tier=v;keepTier();paint()}}
 })();
 
 /* ---- the rows in Settings ---- */

@@ -23,30 +23,27 @@ const Switch=(()=>{
  function small(o,to){const e=o.w&&els.get(o.w.id);if(!e||o.min||!e.offsetWidth)return;const c=e.cloneNode(true),k=Math.min(to.clientWidth/e.offsetWidth,to.clientHeight/e.offsetHeight);
   c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('.rz').forEach(x=>x.remove());const a=e.querySelectorAll('input,textarea,select'),b=c.querySelectorAll('input,textarea,select');a.forEach((x,i)=>{if(b[i]&&x.type!='file'&&x.type!='password')b[i].value=x.value});
   c.removeAttribute('data-win');c.className='win tswc';c.style.cssText=`width:${e.offsetWidth}px;height:${e.offsetHeight}px;transform:scale(${k});left:${(to.clientWidth-e.offsetWidth*k)/2}px;top:${(to.clientHeight-e.offsetHeight*k)/2}px`;to.textContent='';to.append(c)}
+ const html=l=>`<div class="tswl">${l.map((o,i)=>`<div class="tswo" role="option" id="sw${i}" data-swi="${i}"><div class="tswp" inert>${orb(o.i,'',o.x?o.s:'')}</div><div class="tswn">${orb(o.i,'',o.x?o.s:'')}<span class="cut">${esc(o.n)}</span></div></div>`).join('')}</div>`;
  function draw(){if(box||!list.length)return;box=document.createElement('div');box.id='swi';box.className='card';box.setAttribute('role','listbox');box.setAttribute('aria-label',t('Switch window'));box.tabIndex=-1;
-  box.innerHTML=`<div class="tswl">${list.map((o,i)=>`<div class="tswo" role="option" id="sw${i}" data-swi="${i}"><div class="tswp" inert>${orb(o.i,'',o.x?o.s:'')}</div><div class="tswn">${orb(o.i,'',o.x?o.s:'')}<span class="cut">${esc(o.n)}</span></div></div>`).join('')}</div>`;
+  box.innerHTML=html(list);
   document.body.append(box);box.querySelectorAll('.tswp').forEach((e,i)=>small(list[i],e));back=document.activeElement;if($('dlg').open||$('ring').open){box.popover='manual';box.showPopover()}else box.focus({preventScroll:true});mark();anim(box,[{opacity:0},{opacity:1}],110)}
  function mark(){if(over)return void Running.boxAt(at);if(!box)return;box.querySelectorAll('.tswo').forEach((e,i)=>e.setAttribute('aria-selected',i==at));box.setAttribute('aria-activedescendant','sw'+at);$('sw'+at)?.scrollIntoView({block:'nearest',inline:'nearest'})}
  function step(d){if(!list.length)return;at=(at+d+list.length)%list.length;mark()}
  /* mod: the key that keeps it open, 'altKey' or 'ctrlKey'; 'far' when Windows tells it, f is then the program in front */
- function open(d,mod,code,f=''){if(held)return step(d);const far=mod=='far';if(far)lastUse=Date.now();if(S.locked||!far&&($('dlg').open||$('ring').open))return;from=f;if(f)touch('x:'+f);else onlyBg(false);closePanels();closeMenu();list=all();if(!list.length)return say(t('No window is open.'));
-  held=mod;base=code;const here=f?'x:'+f:active?'w:'+active:'';let end=list.length-(list.length>1&&list.at(-1).k=='desk'?2:1);if(!end&&list[0].k==here)end=list.length-1;at=list[0].k==here?(d<0?end:Math.min(1,list.length-1)):d<0?end:0;if(!far)timer=setTimeout(draw,130)}
+ function open(d,mod,code,f=''){if(held)return step(d);const far=mod=='far';if(far)lastUse=Date.now();if(S.locked||!far&&($('dlg').open||$('ring').open))return;from=f;if(f)touch('x:'+f);else onlyBg(false);closePanels();closeMenu();list=all();if(!list.length)return say(t('No window is open.'));pics=null;
+  held=mod;base=code;const here=f?'x:'+f:active?'w:'+active:'';let end=list.length-(list.length>1&&list.at(-1).k=='desk'?2:1);if(!end&&list[0].k==here)end=list.length-1;at=list[0].k==here?(d<0?end:Math.min(1,list.length-1)):d<0?end:0;if(!far)timer=setTimeout(draw,130);else if(f){const p=pics=parts(list);p.catch(()=>{if(pics==p)pics=null})}}
  /* held for a moment. Over another program the helper draws the list; if it can't, this window comes to the front */
  async function show(){if(held!='far'||box||over)return;if(!from){onlyBg(false);return draw()}
-  over=true;const me=list,ok=await Running.box(at,look(),list.map(o=>({h:o.x&&!o.min?o.x.id:0,n:o.n,p:sign(o)})));if(ok||held!='far'||list!=me)return;
+  over=true;const me=list;let ok=false;try{const p=await(pics||=parts(me));if(held!='far'||list!=me)return;p[0][0]=at;ok=await Running.box(...p)}catch(e){}if(ok||held!='far'||list!=me)return;
   over=false;onlyBg(false);await Running.home();if(held=='far'&&!box)draw()}
- /* a color of the page as one number, and the round sign of a row as a picture */
- const cv=document.createElement('canvas'),signs=new Map();
- function rgb(v,under){cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});for(const c of[under,v])if(c){x.fillStyle=c;x.fillRect(0,0,1,1)}const[r,g,b]=x.getImageData(0,0,1,1).data;return r<<16|g<<8|b}
- const real=(v,p='color')=>{const e=document.createElement('i');e.style[p]=v;$('os').append(e);const r=getComputedStyle(e)[p];e.remove();return r};
- function look(){const bg=real('var(--solid)');return[rgb(bg,'#101420'),rgb(real('var(--ink)'),bg),rgb(real('var(--accent)'),bg),rgb(real('var(--tile)'),bg)]}
- /* a line picture of the page (an svg path) in one color */
- function line(d,ink){const k='l'+ink+d;if(signs.has(k))return signs.get(k);cv.width=cv.height=96;const x=cv.getContext('2d');x.translate(16,16);x.scale(2.667,2.667);x.strokeStyle='#'+ink.toString(16).padStart(6,'0');x.lineWidth=1.8;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(d));const u=cv.toDataURL('image/png').split(',')[1];signs.set(k,u);return u}
- function sign(o){const name=o.x?o.s:'',i=HUES[o.i]?o.i:'app',c=name?tone(i,name):i,bg=real(`var(--i-${c})`),k=[i,name,bg].join('|');if(signs.has(k))return signs.get(k);
-  cv.width=cv.height=96;const x=cv.getContext('2d'),[r,g,b]=(n=>[n>>16,n>>8&255,n&255])(rgb(bg,'#888'));cv.width=cv.height=96;x.fillStyle=`rgb(${r},${g},${b})`;x.beginPath();x.arc(48,48,47,0,7);x.fill();
-  const ink=.3*r+.59*g+.11*b>150?'#10131c':'#fff';if(i=='app'&&name){x.fillStyle=ink;x.font='700 50px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((name.match(/[\p{L}\p{N}]/u)||['?'])[0].toLocaleUpperCase(),48,51)}
-  else{x.translate(21,21);x.scale(2.25,2.25);x.strokeStyle=ink;x.lineWidth=1.9;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(I[i]||I.app))}
-  const u=cv.toDataURL('image/png').split(',')[1];signs.size>200&&signs.clear();signs.set(k,u);return u}
+ /* what the helper draws: the same box as here, taken apart into pictures (js/skin.js). The windows themselves are live */
+ let pics=null;
+ function parts(l){const k=Skin.k,W=screen.width,H=screen.height,b=document.createElement('div');b.id='swi';b.className='card';b.innerHTML=html(l);
+  const n=l.length,c=Math.max(1,Math.min(n,6,Math.floor((W*.92-22)/206))),r=Math.max(1,Math.min(Math.ceil(n/c),Math.floor((H*.88-22)/182))),w=c*206+22,h=r*182+22,z={left:(W-w)/2,top:(H-h)/2,right:(W+w)/2,bottom:(H+h)/2,width:w,height:h};
+  const p=Skin.stage(b,()=>{const need=Glass.need('card',b,z);if(need)b.style.setProperty('--need',need);const cs=getComputedStyle(b),a=[...b.querySelectorAll('.tswo')].map(e=>{const s=e.querySelector('.tswn'),q=[Skin.read(e.querySelector('.tswp .orb')),Skin.read(s)];e.setAttribute('aria-selected','true');q.push(Skin.read(s));return q});
+   const v=x=>cs.getPropertyValue(x);return{a,bg:cs.backgroundColor,turn:Math.round(2*parseFloat(cs.borderTopLeftRadius))||48,c:[Skin.argb(v('--solid')),Skin.argb(v('--ink')),Skin.argb(v('--accent')),Skin.argb(v('--tile'))]}});
+  return Promise.all([Skin.behind(W,H),...p.a.flat().map((x,i)=>Skin.draw(x,k,i%3?0:14))]).then(([w_,...d])=>{const e=document.createElement('canvas');e.width=w/2;e.height=h/2;const x=e.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(w_.c,z.left*w_.k,z.top*w_.k,w*w_.k,h*w_.k,0,0,e.width,e.height);x.fillStyle=p.bg;x.fillRect(0,0,e.width,e.height);
+   return[[0,...p.c,p.turn,e.toDataURL('image/jpeg',.92).split(',')[1]],l.map((o,i)=>[o.x&&!o.min?o.x.id:0,...d.slice(i*3,i*3+3).map(x=>x.d)])]})}
  /* a click on one of the pictures */
  function pick(i){if(held=='far'&&over)go(i)}
  /* Ctrl was let go; gone: nobody can tell any more */
@@ -64,4 +61,4 @@ const Switch=(()=>{
  window.addEventListener('blur',()=>{if(held&&held!='far')close()});
  document.addEventListener('pointerdown',e=>{if(!box)return;const o=e.target.closest?.('[data-swi]');e.preventDefault();e.stopPropagation();o?go(+o.dataset.swi):cancel()},true);
  document.addEventListener('pointermove',e=>{const o=box&&(e.movementX||e.movementY)&&e.target.closest?.('[data-swi]');if(o&&+o.dataset.swi!=at){at=+o.dataset.swi;mark()}});
- return{look,sign,line,last:l=>[...l].sort((a,b)=>rank(a)-rank(b)),open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();
+ return{last:l=>[...l].sort((a,b)=>rank(a)-rank(b)),open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();

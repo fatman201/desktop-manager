@@ -26,7 +26,7 @@ function Act($s){[DmWin]::Act($s)}
 function Key($k,$up){[T.K]::keybd_event($k,0,$(if($up){2}else{0}),[UIntPtr]::Zero)}
 function Cut{$s=$w.ToString();[void]$w.GetStringBuilder().Clear();($s -replace '-?\\d{3,}','#' -replace '\\r?\\n',' ').Trim()}
 $b=New-Object Drawing.Bitmap 96,96;$g=[Drawing.Graphics]::FromImage($b);$g.Clear('Gold');$m=New-Object IO.MemoryStream;$b.Save($m,[Drawing.Imaging.ImageFormat]::Png);$icon=[Convert]::ToBase64String($m.ToArray())
-$u=[string][char]31;$data=(@((0,0x101420,0xFFFFFF,0x00FFCC,0x303440 -join $u),($h[0],'Red window',$icon -join $u),($h[1],'Blue window',$icon -join $u),(0,'Picture only',$icon -join $u)) -join [char]30)
+$u=[string][char]31;$data=(@((0,0x101420,0xFFFFFF,0x00FFCC,0x40FFFFFF,48,$icon -join $u),($h[0],$icon,$icon,$icon -join $u),($h[1],$icon,$icon,$icon -join $u),(0,$icon,$icon,$icon -join $u)) -join [char]30)
 $r.on=Act 'k3 0 1';Start-Sleep -Milliseconds 800
 $fg=[T.K]::GetForegroundWindow();Key 0x11;Key 0x70;Key 0x70 1;Start-Sleep -Milliseconds 300
 $t=Get-Date;$r.paint=Act "s 2 $data";$r.ms=[int]((Get-Date)-$t).TotalMilliseconds

@@ -5,22 +5,31 @@
    While another program is in front, the helper of js/running.js keeps a thin,
    invisible strip over the edge where the taskbar of Windows hides, so that
    one stays away. The mouse on the strip asks for
-   the taskbar (show); the helper draws it from the buttons of #bar, and tells
-   which one was clicked (hit). Nothing of Windows is hidden or changed.
+   the taskbar (show); it gets pictures of #bar as it would look at that edge
+   (js/skin.js), slides them in, and tells which button was clicked (hit).
+   Nothing of Windows is hidden or changed.
    ===================================================================== */
 const Edge=(()=>{
- let keys=[],last=0;
- const one=(e,ink)=>{const a=e.dataset.act,v=e.dataset.v||'',n=e.getAttribute('aria-label')||'',x={a,v,n,s:0};
-  if(a=='task'){const w=win(v);if(!w)return;return{...x,n:wtitle(w),s:1,p:Switch.sign({i:W[w.app].i})}}
-  if(a=='ext'){const g=Running.groups().find(g=>g.key==v);if(!g)return;return{...x,n:g.w.length==1?g.w[0].title:g.n,s:g.w.some(w=>w.id==Running.fg)?2:1,p:Switch.sign({i:g.i,x:1,s:g.n})}}
-  if(e.matches('.clk'))return{...x,a_:clock(),b_:long(T(),{month:'short',day:'numeric'})};
-  const d=e.querySelector('svg.i path')?.getAttribute('d');return d&&{...x,p:Switch.line(d,ink)}};
- async function show(){if(S.locked||Game.on||Date.now()-last<500)return;last=Date.now();drawBar();const c=Switch.look(),l=[];let g='';
-  for(const e of $('bar').querySelectorAll('button')){if(e.matches('.obg,.sd'))continue;const x=one(e,c[1]);if(!x)continue;const k=x.a=='task'?'t':x.a=='ext'?'e':'o'+(l.some(y=>y.k=='t'||y.k=='e'));if(g&&k!=g)l.push({k:g,n:'',s:9});g=k;l.push({...x,k})}
-  keys=l;await Running.bar(c,l.map(x=>({n:x.n,s:x.s,p:x.p,a:x.a_,b:x.b_})))}
+ const PAD=26,SIDE=['','bottom','top','left','right'];let keys=[],last=0,was=1;
+ /* a copy of the taskbar at one side of the screen, taken apart: the bar itself, and each icon with its place */
+ function parts(at){const b=$('bar').cloneNode(true),near=new Set(Running.groups().filter(g=>g.w.some(w=>w.id==Running.fg)).map(g=>g.key));
+  b.querySelectorAll('[aria-pressed],.run button').forEach(e=>{if(e.dataset.act!='spot')e.setAttribute('aria-pressed',e.dataset.act=='ext'&&near.has(e.dataset.v))});b.style.removeProperty('--need');
+  return Skin.stage(b,()=>{const need=Glass.need('dock',b);if(need)b.style.setProperty('--need',need);const R=b.getBoundingClientRect(),l=[],skip=new Set(),own=S.style!='drops';
+   for(const e of b.querySelectorAll('button')){const r=e.getBoundingClientRect(),o=e.closest('.open')?.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!r.width||o&&(x<o.left||x>o.right||y<o.top||y>o.bottom))continue;
+    const orb=e.querySelector('.orb'),m=orb||e.matches('.ic')&&e.querySelector('svg'),a=e.dataset.act,v=e.dataset.v||'',g=a=='ext'&&Running.groups().find(g=>g.key==v),bz=1+clamp(7/Math.max(r.width,r.height),.012,.13);
+    if(m)skip.add(m);l.push({a,v,n:g&&g.w.length==1?g.w[0].title:e.getAttribute('aria-label')||'',r,m:m&&Skin.read(m),z:S.motion&&S.bub?orb?1.13:bz:orb&&S.motion?1.06:1,t:own&&!o&&!e.matches('.sd')?Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius)*(/%/.test(getComputedStyle(e).borderTopLeftRadius)?r.width/100:1)||0,r.width/2,r.height/2):-1})}
+   /* where the wallpaper shows through: the bar, or in some styles each part of it */
+   const holes=[],hole=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width&&(c.backdropFilter!='none'||!/rgba\(0, 0, 0, 0\)/.test(c.backgroundColor)))holes.push([r.left-R.left,r.top-R.top,r.width,r.height,['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=c['border'+k+'Radius'];return Math.min(r.width/2,r.height/2,parseFloat(v)*(/%/.test(v)?r.width/100:1)||0)})]);else if(e==b)[...b.children].forEach(hole)};hole(b);
+   return{bar:Skin.read(b,skip),R,l,holes,tile:Skin.argb(getComputedStyle(b).getPropertyValue('--tile'))}},SIDE[at])}
+ async function show(at=1,ahead){if(S.locked||Game.on||!ahead&&Date.now()-last<500)return;if(!ahead){last=Date.now();drawBar()}was=at;const W=screen.width,H=screen.height,k=Skin.k,p=parts(SIDE[at]?at:1),w=await Skin.behind(W,H),{R}=p;
+  const under=g=>{for(const[x,y,a,b,r]of p.holes){g.save();g.beginPath();g.roundRect(x+.5,y+.5,a-1,b-1,r);g.clip();g.drawImage(w.c,(R.left+x)*w.k,(R.top+y)*w.k,a*w.k,b*w.k,x,y,a,b);g.restore()}};
+  const[base,...pics]=await Promise.all([Skin.draw(p.bar,k,PAD,under),...p.l.map(x=>x.m&&Skin.draw(x.m,k,14))]);if(ahead)return;keys=p.l;const q=v=>Math.round(v*k),X=v=>q(v-R.left+PAD),Y=v=>q(v-R.top+PAD);
+  await Running.bar([q(W),q(R.left-PAD),q(R.top-PAD),base.w,base.h,q(PAD),p.tile,base.d],p.l.map((x,i)=>[x.n,X(x.r.left),Y(x.r.top),q(x.r.width),q(x.r.height),q(x.t),Math.round(x.z*1000),...(x.m?[X(x.m.x-14),Y(x.m.y-14),pics[i].w,pics[i].h,pics[i].d]:[0,0,0,0,''])]))}
  async function hit(i){lastUse=Date.now();const x=keys[i];
   if(x?.a=='ext'){const g=Running.groups().find(g=>g.key==x.v);if(!g)return;const ids=Switch.last(g.w.map(w=>'x:'+w.id)).map(k=>k.slice(2)),at=ids.indexOf(Running.fg);
    if(at<0)return Running.front(ids[0]);return ids.length==1?Running.small(ids[0]):Running.front(ids.at(-1))}
   onlyBg(false);closePanels();await Running.home();if(!x)return;if(x.a=='task')return win(x.v)&&focusWin(x.v,true);if(x.a=='spot'&&!$('sp').hidden)return;
   [...$('bar').querySelectorAll(`[data-act="${x.a}"]`)].find(e=>(e.dataset.v||'')==x.v)?.click()}
+ /* another program came to the front: draw everything once, so it is there at once when asked for */
+ window.addEventListener('blur',()=>setTimeout(()=>{if(S.edgebar&&Running.state=='on'&&!document.hasFocus())show(was,true).catch(()=>{})},700));
  return{show,hit}})();

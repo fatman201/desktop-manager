@@ -198,6 +198,8 @@ const Wall=(()=>{
   copy(x,a,b){if(bad||!gl||!now||!cv.isConnected)return false;const k=mark();
    if(!fb||fb.k!=k||performance.now()-fb.at>2500){small(a,b);gl.readPixels(0,0,a,b,gl.RGBA,gl.UNSIGNED_BYTE,fb.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fb.k=k;fb.at=performance.now()}
    for(let y=0;y<b;y++)fb.i.data.set(fb.p.subarray((b-1-y)*a*4,(b-y)*a*4),y*a*4);x.putImageData(fb.i,0,0);return true},
+  /* a larger copy, for js/skin.js */
+  snap(a,b){if(bad||!gl||!to||!cv)return null;const c=document.createElement('canvas');c.width=a;c.height=b;if(!now)now=to;paint_(cv.width,cv.height);c.getContext('2d').drawImage(cv,0,0,a,b);return c},
   /* the same, but fetched in the background: waiting for the graphics card made the moving picture twitch every time */
   glance(a,b,done){if(bad||!gl||!now||!cv.isConnected)return;if(!gl.fenceSync||from)return done();if(fb?.wait)return;const k=mark(),g=gl;small(a,b);const o=g.createBuffer();g.bindBuffer(g.PIXEL_PACK_BUFFER,o);g.bufferData(g.PIXEL_PACK_BUFFER,a*b*4,g.STREAM_READ);
    g.readPixels(0,0,a,b,g.RGBA,g.UNSIGNED_BYTE,0);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);g.bindFramebuffer(g.FRAMEBUFFER,null);const f=fb,y=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();f.wait=true;let n=0;
