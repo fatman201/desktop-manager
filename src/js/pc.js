@@ -103,7 +103,7 @@ if($a[4] -eq '1' -and [IO.Directory]::Exists($t)){try{[IO.Directory]::Delete($t)
 'binempty'{Rb;$h=[Dm.Rb]::SHEmptyRecycleBinW([IntPtr]::Zero,[IntPtr]::Zero,7);if($h -ne 0 -and $h -ne -2147418113){throw 'bin'};return ''}
 default{throw 'unknown'}}};`;
  const row=r=>{const[n,k,z,at,a]=r.split('\x1f');return{n,dir:k=='d',z:+z,at:+at,hid:!!(+a&2)}},rows=s=>s.split('\x1e').filter(Boolean);
- const real=()=>{const h=Psh(LIB+FS+PSH_LOOP),pics=Psh(LIB+FS+PSH_LOOP,{idle:60000}),jobs=Psh(LIB+FS+PSH_LOOP,{idle:20000});let tmp='';const zips=Psh(LIB+ZIP+PSH_LOOP,{idle:20000,line:l=>{if(l[0]=='T')tmp=l.slice(1);else if(l[0]=='P'){const[n,all]=l.slice(1).split('\x1f');progress(+n,+all)}}}),looks=Psh(LIB+ZIP+PSH_LOOP,{idle:20000});   /* long copies and pictures never hold up opening a folder */
+ const real=()=>{const h=Psh(LIB+FS+PSH_LOOP,{idle:120000,share:true}),pics=Psh(LIB+FS+PSH_LOOP,{idle:20000}),jobs=Psh(LIB+FS+PSH_LOOP,{idle:20000});let tmp='';const zips=Psh(LIB+ZIP+PSH_LOOP,{idle:20000,line:l=>{if(l[0]=='T')tmp=l.slice(1);else if(l[0]=='P'){const[n,all]=l.slice(1).split('\x1f');progress(+n,+all)}}}),looks=Psh(LIB+ZIP+PSH_LOOP,{idle:20000});   /* long copies and pictures never hold up opening a folder */
   const each=s=>{const[n,...bad]=rows(s);return{n:+n,bad:bad.map(b=>{const[c,x]=b.split('\x1f');return{c,x}})}};
   /* made: the folder is new   ok: [name before, name after]   bad: like above */
   const sorted=s=>{const[made,...l]=s.split('\x1e').map(x=>x.split('\x1f'));return{made:made[0]=='1',ok:l.filter(x=>x[0]=='1').map(x=>[x[1],x[2]]),bad:l.filter(x=>x[0]!='1').map(x=>({x:x[1],c:x[2]}))}};

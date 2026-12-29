@@ -172,7 +172,7 @@ const Wall=(()=>{
   gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
   for(const k of['R','T','K','C','L'])U[k]=gl.getUniformLocation(pr,k);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cv.remove();cv=gl=fb=null;if(raf)cancelAnimationFrame(raf);raf=0;to=now=null;bad=++lost>3;setTimeout(paint,600)});
-  addEventListener('resize',()=>{size();kick()});document.addEventListener('visibilitychange',kick)}
+  addEventListener('resize',()=>{if(cv?.isConnected){size();kick()}});document.addEventListener('visibilitychange',kick)}
  /* a still picture may be sharp; a moving one stays small */
  function size(){if(!gl)return;const d=devicePixelRatio||1,w=innerWidth*d,h=innerHeight*d,k=Math.min(1,(move?RES[ri]:3840)/Math.max(w,h));const a=Math.max(2,Math.round(w*k)),b=Math.max(2,Math.round(h*k));/* a new size empties the canvas: draw at once, or it is black for a moment */if(cv.width!=a||cv.height!=b){cv.width=a;cv.height=b;if(to)draw()}}
  function draw(){const k=Math.min(1,(performance.now()-t0)/500),e=k*k*(3-2*k);now=from?from.map((v,i)=>v+(to[i]-v)*e):to;
@@ -195,6 +195,8 @@ const Wall=(()=>{
   rest(v){if(rest!=v){rest=v;if(!raf)last=prev=performance.now();kick()}},
   /* start fresh after the full look was asked for again */
   wake(){tired=false;ri=0;pace=FAST;keepRes();size();slow=seenN=rough=late=0},get moving(){return move},
+  /* a picture covers it: its memory on the graphics card is given back. show() makes it large again */
+  free(){setTimeout(()=>{if(gl&&cv&&!cv.isConnected&&cv.width>2){cv.width=cv.height=2}},1500)},
   /* a small copy of what is on the screen now, for js/glass.js */
   copy(x,a,b){if(bad||!gl||!now||!cv.isConnected)return false;const k=mark();
    if(!fb||fb.k!=k||performance.now()-fb.at>2500){small(a,b);gl.readPixels(0,0,a,b,gl.RGBA,gl.UNSIGNED_BYTE,fb.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fb.k=k;fb.at=performance.now()}

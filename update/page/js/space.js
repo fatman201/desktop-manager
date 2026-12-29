@@ -71,7 +71,7 @@ function Run($a){switch($a[1]){
 'gone'{[DmSpace]::Gone($a[2],[int64]$a[3]);return ''}
 default{throw 'unknown'}}};`;
  const rows=s=>s.split('\x1e').filter(Boolean).map(r=>r.split('\x1f'));
- const real=()=>{const p=Psh(SCAN+PSH_LOOP,{idle:6e5});return{
+ const real=()=>{const p=Psh(SCAN+PSH_LOOP,{idle:18e4});return{
   scan:d=>p.ask('scan',[d],60000),how:async()=>{const[done,n,z,cur]=(await p.ask('how')).split('\x1f');return{done:done=='1',n:+n,z:+z,cur}},stop:()=>p.stop(),
   dir:async d=>{const[[z,n,no],...l]=rows(await p.ask('dir',[d],60000)),r=l.find(x=>x[0]=='r');return{z:+z,n:+n,no:no=='1',more:r?{n:+r[1],z:+r[2]}:null,l:l.filter(x=>x[0]!='r').map(([k,n,z,x,no])=>({n,p:K.join(d,n),dir:k=='d',z:+z,no:no=='1',...(k=='d'?{f:+x}:{at:+x})}))}},
   top:async()=>rows(await p.ask('top')).map(([x,z,at])=>({p:x,n:K.base(x),dir:false,z:+z,at:+at})),

@@ -17,7 +17,7 @@
    ===================================================================== */
 Object.assign(I,{clip:'M8 6H6v14h12V6h-2M9 4h6v4H9zM9 12.500h6M9 16h4',pin:'M9 4h6l-.8 6 2.800 3.500H7L9.800 10zM12 13.500V20',hour:'M7 4h10M7 20h10M8 4c0 4.500 8 5.500 8 8s-8 3.500-8 8M16 4c0 4.500-8 5.500-8 8s8 3.500 8 8'});
 const Watch=(()=>{
- const EYE=String.raw`Add-Type -AssemblyName System.Windows.Forms;Add-Type -TypeDefinition ('using System;using System.Text;using System.Collections.Generic;using System.Diagnostics;using System.Runtime.InteropServices;
+ const EYE=String.raw`Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition ('using System;using System.Text;using System.Collections.Generic;using System.Diagnostics;using System.Runtime.InteropServices;
 public static class DmEye{
 [StructLayout(LayoutKind.Sequential)] struct LI{public uint s;public uint t;}
 [StructLayout(LayoutKind.Sequential)] struct RC{public int l,t,r,b;}
@@ -43,6 +43,9 @@ static Dictionary<uint,string[]> names=new Dictionary<uint,string[]>();static Di
 static Stopwatch W=Stopwatch.StartNew();static long last;
 static string Clean(string s){StringBuilder b=new StringBuilder();foreach(char c in s??~~)b.Append(char.IsControl(c)?(char)32:c);return b.ToString().Trim();}
 public static uint Seq(){return GetClipboardSequenceNumber();}
+static string Text(){System.Windows.Forms.IDataObject d=System.Windows.Forms.Clipboard.GetDataObject();if(d==null||d.GetDataPresent(~ExcludeClipboardContentFromMonitorProcessing~)||d.GetDataPresent(~Clipboard Viewer Ignore~))return ~~;
+if(d.GetDataPresent(~CanIncludeInClipboardHistory~)){System.IO.Stream m=d.GetData(~CanIncludeInClipboardHistory~) as System.IO.Stream;if(m!=null&&m.ReadByte()==0)return ~~;}return d.GetDataPresent(~UnicodeText~)?(d.GetData(~UnicodeText~) as string)??~~:~~;}
+public static string Copied(){string r=~~;Exception x=null;System.Threading.Thread t=new System.Threading.Thread(delegate(){try{r=Text();}catch(Exception e){x=e;}});t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();if(!t.Join(5000))throw new Exception(~slow~);if(x!=null)throw new Exception(x.Message);return r;}
 static string[] Of(uint p){string[] r;if(names.TryGetValue(p,out r))return r;r=new string[]{~~,~~,~0~};try{string f=~~;IntPtr h=OpenProcess(0x1000,false,p);if(h!=IntPtr.Zero){StringBuilder b=new StringBuilder(1024);int n=1024;if(QueryFullProcessImageNameW(h,0,b,ref n))f=b.ToString();CloseHandle(h);}
 if(f!=~~){r[0]=Clean(System.IO.Path.GetFileNameWithoutExtension(f));string g=f.ToLowerInvariant();foreach(string d in new string[]{~\\steamapps\\common\\~,~\\epic games\\~,~\\riot games\\~,~\\gog games\\~,~\\gog galaxy\\games\\~,~\\ubisoft game launcher\\games\\~,~\\ea games\\~,~\\origin games\\~,~\\xboxgames\\~,~\\rockstar games\\~,~\\roblox\\~})if(g.Contains(d))r[2]=~1~;try{r[1]=Clean(FileVersionInfo.GetVersionInfo(f).FileDescription);}catch(Exception){}}
 else using(Process q=Process.GetProcessById((int)p))r[0]=Clean(q.ProcessName);}catch(Exception){}if(names.Count>200)names.Clear();names[p]=r;return r;}
@@ -54,20 +57,18 @@ public static void Tick(bool count){long n=W.ElapsedMilliseconds,d=n-last;last=n
 public static string Take(){StringBuilder o=new StringBuilder();foreach(KeyValuePair<string,long> k in sum){if(o.Length>0)o.Append(V);o.Append(k.Key).Append(U).Append(desc[k.Key]).Append(U).Append(k.Value);}sum.Clear();return o.ToString();}}' -replace '~',[string][char]34);
 $global:clip='0';$global:use='0';$global:game='0';$global:g='';$global:seq=[DmEye]::Seq();$try=0;$n=0;
 function Calm($v){$k='Normal';if($v -eq '1'){$k='BelowNormal'};$q=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$PID)).ParentProcessId;$l=@($q)+@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$q) | Where-Object {$_.Name -eq 'powershell.exe'} | ForEach-Object {$_.ProcessId});foreach($i in $l){try{(Get-Process -Id $i).PriorityClass=$k}catch{}}};
-function Copied{$d=[Windows.Forms.Clipboard]::GetDataObject();if(-not $d){return ''};if($d.GetDataPresent('ExcludeClipboardContentFromMonitorProcessing') -or $d.GetDataPresent('Clipboard Viewer Ignore')){return ''};
-if($d.GetDataPresent('CanIncludeInClipboardHistory')){$m=$d.GetData('CanIncludeInClipboardHistory');if($m -is [IO.Stream] -and $m.ReadByte() -eq 0){return ''}};if(-not $d.GetDataPresent('UnicodeText')){return ''};return [string]$d.GetData('UnicodeText')};
 function Run($a){if($a[1] -eq 'calm'){Calm $a[2];return ''};if($a[1] -ne 'set'){throw 'unknown'};if($a[2] -eq '1' -and $global:clip -ne '1'){$global:seq=[DmEye]::Seq()};$global:clip=$a[2];$global:use=$a[3];$global:game=$a[4];$global:g='';return ''};
-Say 'READY';$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();
+Say 'READY';$r=Feed;$t=$r.ReadLineAsync();
 while($true){[DmEye]::Tick($use -eq '1');$n++;if($n -ge 10){$n=0;$o=[DmEye]::Take();if($o){Say ('U'+$o)}};
 if($game -eq '1'){$f=[DmEye]::Front();if($f -cne $g){$global:g=$f;Say ('G'+$f)}};
-if($clip -eq '1'){$q=[DmEye]::Seq();if($q -ne $seq){try{$x=Copied;$global:seq=$q;$try=0;if($x -and $x.Length -le 50000){Say ('C'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($x))+$u+[DmEye]::Who()[1])}}catch{$try++;if($try -gt 4){$global:seq=$q;$try=0}}}};
+if($clip -eq '1'){$q=[DmEye]::Seq();if($q -ne $seq){try{$x=[DmEye]::Copied();$global:seq=$q;$try=0;if($x -and $x.Length -le 50000){Say ('C'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($x))+$u+[DmEye]::Who()[1])}}catch{$try++;if($try -gt 4){$global:seq=$q;$try=0}}}};
 if($t.Wait(1000)){$l=$t.Result;if($null -eq $l){break};$a=@($l.Split([char]31));try{$o=Run $a;Say ('R'+$a[0]+$u+'1'+$u+$o)}catch{Say ('R'+$a[0]+$u+'0'+$u+(Why $_))};$t=$r.ReadLineAsync()}}`;
  let p=null,sent='',busy=false,next=0,fails=0;const want=()=>WinApp.on&&WinApp.perm=='granted'&&(S.clip||S.scr||S.gm);let calm_=false;
  function line(l){if(l[0]=='C'){const[b,who]=l.slice(1).split('\x1f');try{Clip.add(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))),who||'')}catch(e){}}
   else if(l[0]=='G'){const[e,n,f,x,g]=l.slice(1).split('\x1f');Game.see({e,n,full:f=='1',d3d:x=='1',dir:g=='1'})}
   else if(l[0]=='U')Use.add(l.slice(1).split('\x1e').map(r=>r.split('\x1f')).filter(r=>r[0]&&+r[2]>0&&+r[2]<6e4))}
  async function sync(){if(!want()){if(p&&!busy){p.stop();p=null;sent='';Game.see(null)}return}const f=[S.clip?1:0,S.scr?1:0,S.gm?1:0];if(busy||p?.on&&sent==f.join()||Date.now()<next)return;busy=true;
-  try{p||=Psh(EYE,{line,gone(){sent=''}});await p.ask('set',f,20000);sent=f.join();fails=0}catch(e){sent='';next=Date.now()+Math.min(6e5,1e4*2**fails++)}busy=false}
+  try{p||=Psh(EYE,{share:true,line,gone(){sent=''}});await p.ask('set',f,20000);sent=f.join();fails=0}catch(e){sent='';next=Date.now()+Math.min(6e5,1e4*2**fails++)}busy=false}
  setInterval(sync,1000);
  return{sync,script:()=>PSH_BASE+EYE,calm(v){if(v==calm_)return;calm_=v;if(p?.on)p.ask('calm',[v?1:0],20000).catch(()=>{})},get on(){return!!p?.on},reread(){Clip.reread();Use.reread()}}
 })();

@@ -43,5 +43,5 @@ function paint(){WinApp.screen();const own=S.usePic&&pic;if(own)readPic();const 
  root.dataset.c=S.style;for(const k of['ckfont','ckw','ckc','cke','ckl','ckp'])root.dataset[k]=S[k];root.className=(S.motion?S.bub?'bub ':'':'still ')+(l?'light':'dark')+(p?' pic':'')+(onDark?' dk':'');root.lang=S.lang;$('dim').style.opacity=S.dim/100;
  if(!p&&Wall.show($('bg'),wn,l,S.motion)){[...$('bg').children].forEach(e=>e.tagName!='CANVAS'&&e.remove());bgKey='wall';return}
  const key=p?'p'+p.length+p.slice(-40):wn+l;if(key==bgKey)return;bgKey=key;
- const d=document.createElement('div');d.style.backgroundImage=p?`url("${p}")`:Wall.css(wn,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>old.forEach(o=>o.remove());
+ const d=document.createElement('div');d.style.backgroundImage=p?`url("${p}")`:Wall.css(wn,l);const old=[...$('bg').children];$('bg').append(d);const end=()=>{old.forEach(o=>o.remove());Wall.free()};
  if(!old.length||!S.motion)end();else d.animate([{opacity:0},{opacity:1}],400).onfinish=end}

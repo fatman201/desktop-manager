@@ -119,7 +119,7 @@ function Run($a){if($a[1] -ne 'icon'){throw 'unknown'};foreach($p in @(Ways $a))
  const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
  async function read(k,{name,from}){if(demo())return OWN_DEMO[k]||'';if(k.startsWith('f:'))return ask(from.slice(2),'','','');const a=S.apps.find(a=>fold(a.n)==k)||{n:name},x=from.startsWith('e:')?a.x||'':from||a.x||'',e=from.startsWith('e:')?from.slice(2):WinApp.exeOf(a);
   return ask(WinApp.cleanFile(x),/^[\p{L}\p{N}_ .+()-]+$/u.test(e)?e:'',[name,...WinApp.names(a)].join('|'),(a.l||'').split(':')[0])}
- async function ask(...l){h||=Psh(IC+PSH_LOOP,{idle:30000});const r=await h.ask('icon',l,20000);return r&&'data:image/png;base64,'+r}
+ async function ask(...l){h||=Psh(IC+PSH_LOOP,{idle:30000,share:true});const r=await h.ask('icon',l,20000);return r&&'data:image/png;base64,'+r}
  let bad=0;async function go(){if(busy||!wait.size||bad>2)return;busy=true;try{while(wait.size){if(!demo()&&(!real()||Game.on||S.locked))break;const[k,o]=wait.entries().next().value;let e=null;
     try{const u=await read(k,o);if(u)e=make(await load(u))}catch(x){if(x.code=='perm'||x.code=='ended'){bad++;h=null;break}}
     wait.delete(k);db.l[k]=e?{...e,at:Date.now()}:{at:Date.now()};if(e)soon();await new Promise(r=>setTimeout(r,20))}}finally{busy=false;keep()}}

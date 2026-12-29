@@ -36,7 +36,7 @@ const Widgets=(()=>{
  const NET=String.raw`try{[Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072}catch{};
 function Run($a){if($a[1] -ne 'get' -or $a[2] -notmatch '^https://(api|geocoding-api)\.open-meteo\.com/v1/'){throw 'unknown'};$w=New-Object Net.WebClient;try{$w.Encoding=[Text.Encoding]::UTF8;return ($w.DownloadString($a[2]) -replace '[\x00-\x1f]',' ')}finally{$w.Dispose()}};`;
  let net=null,wx=null,next=0,fails=0,busy=false;
- const ask_=async u=>{net||=Psh(NET+PSH_LOOP,{idle:20000});const r=parse(await net.ask('get',[u],25000));if(!r)throw Error('answer');return r};
+ const ask_=async u=>{net||=Psh(NET+PSH_LOOP,{idle:20000,share:true});const r=parse(await net.ask('get',[u],25000));if(!r)throw Error('answer');return r};
  const spot=c=>c&&c.la+','+c.lo;
  /* code of the World Meteorological Organization: [sign, name] */
  const SKY=c=>c==0?['sun','Clear sky']:c==1?['sun','Mostly clear']:c==2?['part','Partly cloudy']:c==3?['cloud','Overcast']:c==45||c==48?['fog','Fog']:c==56||c==57||c==66||c==67?['rain','Freezing rain']:c>=51&&c<=55?['rain','Drizzle']:c>=61&&c<=65?['rain','Rain']:c>=71&&c<=77?['snow','Snow']:c>=80&&c<=82?['rain','Showers']:c==85||c==86?['snow','Snow showers']:c>=95?['storm','Thunderstorm']:['cloud','Cloudy'];
@@ -102,7 +102,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  let mon=null,st=null,due_=0,asking=false,bad_=0,disks=[],dat=0;const GB=2**30,gb=n=>(n/GB).toLocaleString(locale(),{maximumFractionDigits:n/GB<10?1:0});
  function fake(){const w=(v,a,b,s)=>clamp((v??(a+b)/2)+(Math.random()-.5)*s,a,b);disks=[{n:'C:',f:214*GB,t:931*GB},{n:'D:',f:1240*GB,t:1863*GB}];st={cpu:w(st?.cpu,6,46,14),gpu:w(st?.gpu,3,38,12),mt:32*GB,mu:w(st?.mu,11*GB,14*GB,.5*GB)};stats()}
  async function measure(){if(asking)return;if(demo())return fake();if(!can())return;asking=true;const full=Date.now()-dat>3e4;
-  try{mon||=Psh(STAT+PSH_LOOP,{idle:9e4});const[c,mu,mt,g,d]=(await mon.ask('stat',[full?1:''],20000)).split('\x1f'),dec=v=>num(String(v).replace(',','.'));st={cpu:dec(c),mu:dec(mu),mt:dec(mt),gpu:dec(g)};bad_=0;if(full){dat=Date.now();disks=(d||'').split(';').map(x=>/^([A-Z]:)(\d+)\/(\d+)$/.exec(x)).filter(Boolean).map(x=>({n:x[1],f:+x[2],t:+x[3]})).filter(x=>x.t>0).slice(0,5)}}catch(e){if(++bad_>2)st=null}
+  try{mon||=Psh(STAT+PSH_LOOP,{idle:9e4,share:true});const[c,mu,mt,g,d]=(await mon.ask('stat',[full?1:''],20000)).split('\x1f'),dec=v=>num(String(v).replace(',','.'));st={cpu:dec(c),mu:dec(mu),mt:dec(mt),gpu:dec(g)};bad_=0;if(full){dat=Date.now();disks=(d||'').split(';').map(x=>/^([A-Z]:)(\d+)\/(\d+)$/.exec(x)).filter(Boolean).map(x=>({n:x[1],f:+x[2],t:+x[3]})).filter(x=>x.t>0).slice(0,5)}}catch(e){if(++bad_>2)st=null}
   asking=false;if(on('pc'))stats()}
  const ring=(k,n)=>`<div class="wg1" data-g="${k}" role="img"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><circle class="v" cx="36" cy="36" r="30" pathLength="100"/></svg><b>–</b><span>${t(n)}</span><small class="mute"></small></div>`;
  function stats(){const e=el('pc');if(!e)return;const gpu=!st||st.gpu!=null;

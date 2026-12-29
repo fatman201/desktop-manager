@@ -52,7 +52,7 @@ const Glass=(()=>{
  /* ---- what is behind the glass: a tiny copy of the wallpaper ---- */
  const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const cx=cv.getContext('2d',{willReadFrequently:true});
  let map=null,img=null,imgOf='';
- function look(){map=null;try{const p=Pics.now;if(p){const k=p.length+p.slice(-40);if(k!=imgOf){imgOf=k;img=null;const i=new Image();i.onload=()=>{img=i;soon()};i.src=p}if(!img)return;const s=Math.max(innerWidth/img.width,innerHeight/img.height),a=innerWidth/s,b=innerHeight/s;cx.drawImage(img,(img.width-a)/2,(img.height-b)/2,a,b,0,0,GW,GH)}
+ function look(){map=null;try{const p=Pics.now;if(p){const k=p.length+p.slice(-40);if(k!=imgOf){imgOf=k;img=null;const i=new Image();i.onload=()=>{if(k!=imgOf)return;/* a small copy is enough here */const c=document.createElement('canvas'),q=Math.min(1,480/i.width);c.width=Math.max(1,Math.round(i.width*q));c.height=Math.max(1,Math.round(i.height*q));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);img=c;soon()};i.src=p}if(!img)return;const s=Math.max(innerWidth/img.width,innerHeight/img.height),a=innerWidth/s,b=innerHeight/s;cx.drawImage(img,(img.width-a)/2,(img.height-b)/2,a,b,0,0,GW,GH)}
    else if(!Wall.copy(cx,GW,GH))return;/* the large clock lies behind windows and Start too, and it is as bright as text */
    const k=document.querySelector('#widget .bigclock')?.getBoundingClientRect();if(k?.width){cx.globalAlpha=.7;cx.fillStyle=root.style.getPropertyValue('--dink');cx.fillRect(k.left/innerWidth*GW,k.top/innerHeight*GH,k.width/innerWidth*GW,k.height/innerHeight*GH);cx.globalAlpha=1}
    map=cx.getImageData(0,0,GW,GH).data}catch(e){map=null}}

@@ -171,6 +171,8 @@ delegate bool P(IntPtr h,IntPtr l);
 [DllImport(~user32.dll~)]static extern bool PostThreadMessageW(uint t,uint m,IntPtr w,IntPtr l);
 [DllImport(~user32.dll~)]static extern short GetKeyState(int k);
 [DllImport(~kernel32.dll~)]static extern uint GetCurrentThreadId();
+[DllImport(~kernel32.dll~)]static extern bool SetProcessWorkingSetSize(IntPtr p,IntPtr a,IntPtr b);
+public static void Slim(){GC.Collect();SetProcessWorkingSetSize(new IntPtr(-1),new IntPtr(-1),new IntPtr(-1));}
 [DllImport(~dwmapi.dll~)]static extern int DwmGetWindowAttribute(IntPtr h,int a,out int v,int n);
 static Dictionary<uint,string[]> names=new Dictionary<uint,string[]>();
 static string Clean(string s){StringBuilder b=new StringBuilder();foreach(char c in s??~~)b.Append(char.IsControl(c)?(char)32:c);return b.ToString().Trim();}
@@ -237,7 +239,7 @@ else if(ok&&a[0]==~m~)ShowWindowAsync(h,6);
 else if(ok&&a[0]==~c~)PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero);
 return ~A~+a[2]+(ok?~ 1~:~ 0~);}
 }`;
- const script=()=>`$ErrorActionPreference='Stop';try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{};Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('${CS.replace(/\n/g,' ')}' -replace '~',[string][char]34);$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();$o='-';while($true){$n=[DmWin]::List();if($n -cne $o){$o=$n;[Console]::Out.WriteLine('W'+$n);[Console]::Out.Flush()};if($t.Wait(1000)){$c=$t.Result;if($null -eq $c){break};[Console]::Out.WriteLine([DmWin]::Act($c));[Console]::Out.Flush();$t=$r.ReadLineAsync();if($c -notmatch '^[sbij] '){Start-Sleep -Milliseconds 150}}}`;
+ const script=()=>`$ErrorActionPreference='Stop';try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{};Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('${CS.replace(/\n/g,' ')}' -replace '~',[string][char]34);$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();$o='-';$z=0;while($true){if(++$z -eq 25){[DmWin]::Slim()};$n=[DmWin]::List();if($n -cne $o){$o=$n;[Console]::Out.WriteLine('W'+$n);[Console]::Out.Flush()};if($t.Wait(1000)){$c=$t.Result;if($null -eq $c){break};[Console]::Out.WriteLine([DmWin]::Act($c));[Console]::Out.Flush();$t=$r.ReadLineAsync();if($c -notmatch '^[sbij] '){Start-Sleep -Milliseconds 150}}}`;
 
  /* the second way, for computers that do not allow the first: plain Get-Process, one window for each program.
     It ends by itself once the program that started it is gone. */

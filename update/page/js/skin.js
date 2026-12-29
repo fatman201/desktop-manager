@@ -14,7 +14,7 @@ const Skin=(()=>{
  const BOX='background-color background-image background-position background-size background-repeat background-origin background-clip border-top border-right border-bottom border-left border-top-left-radius border-top-right-radius border-bottom-right-radius border-bottom-left-radius box-shadow filter'.split(' ');
  const INK='fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-opacity stroke-dasharray opacity filter color'.split(' ');
  const css=(cs,l)=>l.map(k=>[k,cs.getPropertyValue(k)]).filter(([k,v])=>v&&(v!='none'||k=='fill')).map(([k,v])=>k+':'+v).join(';');
- const made=new Map(),NS='http://www.w3.org/2000/svg';
+ let heavy=0;const made=new Map(),NS='http://www.w3.org/2000/svg';
  /* the parts below e as a flat list of boxes, icons and lines of letters. skip: elements that become pictures of their own */
  function read(e,skip){const boxes=[],text=[],R=e.getBoundingClientRect();
   const walk=(n,op,clip)=>{const cs=getComputedStyle(n);if(cs.display=='none'||n!=e&&skip?.has(n))return;const r=n.getBoundingClientRect();if(n!=e)op*=+cs.opacity;if(!op)return;
@@ -45,7 +45,7 @@ const Skin=(()=>{
    /* a faded part fades as a whole */
    if(p.o<1){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.fillStyle=`rgb(0 0 0/${p.o})`;g.fillRect(0,0,w,h)}
    return{w,h,d:c.toDataURL(type,.9).split(',')[1]}})();
-  if(made.size>240)made.clear();made.set(id,job);job.catch(()=>made.delete(id));return job}
+  if(made.size>240||heavy>6e6){made.clear();heavy=0}made.set(id,job);job.then(r=>heavy+=r.d.length+2*id.length,()=>{});job.catch(()=>made.delete(id));return job}
  /* ---- the wallpaper as seen through the glass, small, for the whole screen ---- */
  let wall=null,wkey='',wat=0,img=null,iof='';
  async function behind(W,H){const p=Pics.now,g=getComputedStyle(document.documentElement).getPropertyValue('--glass'),f=/blur\(([\d.]+)px\)/.exec(g),sat=/saturate\([^)]*\)/.exec(g)?.[0]||'',key=[p.length+p.slice(-40),Looks.wall(),isLight(),g,S.dim,W,H].join();
@@ -54,7 +54,7 @@ const Skin=(()=>{
   if(!src){const p=(WALLS[Looks.wall()]||WALLS.silk)[isLight()?'light':'dark'],q=x.createLinearGradient(0,0,0,b);q.addColorStop(0,p[0]);q.addColorStop(1,p[1]);x.fillStyle=q;x.fillRect(0,0,a,b);const r=x.createRadialGradient(a*.85,b*.95,0,a*.85,b*.95,a*.55);r.addColorStop(0,p[4]);r.addColorStop(1,'transparent');x.fillStyle=r;x.fillRect(0,0,a,b)}
   if(src){const s=Math.max(a/src.width,b/src.height),w=src.width*s,h=src.height*s,put=()=>x.drawImage(src,(a-w)/2,(b-h)/2,w,h);put();if(f){x.filter=`blur(${f[1]*k}px) ${sat}`;put();x.filter='none'}}
   if(S.dim){x.fillStyle=`rgb(0 0 0/${S.dim/100})`;x.fillRect(0,0,a,b)}
-  wkey=key;wat=Date.now();return wall={c,k}}
+  wkey=key;wat=Date.now();img=null;iof='';return wall={c,k}}
  /* a place outside of everything where a copy can be measured. It is gone before anything is shown */
  function stage(html,f,side='bottom'){const o=document.createElement('div');o.dataset.side=side;o.inert=true;o.style.cssText=`position:fixed;left:0;top:0;width:${screen.width}px;height:${screen.height}px;pointer-events:none;overflow:hidden;contain:strict;z-index:-1`;if(typeof html=='string')o.innerHTML=html;else o.append(html);document.body.append(o);try{return f(o)}finally{o.remove()}}
  /* a color with its own density as one number, for the helper */

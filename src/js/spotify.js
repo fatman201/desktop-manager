@@ -34,9 +34,9 @@ function Run($a){switch($a[1]){'http'{return (Http $a)}'login'{return (Login $a)
  if(!acc||!/^[0-9a-f]{32}$/i.test(acc.id)||typeof acc.r!='string')acc=null;
  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rnd=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
  const form=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
- async function http(m,u,t='',b=''){net||=Psh(NET+PSH_LOOP,{idle:600000});const r=await net.ask('http',[m,u,t,b],30000),[st,w,...x]=r.split('\x1f');return{st:+st,wait:+w||0,j:parse(x.join('\x1f'))}}
+ async function http(m,u,t='',b=''){net||=Psh(NET+PSH_LOOP,{idle:120000,share:true});const r=await net.ask('http',[m,u,t,b],30000),[st,w,...x]=r.split('\x1f');return{st:+st,wait:+w||0,j:parse(x.join('\x1f'))}}
  /* a broken connection gets a new process and one more try; not for POST, which would then happen twice */
- const nap=ms=>new Promise(r=>setTimeout(r,ms));async function sure(m,...a){net||=Psh(NET+PSH_LOOP,{idle:600000});const n=net;try{return await http(m,...a)}catch(e){if(net==n){net=null;n.stop()}if(m=='POST'||/^(perm|slow)$/.test(e.code))throw e;await nap(300);return http(m,...a)}}
+ const nap=ms=>new Promise(r=>setTimeout(r,ms));async function sure(m,...a){net||=Psh(NET+PSH_LOOP,{idle:120000,share:true});const n=net;try{return await http(m,...a)}catch(e){if(net==n){net=null;n.stop()}if(m=='POST'||/^(perm|slow)$/.test(e.code))throw e;await nap(300);return http(m,...a)}}
  const forget=()=>{acc=null;tok='';me='';put(KEY,null)};
  async function token(o){const r=await http('POST','https://accounts.spotify.com/api/token','',form(o));if(r.st!=200||!r.j?.access_token){if(r.j?.error=='invalid_grant'){forget();throw err('again')}throw err(r.j?.error=='invalid_client'?'client':'login',r.j?.error_description||String(r.st))}
   tok=r.j.access_token;till=Date.now()+(r.j.expires_in-60)*1000;acc={id:o.client_id,r:r.j.refresh_token||acc?.r||''};put(KEY,JSON.stringify(acc))}
@@ -99,7 +99,7 @@ $p=Wait1 ($s.TryGetMediaPropertiesAsync()) $pt;$b=$s.GetPlaybackInfo();$l=$s.Get
 $pos=$l.Position.TotalMilliseconds;$play=[int]$b.PlaybackStatus -eq 4;$up=$l.LastUpdatedTime;$k=(One $p.Title),(One $p.Artist),(One $p.AlbumTitle),$(if($play){1}else{0}),[int64]$l.EndTime.TotalMilliseconds,$(if($b.IsShuffleActive){1}else{0}),[int]$b.AutoRepeatMode;
 $n=($k+@($up.Ticks)) -join $u;if($n -ne $script:was){$script:was=$n;if($play -and $up.Year -gt 2000){$pos+=([DateTimeOffset]::Now-$up).TotalMilliseconds};Say ('S'+(($k+@([int64]$pos)) -join $u))}};
 function Cmd($a){$s=Sess;if(-not $s){return};$o=$null;switch($a[0]){'toggle'{$o=$s.TryTogglePlayPauseAsync()}'next'{$o=$s.TrySkipNextAsync()}'prev'{$o=$s.TrySkipPreviousAsync()}'seek'{$o=$s.TryChangePlaybackPositionAsync([int64]$a[1]*10000)}'shuffle'{$o=$s.TryChangeShuffleActiveAsync($a[1] -eq '1')}'repeat'{$o=$s.TryChangeAutoRepeatModeAsync([Windows.Media.MediaPlaybackAutoRepeatMode][int]$a[1])}};if($o){if(-not (Wait1 $o ([bool]))){Say 'F'}}};
-Say 'READY';$r=New-Object IO.StreamReader([Console]::OpenStandardInput());$t=$r.ReadLineAsync();
+Say 'READY';$r=Feed;$t=$r.ReadLineAsync();
 while($true){try{Look}catch{};if($t.Wait(900)){$l=$t.Result;if($null -eq $l){break};try{Cmd @($l.Split([char]31))}catch{Say 'F'};$t=$r.ReadLineAsync();Start-Sleep -Milliseconds 120}}`;
 
  let st='off',now=null,tab='home',full=false,over=false,q='',proc=null,tries=0,later=0,opened=[],lib='playlist',joining=false;
@@ -133,7 +133,7 @@ while($true){try{Look}catch{};if($t.Wait(900)){$l=$t.Result;if($null -eq $l){bre
  function line(l){if(l=='N'){st='idle';now=null;full=false;return calm(draw)}if(l=='F'){say(t('Spotify did not accept this.'));return}
   if(l[0]!='S')return;const ran=now?.play;const[n,a,al,p,dur,sh,rep,ps]=l.slice(1).split('\x1f');if(!n)return;const old=now&&key(now);now={n,a,al,play:p=='1',dur:+dur,sh:sh=='1',rep:+rep,pos:clamp(+ps,0,+dur||0),at:Date.now()};st='ok';if(now.play&&!ran&&Date.now()-hush>3000)Yt.pause();if(key(now)!=old)probe(1500);calm(draw)}
  function sync(){const want=WinApp.on&&(S.sp||S.wgmus)&&WinApp.perm=='granted';if(!want){if(proc){const p=proc;proc=null;p.stop()}if(WinApp.on){st=WinApp.perm=='granted'?'off':'perm';now=null}return}
-  if(proc||later||st=='fail')return;st='wait';let t0=Date.now();const p=proc=Psh(PS,{line:l=>{if(proc==p){tries=0;line(l)}},gone:()=>{if(proc!=p)return;proc=null;now=null;if(Date.now()-t0<60000)tries++;else tries=0;if(tries>2){st='fail';return calm(draw)}later=setTimeout(()=>{later=0;sync()},1500*tries+500)}});
+  if(proc||later||st=='fail')return;st='wait';let t0=Date.now();const p=proc=Psh(PS,{share:true,line:l=>{if(proc==p){tries=0;line(l)}},gone:()=>{if(proc!=p)return;proc=null;now=null;if(Date.now()-t0<60000)tries++;else tries=0;if(tries>2){st='fail';return calm(draw)}later=setTimeout(()=>{later=0;sync()},1500*tries+500)}});
   p.start().then(()=>{if(proc==p&&st=='wait'){st='idle';calm(draw)}},()=>{})}
  /* one of the two players at a time */
  let hush=0;const quiet=()=>{hush=Date.now();if(now?.play)cmd('toggle')};
