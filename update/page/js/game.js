@@ -29,8 +29,8 @@ const Game=(()=>{
   if(!known(f.e)){S.gms.unshift({id:uid(),e:f.e.toLowerCase().slice(0,80),n:now.n.slice(0,80),on:true});S.gms.length=Math.min(S.gms.length,60);save()}
   if(!was)enter();redraw()}
  function finish(){clearTimeout(over);over=0;now=null;if(!man)leave();redraw()}
- function enter(){missed=0;if(S.gmlow){Widgets.pause();Watch.calm(true)}}
- function leave(){Watch.calm(false);const n=missed;missed=0;if(n)toast(t(n==1?'1 message came during the game.':'{n} messages came during the game.',{n}),{title:t('Game mode'),kind:'game',ms:12000,acts:[{n:t('Show'),p:1,f:()=>$('center').hidden&&openCenter()}]})}
+ function enter(){missed=0;Running.keys();Running.desk();if(S.gmlow){Widgets.pause();Watch.calm(true)}}
+ function leave(){Running.keys();Running.desk();Watch.calm(false);const n=missed;missed=0;if(n)toast(t(n==1?'1 message came during the game.':'{n} messages came during the game.',{n}),{title:t('Game mode'),kind:'game',ms:12000,acts:[{n:t('Show'),p:1,f:()=>$('center').hidden&&openCenter()}]})}
  /* a short look at another program does not end it */
  function see(f){front=f;if(!S.gm){if(now)finish();return}if(is(f)){if(now)begin(f);else if(!soon)soon=setTimeout(()=>{soon=0;if(is(front))begin(front)},2500)}else{clearTimeout(soon);soon=0;if(now&&!over)over=setTimeout(finish,2e4)}}
  function hand(v){if(man==v)return;const was=on();man=v;if(!was&&on())enter();else if(was&&!on())leave();Wall.rest(man&&S.gmbg);redraw()}

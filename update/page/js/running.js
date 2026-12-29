@@ -113,7 +113,13 @@ if(!Front(h)){n++;Ask(h);}
 Quiet(h);return Front(h)?n:9;}
 [DllImport(~user32.dll~)]static extern bool SetProcessDPIAware();
 static DmBox box;static volatile bool hold,again;static System.Threading.ManualResetEvent boxed=new System.Threading.ManualResetEvent(false);
-static void Stage(){try{SetProcessDPIAware();DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
+delegate void Ev(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m);
+[DllImport(~user32.dll~)]static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev p,uint q,uint t,uint f);
+static Ev fore;static long home;static int rising;
+static bool Desk(IntPtr h){StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);string z=c.ToString();return z==~Progman~||z==~WorkerW~;}
+static void Fore(IntPtr k,uint e,IntPtr h,int o,int c,uint t,uint m){if(home!=0&&Desk(h)&&System.Threading.Interlocked.Exchange(ref rising,1)==0){System.Threading.Thread r=new System.Threading.Thread(Rise);r.IsBackground=true;r.Start();}}
+static void Rise(){try{for(int i=0;i<4;i++){System.Threading.Thread.Sleep(i==0?200:350);IntPtr t=new IntPtr(home);if(t==IntPtr.Zero||!IsWindow(t)||!Desk(GetForegroundWindow())||Seen(t))break;Raise(t);}}catch(Exception){}System.Threading.Interlocked.Exchange(ref rising,0);}
+static void Stage(){try{SetProcessDPIAware();fore=Fore;SetWinEventHook(3,3,IntPtr.Zero,fore,0,0,0);DmBox b=new DmBox();b.Pick=delegate(int i){Tell(~C~+i);again=true;b.Off();};if(b.Handle!=IntPtr.Zero)box=b;boxed.Set();Application.Run();}catch(Exception){box=null;boxed.Set();}}
 static void Warm(){if(warm)return;warm=true;System.Threading.Thread t=new System.Threading.Thread(Stage);t.SetApartmentState(System.Threading.ApartmentState.STA);t.IsBackground=true;t.Start();}
 static bool warm;
 static void Shut(){hold=false;DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(b.Off));}
@@ -131,6 +137,7 @@ got=false;done.Reset();return PostThreadMessageW(loop,0x8001,new IntPtr(k),IntPt
 public static string Act(string line){if(line.Length>2&&line[0]==(char)115&&line[1]==(char)32){int e=line.IndexOf((char)32,2);return ~A~+line.Substring(2,e-2)+(Paint(line.Substring(e+1))?~ 1~:~ 0~);}
 string[] a=line.Split((char)32);long v;if(a.Length!=3||!long.TryParse(a[1],out v))return ~~;IntPtr h=new IntPtr(v);bool ok=IsWindow(h);
 if(a[0].Length==2&&a[0][0]==(char)107)return ~A~+a[2]+(Hot(a[0][1]-48)?~ 1~:~ 0~);
+if(a[0]==~d~){home=v;if(v!=0)Warm();return ~A~+a[2]+~ 1~;}
 if(a[0]==~i~){DmBox b=box;if(b!=null)b.BeginInvoke(new MethodInvoker(delegate{b.Go((int)v);}));return ~A~+a[2]+~ 1~;}
 if(ok&&a[0]==~f~)return ~A~+a[2]+~ 1 ~+Raise(h);
 else if(ok&&a[0]==~v~){Quiet(h);ok=Seen(h);}
@@ -162,16 +169,21 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
   if(line[0]!='W')return;if(state!='on'){state='on';setTimeout(()=>calm(refresh))}
   list=line.slice(1).split('\x1e').filter(Boolean).map(r=>{const[id,e,desc,min,fg,...n]=r.split('\x1f');return{id,exe:e||'',desc:desc||'',min:min=='1',fg:fg=='1',title:n.join(' ')}}).filter(w=>/^h?-?\d+$/.test(w.id)&&!HIDE.test(w.exe));
   /* this app's own window does not belong on its own taskbar */
-  const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine)Switch.touch('x:'+f.id)}
+  const me=list.find(w=>w.title==document.title)||(document.hasFocus()?list.find(w=>w.fg&&/claude/i.test(w.exe)&&w.title!='Claude'):null);if(me)mine=me.id;{const f=list.find(w=>w.fg);if(f&&f.id!=mine)Switch.touch('x:'+f.id);if(rest){if(f?.id!=mine)rest=1;else if(rest==1){rest=0;desk()}}}
   const gs=groups();if(known)added=gs.findLast(g=>!known.has(g.key))?.key||added;known=new Set(gs.map(g=>g.key));const s=gs.map(g=>g.key+g.n+g.w.map(w=>w.id+w.title+w.min)).join('|');if(s!=sig){sig=s;show()}}
  /* asks for the shortcut, or gives it back: not while locked or in a game */
  const HOT={tab:1,lt:2,f1:3,off:0};let hot='0|',hotno='';
  async function keys(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.locked||Game.on?0:HOT[S.hot]||0,p=proc,now=k+'|'+(k?mine:'');if(now==hot)return;hot=now;const ok=await tell('k'+k,mine);if(proc!=p||!k)return;
   if(ok)hotno='';else if(hotno!=S.hot){hotno=S.hot;toast(t('{k} already belongs to another program. Choose another one in Settings.',{k:hotName()}),{title:t('Switch window'),kind:'run',acts:[{n:t('Settings'),p:1,f:()=>openWin('settings',{cat:'keys'})}]})}}
- const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(keys,1000);
+ /* when the desktop of Windows would come up, this window comes instead (S.deskup). Not in a game, not for a moment
+    after this window made room for a program (pause), and not after "Minimize" until it is used again (rest) */
+ let put='0',rest=0,pause=0;
+ function desk(){if(!proc||way!=1||state!='on'||!mine)return;const k=S.deskup&&!Game.on&&!rest&&Date.now()>=pause?mine:'0';if(k==put)return;put=k;return tell('d',k)}
+ function yield_(hand){if(hand)rest=2;else{pause=Date.now()+1e4;setTimeout(desk,10100)}return Promise.race([desk(),nap(500)])}
+ const hotName=()=>({tab:'Ctrl+Tab',lt:'Ctrl+Í',f1:'Ctrl+F1'})[S.hot]||'';setInterval(()=>{keys();desk()},1000);
  let known=null,added='',raised='';const draw=()=>{drawBar();drawStart(true);if(added){$('bar').querySelector(`.run [data-v="${CSS.escape(added)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});added=''}},show=()=>calm(draw);
  function groups(){const m=new Map();for(const w of list)if(w.id!=mine){const x=dress(w);m.has(x.key)?m.get(x.key).w.push(x):m.set(x.key,{key:x.key,n:x.n,i:x.i,w:[x]})}return[...m.values()]}
- function kill(){const p=proc;proc=null;hot='0|';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
+ function kill(){const p=proc;proc=null;hot='0|';put='0';Switch.end(true);clearTimeout(guard);if(p){p.stdin?.end?.()?.catch?.(()=>{});p.kill?.()?.catch?.(()=>{})}}
  function stop(){kill();list=[];sig='';if(state!='fail')state='off'}
  /* called when the setting or the permission changes */
  function sync(desk,perm){d=desk||d;const on=!!d&&S.runbar&&perm=='granted';if(!on){if(proc||list.length){stop();show()}return}if(!proc&&state!='fail'&&!later)start()}
@@ -206,7 +218,7 @@ return ~A~+a[2]+(ok?~ 1~:~ 0~);}
  function items(key){const g=groups().find(g=>g.key==key);if(!g)return null;const one=g.w.length==1;
   return[...(one?[{n:t('Bring to front'),i:'max',f:()=>front(g.w[0].id)},{n:t('Minimize'),i:'min',dis:g.w[0].min,f:()=>act('m',g.w[0].id)}]:g.w.map(w=>({n:w.title,i:g.i,f:()=>front(w.id)}))),'-',{n:t('Volume by program'),i:'vol',f:()=>openWin('vol')},{n:t(one?'Close window':'Close all windows'),i:'x',f:()=>g.w.forEach(w=>act('c',w.id))}]}
  const html=()=>groups().map(g=>`<button data-act="ext" data-v="${esc(g.key)}" class="${g.w.every(w=>w.min)?'min':''}" aria-label="${esc(g.n)}${g.w.length>1?', '+g.w.length:''}">${orb(g.i,g.w.length>1?`<b class="num">${g.w.length}</b>`:'',g.n)}</button>`).join('');
- return{sync,front,keys,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
+ return{sync,front,keys,desk,yield:yield_,box,boxAt:i=>tell('i',String(i)),home:()=>mine?tell('f',mine):Promise.resolve(false),get hot(){return hot},seen:id=>/^-?\d+$/.test(id)?tell('v',id):Promise.resolve(false),quiet:id=>/^-?\d+$/.test(id)?tell('q',id):Promise.resolve(false),low:()=>mine?tell('m',mine):Promise.resolve(false),raise:id=>tell('f',id),small:id=>tell('m',id),raw:()=>state=='on'?list.filter(w=>w.id!=mine&&w.title!=document.title):[],press,items,html,groups,script,plain,get state(){return state},get way(){return way},get why(){return why},retry(){fails=0;way=1;why='';told=false;clearTimeout(later);later=0;state='off';stop();sync(null,WinApp.perm);refresh()},
   /* what to send along when it does not work: no window titles, only the state */
   info:()=>`${VERSION} | ${WinApp.perm||'-'} | ${S.runbar?'on':'off'} | ${state} | ${way} | ${groups().length} | ${why||'-'} | ${WinApp.trace||'-'} | up ${raised||'-'} | ${side()} ${S.style} ${innerWidth}x${innerHeight} ${$('bar').querySelectorAll('.run button').length}`}
 })();

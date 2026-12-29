@@ -25,7 +25,7 @@ const A={...CalActs,...PC.acts,...Bin.acts,...Space.acts,...Looks.acts,...Tmr.ac
  fdo(e){const w=winOf(e),s=[...ts(w).sel];({open:()=>fopen(s[0],w),ren:()=>rename(s[0]),cut:()=>clip('cut',s),copy:()=>clip('copy',s),del:()=>trash(s),back:()=>untrash(s),kill:()=>purgeAsk(s),empty:emptyTrash})[e.dataset.v]()},
  tren:e=>rename(e.dataset.v),tdown:e=>download(find('fs',e.dataset.v)),setbg:e=>picture(blob(e.dataset.v)),
  /* the Windows app (js/windows-app.js) */
- full:()=>{closePanels();fullKey()},aside:()=>{closePanels();WinApp.aside()},fullask:()=>WinApp.askFull(),claude:()=>openClaude(),
+ full:()=>{closePanels();fullKey()},aside:()=>{closePanels();WinApp.aside(true)},fullask:()=>WinApp.askFull(),claude:()=>openClaude(),
  winst:()=>WinApp.setup().then(r=>r=='failed'&&say(t('The app could not be installed.'))),wopen:()=>WinApp.setup(true),wallow:()=>WinApp.allow(),wman:()=>WinApp.manage(),wlist:()=>pickInstalled(),lopen(e){const f=find('files',ido(e));WinApp.openPlace(f.path).catch(x=>say(x.code=='missing'?t('Nothing is at this location: {p}',{p:f.path}):t('Windows could not open this location.')))}, /* settings */
  cat(e){const w=winOf(e);w.a.cat=e.dataset.v;ts(w).q='';RK='';drawBody(w);els.get(w.id).querySelector('.smain').scrollTop=0;saveSoon()},seg(e){const k=e.dataset.k,v=k=='h12'?e.dataset.v=='true':OPT[k].find(x=>String(x)==e.dataset.v);set(k,v)},
  ilook:e=>set('ilook',e.dataset.v),glass0:()=>set('glass',50),glassfull:()=>Glass.retry(),

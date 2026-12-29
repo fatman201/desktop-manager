@@ -228,7 +228,7 @@ const WinApp = (() => {
     if (Object.keys(o).some(k => now[k] !== o[k]) || !S.top && now.alwaysOnTop) { const r = await reopen(o); if (r != 'ok') return setMode(r == 'wait' ? mode : r) }
     bare = true; await cover();
   }
-  async function aside() { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); await d.window.hide().catch(() => {}) }
+  async function aside(hand) { await Running.yield(hand); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); await d.window.hide().catch(() => {}) }
   /* minimizes this window and makes sure of it: hide() may do nothing just after the window came up */
   async function away() { mark('minimize'); await aside(); await nap(500); if (!document.hidden && await Running.low()) mark('helper') }
   /* what happened to the last started program, for "Copy details"; no window titles */
