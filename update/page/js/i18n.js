@@ -459,6 +459,7 @@ Object.assign(HU,{'Volume by program':'Hangerő programonként',
 'Windows has no speaker or headphones to play on.':'A Windows nem talál hangszórót vagy fejhallgatót.',
 'The volumes could not be read.':'A hangerőket nem sikerült lekérni.',
 'A program appears here once it has made a sound.':'Egy program akkor jelenik meg itt, ha már adott ki hangot.',
-'All to 100%':'Mind 100%-ra'});
+'All to 100%':'Mind 100%-ra',
+'Moon valley':'Holdvölgy','Add a theme file':'Témafájl hozzáadása','That is not a theme file':'Ez nem témafájl','This theme needs a newer version of the program.':'Ehhez a témához a program újabb változata kell.','Theme added: {n}':'Téma hozzáadva: {n}'});
 const MISS=new Set();
 function t(s,p){if(!s)return'';let r=s;if(S.lang=='hu'){if(s in HU)r=HU[s];else MISS.add(s)}return p?r.replace(/\{(\w)\}/g,(m,k)=>p[k]??m):r}

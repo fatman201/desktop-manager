@@ -1,0 +1,26 @@
+'use strict';
+/* =====================================================================
+   PICTURE THEMES: a style with a picture instead of a drawn background.
+
+   The colors and shapes are part of the program (WALLS in js/wall.js,
+   css/styles.css), the picture may not be: then it is added from a theme
+   file and kept on this computer only (dm-th-<name>). A theme without
+   its picture is not offered anywhere.
+
+   A theme file is JSON: {app:'desktop-manager-theme',key,src,thumb}
+   ===================================================================== */
+const Pics=(()=>{
+ const OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,good=o=>typeof o?.src=='string'&&o.src.length<4e6&&OK.test(o.src)&&typeof o.thumb=='string'&&o.thumb.length<2e5&&OK.test(o.thumb);
+ const want=k=>Object.hasOwn(WALLS,k)&&!!WALLS[k].pic,has=k=>!WALLS[k].pic||!!PICS[k],offer=()=>{OPT.style=Object.keys(STYLES).filter(has);OPT.wall=Object.keys(WALLS).filter(has)};
+ /* called by js/data.js before it reads the settings */
+ const load=()=>{for(const k in WALLS)if(want(k)&&!PICS[k]){const o=parse(get('dm-th-'+k));if(good(o))PICS[k]={src:o.src,thumb:o.thumb}}offer()};
+ async function add(f){let o;try{o=f.size<5e6&&JSON.parse(await f.text())}catch(e){}if(o?.app!='desktop-manager-theme'||!good(o))return say(t('That is not a theme file'));if(!want(o.key))return say(t('This theme needs a newer version of the program.'));
+  const v={src:o.src,thumb:o.thumb},kept=put('dm-th-'+o.key,JSON.stringify(v));PICS[o.key]=v;offer();wear(o.key);paint();upd();say(kept?t('Theme added: {n}',{n:t(WALLS[o.key].n)}):t('The picture is too large to keep after closing'))}
+ /* a picture theme is about its picture, so it replaces an own one and ends the changing by itself */
+ function wear(k){Looks.stop();S.usePic=false;S.style=S.wall=k}
+ return{load,add,wear,get missing(){return Object.keys(WALLS).some(k=>!has(k))},
+  /* the picture on the screen now: the person's own one or that of a theme */
+  get now(){return S.usePic&&pic||PICS[Looks.wall()]?.src||''},
+  /* where the main thing of the picture is in the window: [left, top, width, height] */
+  keep(){const k=WALLS[Looks.wall()].keep;if(S.usePic&&pic||!k)return null;const s=Math.max(innerWidth/16,innerHeight/9),w=16*s,h=9*s,x=(innerWidth-w)/2,y=(innerHeight-h)/2;return[x+k[0]*w,y+k[1]*h,(k[2]-k[0])*w,(k[3]-k[1])*h]}}
+})();

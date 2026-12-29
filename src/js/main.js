@@ -31,7 +31,8 @@ const A={...CalActs,...PC.acts,...Space.acts,...Looks.acts,...Tmr.acts,...Clip.a
  ilook:e=>set('ilook',e.dataset.v),glass0:()=>set('glass',50),glassfull:()=>Glass.retry(),
  setacc:e=>set('acc',e.dataset.v),wall(e){Looks.stop();S.usePic=false;set('wall',e.dataset.v)},
  /* Horizon is made for a dock on the left; the other styles for one at the bottom */
- style(e){const v=e.dataset.v,was=S.style;S.style=S.wall=v;if(v=='dunes'&&S.side=='bottom')S.side='left';else if(was=='dunes'&&v!='dunes'&&S.side=='left')S.side='bottom';set('style',v)},usepic(){Looks.stop();set('usePic',true)},pickbg:()=>pickOne('image/*',picture),nopic(){const p=pic,w=S.usePic;pic='';put('dm-pic',null);set('usePic',false);say(t('Picture removed'),()=>{pic=p;put('dm-pic',p);set('usePic',w)})},
+ thadd:()=>pickOne('.json,application/json',Pics.add),
+ style(e){const v=e.dataset.v,was=S.style;if(WALLS[v].pic)Pics.wear(v);else S.style=S.wall=v;if(v=='dunes'&&S.side=='bottom')S.side='left';else if(was=='dunes'&&v!='dunes'&&S.side=='left')S.side='bottom';set('style',v)},usepic(){Looks.stop();set('usePic',true)},pickbg:()=>pickOne('image/*',picture),nopic(){const p=pic,w=S.usePic;pic='';put('dm-pic',null);set('usePic',false);say(t('Picture removed'),()=>{pic=p;put('dm-pic',p);set('usePic',w)})},
  rec(e){RK=RK==e.dataset.v?'':e.dataset.v;refresh()},keysreset(){RK='';set('keys',{...KEYS})},setpin:setPin,nopin(){S.pin='';upd();say(t('PIN removed. You can set a new one in Settings.'))},
  export:exportAll,pickimp:()=>pickOne('.json,application/json',importFile),
  rset(){const w=JSON.stringify(Object.fromEntries([...Object.keys(DEF()),'wtm','wwx','wgz','wgt'].map(k=>[k,S[k]])));Object.assign(S,DEF(),{wtm:{...WTM},wwx:{...WWX},wgz:{},wgt:{}});paint();upd();say(t('Settings are back to default'),()=>{Object.assign(S,parse(w));paint();upd()})},

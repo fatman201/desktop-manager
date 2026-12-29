@@ -156,17 +156,18 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  let auto=new Map(),autoKey='',block=new Set();
  const hit_=(a,b,g=0)=>a[0]<b[0]+b[2]+g&&b[0]<a[0]+a[2]+g&&a[1]<b[1]+b[3]+g&&b[1]<a[1]+a[3]+g;
  const at=(p,w,h,aw,ah)=>[clamp(p.r?aw-w-p.x:p.x,0,aw-w),clamp(p.b?ah-h-p.y:p.y,0,ah-h),w,h];
- function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),key=[S.style,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,S.wgs,...l.map(k=>[k,!!S.wgp[k],...sizes[k]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
+ function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),K=Pics.keep(),key=[S.style,K,aw,ah,S.wid,S.ckdate,S.cktask,S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,S.wgs,...l.map(k=>[k,!!S.wgp[k],...sizes[k]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
   let[m,bad]=solve(l,free,sizes,aw,ah);
   /* where the clock is in the way it moves to the left, if there it still has room */
   if(bad&&!S.wgs&&aw-SHIFT>660){aside(true);const[n,worse]=solve(l,free,sizes,aw,ah);if(worse<bad)m=n;else aside(false)}auto=m}
  const SHIFT=316;let left_=false;const aside=v=>{left_=v;$('desk').style.setProperty('--wr',v?SHIFT+'px':'0px')};
  function solve(l,free,sizes,aw,ah){const auto=new Map();let bad=0;const o=$('desk').getBoundingClientRect(),busy_=[];for(const e of $('icons').querySelectorAll('#widget>*')){const r=e.getBoundingClientRect();if(r.width)busy_.push([r.left-o.left,r.top-o.top,r.width,r.height])}
   const G=layout(deskKeys(),true),cells=Object.values(G.at).map(p=>[8+p.c*G.cw,8+p.r*G.ch,G.cw-8,G.ch-8]);layout(deskKeys());
-  const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
+  /* the moon of a picture theme stays free as long as there is room elsewhere; there the cards stand at the bottom */
+  const K=Pics.keep(),pic_=K?[[K[0]-o.left,K[1]-o.top,K[2],K[3]]]:[];const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
   for(const k of free){const[w,h]=sizes[k];let got=null;
    /* no room left: a touch over the edge first, then over icons, which step aside, and over the clock only at last */
-   for(const[all,gap]of[[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let y=16;y<=ah-h-8;y+=8)if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}if(got)break;bad++}
+   for(const[all,gap]of[...(K?[[[...busy_,...cells,...put,...pic_],12]]:[]),[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let i=16;i<=ah-h-8;i+=8){const y=K?ah-h-i:i;if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}}if(got)break;bad++}
    got||=[Math.max(0,aw-w-16-put.length*24),Math.min(16+put.length*24,Math.max(0,ah-h)),w,h];put.push(got);auto.set(k,edge(got,aw,ah))}return[auto,bad]}
  const edge=([x,y,w,h],aw,ah)=>{const r=x+w/2>aw/2,b=y+h/2>ah/2;return{r,b,x:Math.round(r?aw-w-x:x),y:Math.round(b?ah-h-y:y)}};
  const rects=()=>{const[aw,ah]=area(),R={};for(const k in els_)if(S.wgp[k]||auto.get(k))R[k]=at(S.wgp[k]||auto.get(k),els_[k].offsetWidth,els_[k].offsetHeight,aw,ah);return R};

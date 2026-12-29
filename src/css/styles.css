@@ -12,7 +12,7 @@
 [data-c=night].dark .orb{background:color-mix(in srgb,var(--h) 24%,#1a1d24);color:color-mix(in srgb,var(--h) 48%,#fff)}
 [data-c=night].light .orb{background:color-mix(in srgb,var(--h) 5%,#fff);color:color-mix(in srgb,var(--h) 60%,#000)}
 [data-c=night] #widget{align-content:end;justify-items:start;text-align:left;inset:0 0 0 min(250px,22%);padding:0 28px 34px}[data-c=night] #widget .bigclock{font-weight:100;font-size:clamp(84px,min(15vw,30vh),230px);margin-left:-.05em}
-[data-c=night] #widget .card{position:absolute;right:28px;bottom:44px;width:min(400px,40%);margin:0}
+@media(min-width:700px){[data-c=night] #widget{container-type:size}[data-c=night] #widget:has(.card)>*{grid-column:1}[data-c=night] #widget:has(.card){grid-template-columns:auto minmax(0,400px);justify-content:space-between;column-gap:24px}[data-c=night] #widget .card{grid-column:2;grid-row:1/9;align-self:end;width:100%;margin:0 0 10px}[data-c=night] #widget:has(.card) .bigclock{font-size:clamp(60px,min(15vw,30vh,calc((100cqw - 440px)/2.55/var(--ckz,1))),230px)}}
 [data-c=night] .ltop .bigclock{font-weight:100}
 /* ---- Drops: the dock breaks into separate drops, tall clock ---- */
 [data-c=drops]{--r:28px;--rb:18px}
@@ -46,13 +46,23 @@
 [data-c=sand] #widget{align-content:start;padding-top:6vh}[data-c=sand] #widget .card{margin-top:22px}
 [data-c=sand] #bar{border-radius:30px 30px 22px 22px;padding:0 14px;background-image:var(--rip);background-position:50% 100%;background-repeat:repeat-x}[data-c=sand] :is([data-side=left],[data-side=right]) #bar{background-image:none;border-radius:26px;padding:12px 0}
 [data-c=sand] .win>.tb{background:var(--rip) 0 100%/180px 36px repeat-x}[data-c=sand] .win{border-radius:28px 28px 20px 20px}[data-c=sand] .win.full{border-radius:20px}
+/* ---- Moon valley: round icons lit from one side like the moon, a thin clock among the stars, a few stars on windows and dock ---- */
+[data-c=moon]{--r:22px;--rb:13px;--sky:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='236' height='52'%3E%3Cg fill='%23ffe9d2'%3E%3Ccircle cx='14' cy='11' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='47' cy='30' r='0.5' fill-opacity='0.4'/%3E%3Ccircle cx='73' cy='8' r='0.6' fill-opacity='0.55'/%3E%3Ccircle cx='104' cy='24' r='0.9' fill-opacity='0.35'/%3E%3Ccircle cx='131' cy='13' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='158' cy='36' r='0.6' fill-opacity='0.35'/%3E%3Ccircle cx='182' cy='9' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='206' cy='28' r='0.5' fill-opacity='0.45'/%3E%3Ccircle cx='29' cy='42' r='0.5' fill-opacity='0.3'/%3E%3Ccircle cx='118' cy='43' r='0.6' fill-opacity='0.3'/%3E%3Ccircle cx='222' cy='44' r='0.7' fill-opacity='0.35'/%3E%3Ccircle cx='90' cy='37' r='0.4' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E")}[data-c=moon].light{--sky:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='236' height='52'%3E%3Cg fill='%238a5a35'%3E%3Ccircle cx='14' cy='11' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='47' cy='30' r='0.5' fill-opacity='0.4'/%3E%3Ccircle cx='73' cy='8' r='0.6' fill-opacity='0.55'/%3E%3Ccircle cx='104' cy='24' r='0.9' fill-opacity='0.35'/%3E%3Ccircle cx='131' cy='13' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='158' cy='36' r='0.6' fill-opacity='0.35'/%3E%3Ccircle cx='182' cy='9' r='0.8' fill-opacity='0.5'/%3E%3Ccircle cx='206' cy='28' r='0.5' fill-opacity='0.45'/%3E%3Ccircle cx='29' cy='42' r='0.5' fill-opacity='0.3'/%3E%3Ccircle cx='118' cy='43' r='0.6' fill-opacity='0.3'/%3E%3Ccircle cx='222' cy='44' r='0.7' fill-opacity='0.35'/%3E%3Ccircle cx='90' cy='37' r='0.4' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E")}
+[data-c=moon] :is(.bigclock,.date,h1,h2,.tb header){font-family:Outfit,Inter,sans-serif}[data-c=moon] .date{font-weight:500;letter-spacing:.05em}
+[data-c=moon] .bigclock{font-weight:200;letter-spacing:.005em;background:linear-gradient(#fffaf3 30%,#f3c39a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 12px #0007)}
+[data-c=moon] .orb{border-radius:50%}[data-c=moon] .orb>svg.g{width:70%;height:70%}
+[data-c=moon] #widget{align-content:start;justify-items:start;text-align:left;inset:0 0 0 min(250px,22%);padding:6vh 28px 44px}[data-c=moon] #widget .bigclock{margin-left:-.05em;font-size:clamp(76px,min(12vw,22vh),210px)}
+[data-c=moon] #widget .card{position:absolute;left:28px;bottom:44px;width:min(400px,calc(100% - 56px));margin:0}
+[data-c=moon] #bar{border-radius:26px;background-image:var(--sky)}[data-c=moon] .win>.tb{background:var(--sky) 0 0 repeat-x}
+/* low screens have a third column of icons */
+@media(min-width:700px) and (max-height:790px){[data-c=moon] #widget{left:min(318px,30%);padding-inline:14px}[data-c=moon] #widget .bigclock{font-size:clamp(70px,min(10vw,17vh),150px)}[data-c=moon] #widget .card{left:14px;width:min(320px,calc(100% - 28px))}}
 /* phones keep one simple column */
 @media(max-width:699px){[data-c] #widget{display:grid;grid-template-columns:minmax(0,1fr);inset:auto;padding:8px 0;justify-items:center;text-align:center}[data-c] #widget .card{position:static;grid-area:auto;width:100%;margin-top:16px}[data-c=mist] #widget .bigclock{display:block;justify-self:center}[data-c=mist] #widget .date{justify-self:center}[data-c] #widget .wxl{grid-area:auto;justify-self:center;margin:4px 0 0}}
 
 /* dark mode: a soft shade behind desktop labels and the lock clock keeps white text readable */
 .dk #os::before{content:"";position:fixed;inset:0 auto 0 0;width:min(430px,34%);background:linear-gradient(90deg,#00000094,#0000007a 34%,#0003 72%,#0000);pointer-events:none}.dark #lock .ul{background:#0a0d16d6}
 /* the wallpaper moves, so white text also has its own soft shade: bright parts may drift behind it */
-@media(min-width:700px){.dk #widget::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(48% 40% at 50% 42%,#0000008c,#0006 45%,#0000)}[data-c=mist].dk #widget::before{background:radial-gradient(40% 52% at 34% 50%,#0000008c,#0006 50%,#0000)}html:is([data-c=dunes],[data-c=sand]).dk #widget::before{background:radial-gradient(48% 36% at 50% 20%,#0006,#0000)}[data-c=night].dk #widget::before{content:none}}
+@media(min-width:700px){.dk #widget::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(48% 40% at 50% 42%,#0000008c,#0006 45%,#0000)}[data-c=mist].dk #widget::before{background:radial-gradient(40% 52% at 34% 50%,#0000008c,#0006 50%,#0000)}html:is([data-c=dunes],[data-c=sand]).dk #widget::before{background:radial-gradient(48% 36% at 50% 20%,#0006,#0000)}[data-c=night].dk #widget::before{content:none}[data-c=moon].dk #widget::before{left:-250px;background:radial-gradient(62% 48% at 34% 16%,#0006,#0000)}}
 .dk #lock{background:linear-gradient(#00000094,#0006 42%,#0000 66%,#0005)}
 .dk .lb{text-shadow:0 0 2px #000a,0 1px 6px #000a}
 
@@ -80,7 +90,7 @@
 .swr{min-height:40px;cursor:pointer}
 
 /* ---- glass: each piece has its own density, so only the one over a bright place gets denser (js/glass.js) ---- */
-.gn{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}.win,.card,.panel{isolation:isolate}#widget .card{position:relative}@media(min-width:700px){[data-c=night] #widget .card{position:absolute}}
+.gn{position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;pointer-events:none}.win,.card,.panel{isolation:isolate}#widget .card{position:relative}@media(min-width:700px){[data-c=moon] #widget .card{position:absolute}}
 .win,.card,.panel,.toast{--card:rgb(var(--cardt)/max(var(--carda),var(--need,0)));transition:background-color .5s}
 #bar,#lock .ul,#lock input,#lock button{--dock:rgb(var(--dockt)/max(var(--docka),var(--need,0)))}
 #menu,dialog{--pop:rgb(var(--popt)/max(var(--popa),var(--need,0)))}
@@ -104,6 +114,7 @@ html[data-tier="1"][data-i=clear] .dico .orb{backdrop-filter:blur(4px)}html[data
 /* ---- signs in layers (js/icons.js). --k is the color of the details: always that of the tile under them ---- */
 svg.g{display:block;overflow:visible;fill:currentColor;color:inherit;flex:none}.gb{opacity:.5}.gk{fill:var(--k)}.gs{fill:none;stroke:var(--k);stroke-linecap:round;stroke-linejoin:round}.j{stroke:currentColor;stroke-linejoin:round}
 .orb{--k:color-mix(in srgb,var(--c) 90%,#000);background-image:linear-gradient(#ffffff14,#fff0 34%,#00000024);box-shadow:inset 0 0 0 1px #ffffff29}.orb>svg.g{width:80%;height:80%}.orb>svg.g .gf{filter:drop-shadow(0 1.2px 1.1px color-mix(in srgb,var(--c) 45%,#0009))}.orb[data-t=l],.orb[data-t=d]{--k:var(--c)}.orb[data-t=l]{box-shadow:inset 0 0 0 1px #0b153018}.orb[data-t=l] .gb{opacity:.42}.orb[data-t=k]{box-shadow:inset 0 0 0 1px #ffffff2e}.orb text{fill:currentColor;font-family:inherit;letter-spacing:0}
+[data-c=moon] .orb:not([data-t=l]){background-image:radial-gradient(circle at 34% 24%,#ffffff33,#fff0 48%),radial-gradient(circle at 26% 22%,#0000 56%,#00000057 88%)}
 [data-c=drops] .orb>svg.g{width:70%;height:70%}[data-c=petal] .orb>svg.g{width:74%;height:74%}[data-c=mist] .orb>svg.g{width:76%;height:76%}
 [data-c=night].dark .orb{--k:color-mix(in srgb,var(--h) 24%,#1a1d24)}[data-c=night].light .orb{--k:#fff;background-image:none;box-shadow:inset 0 0 0 1px #0b153012}[data-c=mist].dark .orb:where([data-t=w]){--k:color-mix(in srgb,var(--c) 78%,#1d1a33)}
 html[data-i=dark] .orb:not([data-l]),html[data-c] .orb[data-l=dark]{--k:#1b1e27}html[data-i=tint] .orb:not([data-l]),html[data-c] .orb[data-l=tint]{--k:var(--tb);background-image:none}
@@ -140,7 +151,7 @@ html:not([data-ckfont=auto]) .bigclock{transform:none;margin-top:0;letter-spacin
 [data-ckfont=modern] .bigclock{font-family:Inter,sans-serif;letter-spacing:-.045em!important}[data-ckfont=round] .bigclock{font-family:Nunito,Inter,sans-serif}[data-ckfont=soft] .bigclock{font-family:Outfit,Inter,sans-serif}[data-ckfont=tall] .bigclock{font-family:Oswald,Inter,sans-serif}[data-ckfont=classic] .bigclock{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}[data-ckfont=mono] .bigclock{font-family:"JetBrains Mono",Consolas,monospace;letter-spacing:-.07em!important}[data-ckfont=digital] .bigclock{font-family:Orbitron,Inter,sans-serif;font-size:clamp(60px,min(9.5vw,20vh),150px)}[data-ckfont=hand] .bigclock{font-family:Pacifico,cursive;padding-inline:.1em;line-height:1.5}
 html[data-ckw="100"] body .bigclock{font-weight:100}html[data-ckw="300"] body .bigclock{font-weight:300}html[data-ckw="500"] body .bigclock{font-weight:500}html[data-ckw="800"] body .bigclock{font-weight:800}
 html:not([data-ckc=auto]) .bigclock{color:var(--ckc)}
-html:is(:is([data-c=drops],[data-c=sand]):not([data-ckc=auto])[data-cke=auto],[data-cke=fade]) .bigclock{color:transparent;background:linear-gradient(var(--ckc),color-mix(in srgb,var(--ckc) 58%,#0000));-webkit-background-clip:text;background-clip:text;text-shadow:none}
+html:is(:is([data-c=drops],[data-c=sand],[data-c=moon]):not([data-ckc=auto])[data-cke=auto],[data-cke=fade]) .bigclock{color:transparent;background:linear-gradient(var(--ckc),color-mix(in srgb,var(--ckc) 58%,#0000));-webkit-background-clip:text;background-clip:text;text-shadow:none}
 html:is([data-cke=plain],[data-cke=glow]) .bigclock{color:var(--ckc);background:none;filter:none;text-shadow:var(--dsh)}
 html[data-cke=glow] .bigclock{text-shadow:0 0 .06em color-mix(in srgb,var(--ckc) 70%,#0000),0 0 .22em color-mix(in srgb,var(--ckc) 75%,#0000),0 0 .5em color-mix(in srgb,var(--ckc) 50%,#0000)}
 html[data-ckl=stack] .bigclock{display:grid;line-height:.95}html[data-ckl=stack]:not([data-c=mist]) .bigclock{zoom:calc(var(--ckz,1)*.84)}html[data-ckl=line] .bigclock{display:block}html[data-c=drops][data-ckl=stack][data-ckfont=auto] .bigclock{line-height:.86;margin-top:.44em}

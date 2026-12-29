@@ -3,3 +3,4 @@ out/
 dl/
 program/app/page/
 *.log
+src/js/theme-*.js

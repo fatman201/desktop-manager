@@ -105,7 +105,7 @@ function norm(o){
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};
  const ST=['n','max','l','r','tl','tr','bl','br'],geo=(x,a)=>({x:num(x.x,60),y:num(x.y,40),w:Math.max(280,num(x.w,W[a].w)),h:Math.max(200,num(x.h,W[a].h)),st:ST.includes(x.st)?x.st:'n'});
  /* widgets: distance from the left (r: right) and the top (b: bottom) edge of the desktop */
- N.wgp={};N.wgz={};N.wgt={};for(const k of WGS){if(/^[sl]$/.test(o.wgz?.[k]))N.wgz[k]=o.wgz[k];if(o.wgt?.[k]=='accent'||o.wgt?.[k]!='auto'&&Object.hasOwn(ACC,o.wgt?.[k]))N.wgt[k]=o.wgt[k];const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wgs=!!o.wgs;N.wcity=cityOf(o.wcity);{const pick=(d,v)=>Object.fromEntries(Object.keys(d).map(k=>[k,Object.hasOwn(WALLS,v?.[k])?v[k]:d[k]]));N.wtm=pick(WTM,o.wtm);N.wwx=pick(WWX,o.wwx)}if(N.wauto!='off')N.usePic=false;N.wgn=str(o.wgn,20);
+ N.wgp={};N.wgz={};N.wgt={};for(const k of WGS){if(/^[sl]$/.test(o.wgz?.[k]))N.wgz[k]=o.wgz[k];if(o.wgt?.[k]=='accent'||o.wgt?.[k]!='auto'&&Object.hasOwn(ACC,o.wgt?.[k]))N.wgt[k]=o.wgt[k];const v=o.wgp?.[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))N.wgp[k]={r:!!v.r,b:!!v.b,x:v.x,y:v.y}}N.wgs=!!o.wgs;N.wcity=cityOf(o.wcity);{const pick=(d,v)=>Object.fromEntries(Object.keys(d).map(k=>[k,OPT.wall.includes(v?.[k])?v[k]:d[k]]));N.wtm=pick(WTM,o.wtm);N.wwx=pick(WWX,o.wwx)}if(N.wauto!='off')N.usePic=false;N.wgn=str(o.wgn,20);
  id=ids();N.looks=A('looks').filter(x=>x.s&&typeof x.s=='object').slice(0,24).map(x=>{const l=LOOK.filter(k=>k in x.s),q=norm({v:3,...Object.fromEntries(l.map(k=>[k,x.s[k]]))});return{id:id(x),n:str(x.n,40)||'?',s:Object.fromEntries(l.map(k=>[k,q[k]]))}});
  N.geo={};for(const[a,v]of Object.entries(o.geo||{}))if(W[a]&&v)N.geo[a]=geo(v,a);
  id=ids();N.wins=A('wins').filter(x=>W[x.app]).slice(0,40).map(x=>({id:id(x),app:x.app,a:x.a&&typeof x.a=='object'?{...(x.a.dir?{dir:str(x.a.dir,1000)}:{}),...(x.a.id?{id:str(x.a.id,20)}:{}),...(x.a.cat?{cat:str(x.a.cat,20)}:{})}:{},...geo(x,x.app),z:num(x.z,1),min:!!x.min}));
@@ -116,6 +116,7 @@ const FRESH=()=>({tasks:[{t:'Pay the internet bill',d:T(1)},{t:'Back up photos',
 /* ---- storage. 'dm3' is this version; 'dm' is what the earlier version saved and is only read, never changed ---- */
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
 const parse=s=>{try{return JSON.parse(s)}catch(e){return null}},mem={};
+Pics.load();
 let S,pic=get('dm-pic')||'';
 {const now=get('dm3'),o=parse(now),old=parse(get('dm'));if(now&&!o)put('dm3-damaged',now);
  S=o?norm(o):norm(old?{...FRESH(),...old}:{...FRESH(),ws:[],v:2,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches})}

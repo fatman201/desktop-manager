@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # copies the page from ../src into app/page, with its fonts
 import re,shutil,os,hashlib,urllib.request
-os.chdir(os.path.dirname(os.path.abspath(__file__)));S='../src';P='app/page';shutil.rmtree(P,ignore_errors=True);shutil.copytree(S,P)
+os.chdir(os.path.dirname(os.path.abspath(__file__)));S='../src';P='app/page';shutil.rmtree(P,ignore_errors=True);shutil.copytree(S,P,ignore=shutil.ignore_patterns('theme-*.js'))
 def r(f,a,b):
     s=open(f'{P}/{f}',encoding='utf8').read();assert s.count(a)==1,(f,a,s.count(a));open(f'{P}/{f}','w',encoding='utf8').write(s.replace(a,b))
 # there is nothing to allow or to manage here
@@ -19,5 +19,5 @@ for n,l in enumerate(links):
     for name,b in ([('latin',x) for x in re.findall(r'@font-face \{.*?\}',t,re.S)] if cut else re.findall(r'/\* ([\w-]+) \*/\s*(@font-face \{.*?\})',t,re.S)):
         if name not in('latin','latin-ext'):continue
         u=re.search(r'url\((https:[^)]+)\)',b)[1];f=seen.setdefault(u,f'f{len(seen)}.woff2');get(u,'dl/fonts/'+hashlib.sha256(u.encode()).hexdigest()[:16]);shutil.copy('dl/fonts/'+hashlib.sha256(u.encode()).hexdigest()[:16],P+'/fonts/'+f);out+=b.replace(u,f)+'\n'
-open(P+'/'+css,'w').write(out);i=re.sub(r'(<link rel="stylesheet" href="https://fonts[^>]+>\n?)+',f'<link rel="stylesheet" href="{css}">\n',i);i=re.sub(r'<meta name="claude:search"[^>]*>\n','',i);i=re.sub(r'<script type="application/json" id="claude-artifacts-manifest">.*?</script>\n','',i)
+open(P+'/'+css,'w').write(out);i=re.sub(r'(<link rel="stylesheet" href="https://fonts[^>]+>\n?)+',f'<link rel="stylesheet" href="{css}">\n',i);i=re.sub(r'<script src="js/theme-[^>]*></script>\n','',i);i=re.sub(r'<meta name="claude:search"[^>]*>\n','',i);i=re.sub(r'<script type="application/json" id="claude-artifacts-manifest">.*?</script>\n','',i)
 open(P+'/index.html','w',encoding='utf8').write(i);print(len(seen),'fonts',sum(os.path.getsize(P+'/fonts/'+x) for x in os.listdir(P+'/fonts'))//1024,'KB')
