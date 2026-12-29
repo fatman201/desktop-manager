@@ -40,6 +40,8 @@ const Switch=(()=>{
  function rgb(v,under){cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});for(const c of[under,v])if(c){x.fillStyle=c;x.fillRect(0,0,1,1)}const[r,g,b]=x.getImageData(0,0,1,1).data;return r<<16|g<<8|b}
  const real=(v,p='color')=>{const e=document.createElement('i');e.style[p]=v;$('os').append(e);const r=getComputedStyle(e)[p];e.remove();return r};
  function look(){const bg=real('var(--solid)');return[rgb(bg,'#101420'),rgb(real('var(--ink)'),bg),rgb(real('var(--accent)'),bg),rgb(real('var(--tile)'),bg)]}
+ /* a line picture of the page (an svg path) in one color */
+ function line(d,ink){const k='l'+ink+d;if(signs.has(k))return signs.get(k);cv.width=cv.height=96;const x=cv.getContext('2d');x.translate(16,16);x.scale(2.667,2.667);x.strokeStyle='#'+ink.toString(16).padStart(6,'0');x.lineWidth=1.8;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(d));const u=cv.toDataURL('image/png').split(',')[1];signs.set(k,u);return u}
  function sign(o){const name=o.x?o.s:'',i=HUES[o.i]?o.i:'app',c=name?tone(i,name):i,bg=real(`var(--i-${c})`),k=[i,name,bg].join('|');if(signs.has(k))return signs.get(k);
   cv.width=cv.height=96;const x=cv.getContext('2d'),[r,g,b]=(n=>[n>>16,n>>8&255,n&255])(rgb(bg,'#888'));cv.width=cv.height=96;x.fillStyle=`rgb(${r},${g},${b})`;x.beginPath();x.arc(48,48,47,0,7);x.fill();
   const ink=.3*r+.59*g+.11*b>150?'#10131c':'#fff';if(i=='app'&&name){x.fillStyle=ink;x.font='700 50px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((name.match(/[\p{L}\p{N}]/u)||['?'])[0].toLocaleUpperCase(),48,51)}
@@ -62,4 +64,4 @@ const Switch=(()=>{
  window.addEventListener('blur',()=>{if(held&&held!='far')close()});
  document.addEventListener('pointerdown',e=>{if(!box)return;const o=e.target.closest?.('[data-swi]');e.preventDefault();e.stopPropagation();o?go(+o.dataset.swi):cancel()},true);
  document.addEventListener('pointermove',e=>{const o=box&&(e.movementX||e.movementY)&&e.target.closest?.('[data-swi]');if(o&&+o.dataset.swi!=at){at=+o.dataset.swi;mark()}});
- return{open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();
+ return{look,sign,line,last:l=>[...l].sort((a,b)=>rank(a)-rank(b)),open,show,end,pick,key,touch,all,close,get on(){return!!held}}})();

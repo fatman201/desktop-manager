@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.24';
+const VERSION='5.25';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['game','Game mode','game'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',only:'Only the background',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -31,6 +31,7 @@ const SET=[
  {c:'clock',k:'cktask',n:'Show important tasks',d:'The card under the clock',w:'óra feladat kártya'},
  {c:'desk',n:'Full screen',d:'Without a title bar, over the Windows taskbar',w:'teljes képernyő fullscreen kilépés tálca keret windows taskbar',h:()=>fullRow()},
  {c:'desk',k:'deskup',n:'This desktop instead of the Windows one',d:'When the desktop of Windows would come up, for example with Win+D, this app comes up instead. To reach the Windows desktop, choose Minimize in the Start menu. Works only in the Windows app.',w:'windows asztal win d háttér minimalizálás'},
+ {c:'desk',k:'edgebar',n:'This taskbar over other programs',d:'While another program is in front, move the mouse to the edge of the screen where this taskbar is, and it comes up instead of the Windows one. Not over full-screen videos and games. Works only in the Windows app.',w:'tálca windows egér széle taskbar'},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
  {c:'desk',k:'dbl',n:'Open icons with a double click',d:'When off, one click opens them',w:'dupla kattintás egér mouse'},
  {c:'wid',k:'wgwx',n:'Weather',d:'Now, today and the next five days',w:'időjárás hőmérséklet eső widget'},
