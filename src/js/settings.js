@@ -1,6 +1,6 @@
 'use strict';
 /* The Settings window. Every row is data, so the search covers all of them. */
-const VERSION='5.38';
+const VERSION='5.39';
 const CATS=[['look','Appearance','image'],['clock','Clock','clock'],['wid','Widgets','widget'],['desk','Desktop and taskbar','desk'],['apps','Apps','grid'],['lang','Language and time','globe'],['time','Time and clipboard','timer'],['game','Game mode','game'],['notif','Notifications','bell'],['keys','Shortcuts','keys'],['lock','Lock screen','lock'],['backup','Backup','save'],['reset','Reset','undo'],['about','About','info']];
 const KN={search:'Search',start:'Start menu',settings:'Settings',lock:'Lock',desk:'Show desktop',only:'Only the background',next:'Switch window',close:'Close window',max:'Maximize or restore',down:'Minimize',left:'Snap to the left half',right:'Snap to the right half',full:'Full screen',claude:'Open Claude',clip:'Clipboard history'};
 const pv=(act,v,on,img,n,x='')=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}"><i style="background-image:${esc(img)}">${x}</i>${n}</button>`;
@@ -64,6 +64,8 @@ const SET=[
  {c:'lang',k:'h12',n:'Clock format',w:'óra 12 24 idő time am pm',o:[[false,'24-hour'],[true,'12-hour']]},
  {c:'notif',k:'ntOn',n:'Notifications',dh:'They appear here. Reminders also show up in Windows while another program is in front.',d:'They appear inside this page, not in Windows',w:'értesítés'},
  {c:'notif',k:'ntDue',n:'Due tasks',d:'Once a day, tells you what is due or overdue',w:'feladat határidő emlékeztető reminder'},
+ {c:'notif',k:'ntwin',n:'Notifications of other programs',d:'Messages of Discord, Chrome and others come up in the style of this app, over other programs too. The bubbles of Windows are hidden while this app runs. Works only in the Windows app.',w:'értesítés windows buborék discord toast program üzenet'},
+ {c:'notif',n:'Sample notification',d:'So you can see how they look.',w:'értesítés próba teszt minta',h:()=>`${Bell.why?`<p class="small" role="status">${t(Bell.why=='noaccess'?'Windows does not let this app read the notifications. Allow it in Windows: Settings, Privacy, Notifications.':'Windows did not answer, so its own bubbles come up for now. It tries again by itself.')}</p>`:''}<button data-act="belltry">${ic('bell')}<span>${t('Show a sample')}</span></button>`},
  {c:'notif',k:'dnd',n:'Do not disturb',d:'Notifications are collected without popping up',w:'ne zavarjanak csend quiet'},
  {c:'time',k:'tmsnd',n:'Alarm sound',d:'For timers and alarms',w:'ébresztő időzítő hang csengés timer',o:[['bell','Bell'],['soft','Gentle'],['beep','Beeping']]},
  {c:'time',n:'Volume of the alarm',d:'It begins quietly and gets louder. The volume of Windows counts too.',w:'ébresztő időzítő hangerő',h:()=>Tmr.volRow()},

@@ -58,7 +58,7 @@ const KEYS={search:'Ctrl+K',start:'Alt+S',settings:'Alt+I',lock:'Alt+L',desk:'Al
 /* Settings that "Reset settings" puts back */
 const DEF=()=>({mode:'dark',style:'drops',wall:'drops',wauto:'off',acc:'auto',col:C.Navy,shape:'Waves',dim:0,usePic:false,full:true,top:false,clbar:true,runbar:true,ilook:'color',glass:50,size:1,motion:true,
  icon:'m',side:'bottom',sp:true,bub:true,ckfont:'auto',cksize:100,ckw:'auto',ckc:'auto',cke:'auto',ckl:'auto',ckp:'auto',cksec:false,spside:'right',spbig:true,sprem:false,mus:'sp',ytsh:false,ytrep:0,ytvol:70,hide:false,wgclk:true,wgdat:true,wgimp:true,wgwx:true,wgwxl:true,wgpc:true,wgcal:false,wgnote:false,wgmus:false,wgtim:false,wgscr:false,wglock:false,dbl:false,lang:'hu',h12:false,
- ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,hot:'lt',deskup:true,edgebar:true,peek:true,own:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
+ ntOn:true,ntDue:true,dnd:false,tmsnd:'bell',tmvol:70,tmsnz:5,clip:false,clkeep:7,scr:true,stlim:0,gm:true,gmbg:true,gmnt:true,gmlow:true,hot:'lt',deskup:true,edgebar:true,peek:true,ntwin:true,own:true,lockStart:false,lockMin:0,boot:[],keys:{...KEYS}});
 /* what a saved look holds: js/looks.js */
 const LOOK=['mode','style','wall','usePic','dim','acc','ilook','glass','bub','icon','side','ckfont','cksize','ckw','ckc','cke','ckl','ckp','cksec','wauto','wtm','wwx','wgclk','wgdat','wgimp','wgwx','wgwxl','wgpc','wgcal','wgnote','wgmus','wgtim','wgscr','wgp','wgs','wgz','wgt'];
 const WTM={m:'dunes',d:'drops',e:'sand',n:'night'},WWX={clear:'drops',cloud:'mist',rain:'ribbon',snow:'silk',storm:'glow',night:'night'},WGS=['wx','pc','cal','note','mus','tim','scr'];
