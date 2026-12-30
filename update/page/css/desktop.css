@@ -265,3 +265,7 @@ dialog [data-k=d]:has(.ck){display:grid;grid-template-columns:repeat(4,1fr);gap:
 .pkh{display:flex;align-items:center;gap:7px;height:24px;font-size:var(--s)}.pkh .cut{flex:1;min-width:0}.pkh .orb{width:20px;height:20px;flex:none}.pkx{flex:none;width:24px;height:24px;min-width:0;min-height:0;padding:0;border-radius:8px;justify-content:center;background:none;color:var(--ink)}.pkx svg{width:15px;height:15px}.pkx:hover{background:#d94141!important;color:#fff!important}.hide.pkon #bar{transform:none!important}
 #swi[popover]{border:0;color:inherit}
 @media(max-width:560px){.tswo{width:142px}.tswp{height:84px}}
+/* a notification of another program (js/bell.js) */
+.wnt{cursor:pointer;flex-wrap:nowrap;align-items:flex-start;gap:12px;padding:14px 10px 14px 14px;box-sizing:border-box}.wnt>.orb{width:42px;height:42px;font-size:20px;flex:none}.wnt .grow{gap:1px;min-width:0;padding-top:1px}.wnt .grow>span{white-space:nowrap;overflow:hidden}.wna{font-size:calc(12px*var(--wk,1));text-overflow:ellipsis}.wnh{font-size:calc(14.5px*var(--wk,1));font-weight:650;line-height:1.35}.wnx{font-size:calc(14px*var(--wk,1));line-height:1.4}.wnt .x{flex:none;margin-top:-4px}.wnt.hot .x{background:var(--tile)}
+.wnl>.grow{display:flex;gap:12px;align-items:flex-start}.wnl .orb{width:34px;height:34px;font-size:16px;flex:none;margin-top:2px}.wnl .grow .grow{padding:0;min-width:0;overflow-wrap:anywhere}
+.wnl .wnt3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.wnl>.ic{align-self:flex-start}

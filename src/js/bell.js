@@ -35,6 +35,9 @@ protected override void OnMouseUp(MouseEventArgs e){if(Out||e.Button!=MouseButto
 protected override void Dispose(bool d){if(A!=null)A.Dispose();if(B!=null)B.Dispose();A=B=null;base.Dispose(d);}
 }
 public static class DmBell{
+[StructLayout(LayoutKind.Sequential)] struct RC{public int l,t,r,b;}
+[DllImport(~user32.dll~)] static extern bool GetWindowRect(IntPtr h,out RC r);
+[DllImport(~dwmapi.dll~)] static extern int DwmGetWindowAttribute(IntPtr h,int a,out int v,int n);
 delegate void Ev(IntPtr h,uint e,IntPtr w,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)] static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev f,uint p,uint t,uint g);
 [DllImport(~user32.dll~)] static extern bool UnhookWinEvent(IntPtr h);
@@ -46,7 +49,7 @@ delegate void Ev(IntPtr h,uint e,IntPtr w,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)] static extern bool SetLayeredWindowAttributes(IntPtr h,uint k,byte a,uint f);
 public static string Pre=~~;static readonly object gate=new object();static TaskCompletionSource<bool> bell=new TaskCompletionSource<bool>();
 static Form root;static ManualResetEvent ready=new ManualResetEvent(false);static List<DmCard> L=new List<DmCard>();static System.Windows.Forms.Timer t,s;static Stopwatch w=Stopwatch.StartNew();
-static IntPtr hook,wnd;static uint pid;static Ev keepAlive;static volatile bool hide;static bool exit;
+static IntPtr hook,wnd;static uint pid;static Ev keepAlive;static volatile bool hide;static bool exit;static long rang;
 static void Tell(string x){Console.Out.WriteLine(Pre+x);Console.Out.Flush();}
 public static Task Next(){lock(gate)return bell.Task;}
 static void Ring(){TaskCompletionSource<bool> b;lock(gate){b=bell;bell=new TaskCompletionSource<bool>();}b.TrySetResult(true);}
@@ -55,11 +58,12 @@ static void Loop(){try{if(!exit){exit=true;AppDomain.CurrentDomain.ProcessExit+=
 static void Do(MethodInvoker f){Form r=root;if(r!=null)try{r.BeginInvoke(f);}catch(Exception){}}
 public static void Stop(){Do(delegate{Application.ExitThread();});for(int i=0;i<40&&root!=null;i++)Thread.Sleep(25);}
 public static void Hide(bool x){if(hide==x)return;hide=x;Do(delegate{Veil(hide);});}
+public static bool Shown(){int c;RC r;IntPtr h=wnd;return h!=IntPtr.Zero&&DwmGetWindowAttribute(h,14,out c,4)==0&&c==0&&GetWindowRect(h,out r)&&r.b>r.t;}
 static void Veil(bool x){IntPtr h=wnd;if(h==IntPtr.Zero||!IsWindow(h))return;int q=GetWindowLongW(h,-20);if(x){if((q&0x80020)!=0x80020){SetWindowLongW(h,-20,q|0x80020);SetLayeredWindowAttributes(h,0,0,2);}}else if((q&0x80000)!=0){SetLayeredWindowAttributes(h,0,255,2);SetWindowLongW(h,-20,q&-524321);}}
 static void Scan(){if(wnd!=IntPtr.Zero&&IsWindow(wnd)){Veil(hide);return;}wnd=IntPtr.Zero;foreach(string n in new string[]{~\u00DAj \u00E9rtes\u00EDt\u00E9s~,~New notification~}){wnd=FindWindowExW(IntPtr.Zero,IntPtr.Zero,~Windows.UI.Core.CoreWindow~,n);if(wnd!=IntPtr.Zero)break;}if(wnd==IntPtr.Zero)return;
 if(!hide)Veil(false);else{SetLayeredWindowAttributes(wnd,0,0,2);Veil(true);}
 uint p;GetWindowThreadProcessId(wnd,out p);if(p==pid&&hook!=IntPtr.Zero)return;if(hook!=IntPtr.Zero)UnhookWinEvent(hook);pid=p;if(keepAlive==null)keepAlive=Seen;hook=SetWinEventHook(0x800B,0x8018,IntPtr.Zero,keepAlive,p,0,0);}
-static void Seen(IntPtr h,uint e,IntPtr x,int o,int c,uint a,uint b){if(x!=wnd||o!=0||e!=0x800B&&e!=0x8018)return;try{if(hide)Veil(true);if(e==0x8018){Ring();foreach(DmCard d in L)d.Up();}}catch(Exception){}}
+static void Seen(IntPtr h,uint e,IntPtr x,int o,int c,uint a,uint b){if(x!=wnd||o!=0||e!=0x800B&&e!=0x8018)return;try{if(hide)Veil(true);bool n=e==0x8018;if(n||w.ElapsedMilliseconds-rang>250){rang=w.ElapsedMilliseconds;Ring();}if(n)foreach(DmCard d in L)d.Up();}catch(Exception){}}
 static Bitmap Pic(string q,float k){using(MemoryStream m=new MemoryStream(Convert.FromBase64String(q)))using(Image i=Image.FromStream(m)){Bitmap b=new Bitmap((int)Math.Round(i.Width*k),(int)Math.Round(i.Height*k),PixelFormat.Format32bppPArgb);using(Graphics g=Graphics.FromImage(b)){g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;g.DrawImage(i,new Rectangle(0,0,b.Width,b.Height));}return b;}}
 static Rectangle R(string[] a,int i,float k){return new Rectangle((int)(int.Parse(a[i])*k),(int)(int.Parse(a[i+1])*k),(int)(int.Parse(a[i+2])*k),(int)(int.Parse(a[i+3])*k));}
 public static void Put(string[] a){Do(delegate{try{float k=(float)Screen.PrimaryScreen.Bounds.Width/int.Parse(a[3]);if(Math.Abs(k-1)<0.01f)k=1;DmCard c=new DmCard();c.Id=a[2];c.Time=long.Parse(a[4]);c.Body=R(a,5,k);c.X=R(a,9,k);c.A=Pic(a[13],k);c.B=Pic(a[14],k);DmCard o=L.Find(delegate(DmCard x){return x.Id==c.Id&&!x.Out;});if(o!=null)Gone(o);L.Add(c);int n=0;for(int i=L.Count-1;i>=0;i--)if(!L[i].Out&&++n>4)Gone(L[i]);Place();c.Y=c.From=c.To;Draw(c);c.Up();Draw(c);t.Interval=15;t.Start();}catch(Exception e){Tell(~E~+e.Message.Replace((char)10,(char)32));}});}
@@ -87,7 +91,7 @@ try{$n=One $q.AppInfo.DisplayInfo.DisplayName;$i=One $q.AppInfo.AppUserModelId}c
 Say ('N'+((@([string]$q.Id,$i,$n,[string]$q.CreationTime.ToUnixTimeMilliseconds())+$x) -join $u))};$script:first=$false;$script:bad=0;return $new};
 function Run($a){switch($a[1]){'hide'{$script:on=$a[2] -eq '1';[DmBell]::Hide($script:on);return ''}'put'{[DmBell]::Put([string[]]$a);return ''}'drop'{[DmBell]::Drop($a[2]);return ''}'rm'{foreach($i in $a[2..($a.Count-1)]){try{$ls.RemoveNotification([uint32]$i)}catch{}};return ''}default{throw 'unknown'}}};
 try{[void](Look);[DmBell]::Start();Say 'READY';$r=Feed;$t=$r.ReadLineAsync();$soon=0;
-while($true){$b=[DmBell]::Next();$i=[Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($t,$b),$(if($soon){250}else{4000}));
+while($true){$b=[DmBell]::Next();$i=[Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($t,$b),$(if($soon){250}elseif([DmBell]::Shown()){600}else{4000}));
 if($i -eq 0){$l=$t.Result;if($null -eq $l){break};$t=$r.ReadLineAsync();$a=@($l.Split([char]31));try{$o=Run $a;Say ('R'+$a[0]+$u+'1'+$u+$o)}catch{Say ('R'+$a[0]+$u+'0'+$u+(Why $_))};continue};
 if($i -eq 1){$soon=6}elseif($soon){$soon--};try{if(Look){$soon=0};if($on){[DmBell]::Hide($true)}}catch{$bad++;if($bad -gt 3){[DmBell]::Hide($false)};if($bad -gt 20){throw}}}}finally{[DmBell]::Stop()}`;
  const KEY='dm-bell',MAX=50,OWN='hu.desktopmanager.app',W=380,PAD=26,SHOW=7000;
