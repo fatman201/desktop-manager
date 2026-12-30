@@ -6,8 +6,8 @@
    (UserNotificationListener) and tells about new ones. While this app is
    in front they come up on the page; over other programs the helper draws
    the same card (a picture made by js/skin.js) above everything.
-   The bubble of Windows is moved off the screen while it is up. Nothing is
-   changed for good: no setting of Windows is touched, the list of Windows
+   The bubble of Windows is see-through while this app runs (moved away it
+   would not come back by itself). Nothing is changed for good: no setting of Windows is touched, the list of Windows
    keeps everything, and without this app the bubbles are back.
    In a game or with "Do not disturb" they are only collected.
 
@@ -35,37 +35,31 @@ protected override void OnMouseUp(MouseEventArgs e){if(Out||e.Button!=MouseButto
 protected override void Dispose(bool d){if(A!=null)A.Dispose();if(B!=null)B.Dispose();A=B=null;base.Dispose(d);}
 }
 public static class DmBell{
-[StructLayout(LayoutKind.Sequential)] struct RC{public int l,t,r,b;}
 delegate void Ev(IntPtr h,uint e,IntPtr w,int o,int c,uint t,uint m);
 [DllImport(~user32.dll~)] static extern IntPtr SetWinEventHook(uint a,uint b,IntPtr m,Ev f,uint p,uint t,uint g);
 [DllImport(~user32.dll~)] static extern bool UnhookWinEvent(IntPtr h);
 [DllImport(~user32.dll~,CharSet=CharSet.Unicode)] static extern IntPtr FindWindowExW(IntPtr p,IntPtr a,string c,string n);
 [DllImport(~user32.dll~)] static extern bool IsWindow(IntPtr h);
-[DllImport(~user32.dll~)] static extern bool GetWindowRect(IntPtr h,out RC r);
 [DllImport(~user32.dll~)] static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
 [DllImport(~user32.dll~)] static extern int GetWindowLongW(IntPtr h,int i);
 [DllImport(~user32.dll~)] static extern int SetWindowLongW(IntPtr h,int i,int v);
 [DllImport(~user32.dll~)] static extern bool SetLayeredWindowAttributes(IntPtr h,uint k,byte a,uint f);
-[DllImport(~user32.dll~)] static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int t,uint f);
-[DllImport(~dwmapi.dll~)] static extern int DwmGetWindowAttribute(IntPtr h,int a,out int v,int n);
 public static string Pre=~~;static readonly object gate=new object();static TaskCompletionSource<bool> bell=new TaskCompletionSource<bool>();
-static Form root;static ManualResetEvent ready=new ManualResetEvent(false);static List<DmCard> L=new List<DmCard>();static System.Windows.Forms.Timer t,s,v;static Stopwatch w=Stopwatch.StartNew();
-static IntPtr hook,wnd;static uint pid;static Ev keepAlive;static bool hide,veil;static int style;static long veilAt;
+static Form root;static ManualResetEvent ready=new ManualResetEvent(false);static List<DmCard> L=new List<DmCard>();static System.Windows.Forms.Timer t,s;static Stopwatch w=Stopwatch.StartNew();
+static IntPtr hook,wnd;static uint pid;static Ev keepAlive;static volatile bool hide;static bool exit;
 static void Tell(string x){Console.Out.WriteLine(Pre+x);Console.Out.Flush();}
 public static Task Next(){lock(gate)return bell.Task;}
 static void Ring(){TaskCompletionSource<bool> b;lock(gate){b=bell;bell=new TaskCompletionSource<bool>();}b.TrySetResult(true);}
 public static void Start(){if(root!=null)return;ready.Reset();Thread h=new Thread(Loop);h.SetApartmentState(ApartmentState.STA);h.IsBackground=true;h.Start();ready.WaitOne(8000);}
-static void Loop(){try{Form f=new Form();IntPtr h=f.Handle;t=new System.Windows.Forms.Timer();t.Interval=15;t.Tick+=delegate{Step();};s=new System.Windows.Forms.Timer();s.Interval=2000;s.Tick+=delegate{Scan();};v=new System.Windows.Forms.Timer();v.Interval=15;v.Tick+=delegate{Lift(false);};root=f;Scan();s.Start();ready.Set();Application.Run();}catch(Exception){}finally{Lift(true);if(hook!=IntPtr.Zero)UnhookWinEvent(hook);hook=wnd=IntPtr.Zero;pid=0;foreach(DmCard c in L)c.Dispose();L.Clear();root=null;ready.Set();}}
+static void Loop(){try{if(!exit){exit=true;AppDomain.CurrentDomain.ProcessExit+=delegate{hide=false;Veil(false);};}Form f=new Form();IntPtr h=f.Handle;t=new System.Windows.Forms.Timer();t.Interval=15;t.Tick+=delegate{Step();};s=new System.Windows.Forms.Timer();s.Interval=2000;s.Tick+=delegate{Scan();};root=f;Scan();s.Start();ready.Set();Application.Run();}catch(Exception){}finally{hide=false;Veil(false);if(hook!=IntPtr.Zero)UnhookWinEvent(hook);hook=wnd=IntPtr.Zero;pid=0;foreach(DmCard c in L)c.Dispose();L.Clear();root=null;ready.Set();}}
 static void Do(MethodInvoker f){Form r=root;if(r!=null)try{r.BeginInvoke(f);}catch(Exception){}}
 public static void Stop(){Do(delegate{Application.ExitThread();});for(int i=0;i<40&&root!=null;i++)Thread.Sleep(25);}
-public static void Hide(bool x){hide=x;}
-static bool Shown(){int c;RC r;return wnd!=IntPtr.Zero&&DwmGetWindowAttribute(wnd,14,out c,4)==0&&c==0&&GetWindowRect(wnd,out r)&&r.b>r.t;}
-static void Scan(){if(wnd!=IntPtr.Zero&&IsWindow(wnd))return;Lift(true);wnd=IntPtr.Zero;foreach(string n in new string[]{~\u00DAj \u00E9rtes\u00EDt\u00E9s~,~New notification~}){wnd=FindWindowExW(IntPtr.Zero,IntPtr.Zero,~Windows.UI.Core.CoreWindow~,n);if(wnd!=IntPtr.Zero)break;}if(wnd==IntPtr.Zero)return;
-if((GetWindowLongW(wnd,-20)&0x80000)!=0){SetLayeredWindowAttributes(wnd,0,255,2);SetWindowLongW(wnd,-20,GetWindowLongW(wnd,-20)&-524321);}
+public static void Hide(bool x){if(hide==x)return;hide=x;Do(delegate{Veil(hide);});}
+static void Veil(bool x){IntPtr h=wnd;if(h==IntPtr.Zero||!IsWindow(h))return;int q=GetWindowLongW(h,-20);if(x){if((q&0x80020)!=0x80020){SetWindowLongW(h,-20,q|0x80020);SetLayeredWindowAttributes(h,0,0,2);}}else if((q&0x80000)!=0){SetLayeredWindowAttributes(h,0,255,2);SetWindowLongW(h,-20,q&-524321);}}
+static void Scan(){if(wnd!=IntPtr.Zero&&IsWindow(wnd)){Veil(hide);return;}wnd=IntPtr.Zero;foreach(string n in new string[]{~\u00DAj \u00E9rtes\u00EDt\u00E9s~,~New notification~}){wnd=FindWindowExW(IntPtr.Zero,IntPtr.Zero,~Windows.UI.Core.CoreWindow~,n);if(wnd!=IntPtr.Zero)break;}if(wnd==IntPtr.Zero)return;
+if(!hide)Veil(false);else{SetLayeredWindowAttributes(wnd,0,0,2);Veil(true);}
 uint p;GetWindowThreadProcessId(wnd,out p);if(p==pid&&hook!=IntPtr.Zero)return;if(hook!=IntPtr.Zero)UnhookWinEvent(hook);pid=p;if(keepAlive==null)keepAlive=Seen;hook=SetWinEventHook(0x800B,0x8018,IntPtr.Zero,keepAlive,p,0,0);}
-static void Seen(IntPtr h,uint e,IntPtr x,int o,int c,uint a,uint b){if(x!=wnd||o!=0||e!=0x800B&&e!=0x8018)return;try{if(e==0x8018){Ring();if(L.Count>0)foreach(DmCard d in L)d.Up();}if(!hide||!Shown())return;RC r;GetWindowRect(wnd,out r);if(r.l<=-4000)return;
-if(!veil){style=GetWindowLongW(wnd,-20)&-524321;veil=true;SetWindowLongW(wnd,-20,style|0x80020);SetLayeredWindowAttributes(wnd,0,0,2);}veilAt=w.ElapsedMilliseconds;SetWindowPos(wnd,IntPtr.Zero,-5000,-5000,0,0,0x4015);v.Start();}catch(Exception){}}
-static void Lift(bool now){if(!veil){if(v!=null)v.Stop();return;}RC r;bool far=!IsWindow(wnd)||!GetWindowRect(wnd,out r)||r.l<=-4000||!Shown();if(!now&&!(far&&w.ElapsedMilliseconds-veilAt>60)&&w.ElapsedMilliseconds-veilAt<4000)return;veil=false;v.Stop();if(IsWindow(wnd)){SetLayeredWindowAttributes(wnd,0,255,2);SetWindowLongW(wnd,-20,style);}}
+static void Seen(IntPtr h,uint e,IntPtr x,int o,int c,uint a,uint b){if(x!=wnd||o!=0||e!=0x800B&&e!=0x8018)return;try{if(hide)Veil(true);if(e==0x8018){Ring();foreach(DmCard d in L)d.Up();}}catch(Exception){}}
 static Bitmap Pic(string q,float k){using(MemoryStream m=new MemoryStream(Convert.FromBase64String(q)))using(Image i=Image.FromStream(m)){Bitmap b=new Bitmap((int)Math.Round(i.Width*k),(int)Math.Round(i.Height*k),PixelFormat.Format32bppPArgb);using(Graphics g=Graphics.FromImage(b)){g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;g.DrawImage(i,new Rectangle(0,0,b.Width,b.Height));}return b;}}
 static Rectangle R(string[] a,int i,float k){return new Rectangle((int)(int.Parse(a[i])*k),(int)(int.Parse(a[i+1])*k),(int)(int.Parse(a[i+2])*k),(int)(int.Parse(a[i+3])*k));}
 public static void Put(string[] a){Do(delegate{try{float k=(float)Screen.PrimaryScreen.Bounds.Width/int.Parse(a[3]);if(Math.Abs(k-1)<0.01f)k=1;DmCard c=new DmCard();c.Id=a[2];c.Time=long.Parse(a[4]);c.Body=R(a,5,k);c.X=R(a,9,k);c.A=Pic(a[13],k);c.B=Pic(a[14],k);DmCard o=L.Find(delegate(DmCard x){return x.Id==c.Id&&!x.Out;});if(o!=null)Gone(o);L.Add(c);int n=0;for(int i=L.Count-1;i>=0;i--)if(!L[i].Out&&++n>4)Gone(L[i]);Place();c.Y=c.From=c.To;Draw(c);c.Up();Draw(c);t.Interval=15;t.Start();}catch(Exception e){Tell(~E~+e.Message.Replace((char)10,(char)32));}});}
