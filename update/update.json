@@ -1,5 +1,5 @@
 {
- "version": "5.41",
+ "version": "5.41.1",
  "shell": 1,
  "files": {
   "css/desktop.css": "012db86f7572af120f54333170e8943181e088371fce780c756b45620b309223",
@@ -45,7 +45,7 @@
   "js/running.js": "27f0590b3dddb06dc5fd32e7b4594f95d62065f189f491f4eae7e7ca9a08bcc6",
   "js/screens.js": "66f04bc6df6ccc5f5c2acda029bf158f035d6cba5225357cd77388ca4c44cf00",
   "js/search.js": "20fe770b5ad176edb7a50d8b0c7f37a35a38dec42a50e0c6ed87ebaf67ec7d2e",
-  "js/settings.js": "d4d6b6332943a38158866c4bd4e3cffa6053205ce387db3ef402db84132af562",
+  "js/settings.js": "e51acc6671d19bd1419798d29e9353cb6804027236ee016dffd47d0336a62e17",
   "js/shell.js": "06d8b12058887da255b00b6457bdb47a0669e896c50290aabbec92ae8a17b75b",
   "js/skin.js": "03d9227e377909ba57df23ab64748fdf63bd1a6ac10dd33e588e65890ae01890",
   "js/space.js": "c4b3bb7034ff15b959655cee5f54fe6219177bfa242618868a10a1f4c972f5b7",
