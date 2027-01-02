@@ -28,7 +28,7 @@ Object.assign(I,{cloud:'M7.500 18.500a4 4 0 0 1-.6-7.950 5.300 5.300 0 0 1 10.30
 const Widgets=(()=>{
  const box=$('wgs'),KIND={clk:['Clock','clock'],dat:['Date','cal'],imp:['Important tasks','check'],wx:['Weather','cloud'],pc:['Computer monitor','pulse'],cal:['Calendar','cal'],note:['Note','note'],mus:['Music','music'],tim:['Timer','timer'],scr:['Screen time','hour']},ALL=Object.keys(KIND),PART=ALL.slice(0,3),CARDS=ALL.slice(3),SIZED=ALL.slice(2);
  const /* the clock and the date are on every screen, the others on one (js/screens.js) */
-  each=k=>k=='clk'||k=='dat',no=(k,n=SCR)=>'no:'+k+n,on=k=>S['wg'+k]&&(each(k)?!S.scr[no(k)]:Screens.here('wg:'+k)),P_=k=>SCR&&each(k)?k+SCR:k,wg_=k=>S.wgp[P_(k)],wgs_=()=>SCR?!!S.scr['no:left'+SCR]:S.wgs,
+  each=k=>k=='clk'||k=='dat',no=(k,n=SCR)=>'no:'+k+n,on=k=>S['wg'+k]&&(each(k)?!S.mon[no(k)]:Screens.here('wg:'+k)),P_=k=>SCR&&each(k)?k+SCR:k,wg_=k=>S.wgp[P_(k)],wgs_=()=>SCR?!!S.mon['no:left'+SCR]:S.wgs,
   demo=()=>!WinApp.on,can=()=>WinApp.on&&WinApp.perm=='granted',shut=()=>document.hidden||S.locked,num=v=>v===null||v===''||!Number.isFinite(+v)?null:+v;
  const els_={},drawn={},el=k=>els_[k]||PART.includes(k)&&document.querySelector(`#widget>[data-wg=${k}]`)||undefined;
  /* true when the card was written again */
@@ -195,7 +195,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   if(!L){const o=$('desk').getBoundingClientRect();for(const k of PART){const r=on(k)&&el(k)?.getBoundingClientRect();if(r?.width)R[k]=[r.left-o.left,r.top-o.top,r.width,r.height]}}
   const[cw,ch]=cell();for(const k in R)for(let c=Math.max(0,Math.floor((R[k][0]-8)/cw));8+c*cw<R[k][0]+R[k][2];c++)for(let r=Math.max(0,Math.floor((R[k][1]-8)/ch));8+r*ch<R[k][1]+R[k][3];r++)if(hit_([8+c*cw,8+r*ch,cw-8,ch-8],R[k],-10))block.add(c+','+r);
   return[...block].join()!=was}
- const keepAll=()=>{if(!SCR)S.wgs=left_;else if(left_)S.scr['no:left'+SCR]=1;for(const k in mine())if(!wg_(k)&&auto.get(k))S.wgp[P_(k)]=auto.get(k)};
+ const keepAll=()=>{if(!SCR)S.wgs=left_;else if(left_)S.mon['no:left'+SCR]=1;for(const k in mine())if(!wg_(k)&&auto.get(k))S.wgp[P_(k)]=auto.get(k)};
 
  /* ---- dragging (js/main.js): the edges of the desktop and of the other widgets pull a little ---- */
  function lift(k){if(PART.includes(k))loosen();const R=rects();return{k,r:R[k],o:Object.keys(R).filter(x=>x!=k).map(x=>R[x])}}
@@ -206,17 +206,17 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  const land=(d,ok)=>{if(ok&&d.at)place(d.w.k,d.at);else{free_=false;autoKey='';drawDesk()}};
  function nudge(k,dx,dy){if(PART.includes(k))loosen();const r=rects()[k],[aw,ah]=area();if(!r)free_=false;else place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
  /* off: the clock goes from this screen only. On: what stood on another screen comes here */
- const flip=(k,v)=>{if(!v&&each(k)&&Screens.count){S.scr[no(k)]=1;save();return refresh()}delete S.scr[no(k)];if(v&&!each(k))Screens.bring('wg:'+k);set('wg'+k,v)};
- const tidy=()=>{const was=S.wgp,old=S.wgs,far=S.scr;S.wgp={...was};S.scr={...far};for(const k of ALL)if(on(k))delete S.wgp[P_(k)];if(SCR)delete S.scr['no:left'+SCR];else S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;S.scr=far;autoKey='';save();refresh()})};
+ const flip=(k,v)=>{if(!v&&each(k)&&Screens.count){S.mon[no(k)]=1;save();return refresh()}delete S.mon[no(k)];if(v&&!each(k))Screens.bring('wg:'+k);set('wg'+k,v)};
+ const tidy=()=>{const was=S.wgp,old=S.wgs,far=S.mon;S.wgp={...was};S.mon={...far};for(const k of ALL)if(on(k))delete S.wgp[P_(k)];if(SCR)delete S.mon['no:left'+SCR];else S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;S.mon=far;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>[...ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))})),'-',{n:t('Widget settings'),i:'tune',f:settings}];
  /* back to where the style puts them */
  const settle=()=>{for(const k of PART)delete S.wgp[P_(k)]};
  /* let go over this screen, taken from another one. r: where, [x,y] of the card there; w, h: how large it was */
- function arrive(k,x,y,w,h,from){if(!KIND[k])return;if(PART.includes(k)&&!on(k))loosen();const[aw,ah]=area(),was={...S.wgp},far={...S.scr};
-  if(each(k)){delete S.scr[no(k)];S.scr[no(k,from)]=1;S['wg'+k]=true}else Screens.bring('wg:'+k);const r=rects();
+ function arrive(k,x,y,w,h,from){if(!KIND[k])return;if(PART.includes(k)&&!on(k))loosen();const[aw,ah]=area(),was={...S.wgp},far={...S.mon};
+  if(each(k)){delete S.mon[no(k)];S.mon[no(k,from)]=1;S['wg'+k]=true}else Screens.bring('wg:'+k);const r=rects();
   if(PART.includes(k))for(const q of PART)if(q!=k&&r[q]&&!wg_(q))S.wgp[P_(q)]=edge(r[q],aw,ah);
   S.wgp[P_(k)]=edge([clamp(x,0,Math.max(0,aw-w)),clamp(y,0,Math.max(0,ah-h)),w,h],aw,ah);free_=false;autoKey='';save();refresh();
-  say(t('{n} is on this screen now',{n:t(KIND[k][0])}),()=>{S.wgp=was;S.scr=far;autoKey='';save();refresh()})}
+  say(t('{n} is on this screen now',{n:t(KIND[k][0])}),()=>{S.wgp=was;S.mon=far;autoKey='';save();refresh()})}
  const menuOf=k=>[...(k=='clk'||k=='dat'?[{n:t('Clock settings'),i:'clock',f:()=>openWin('settings',{cat:'clock'})}]:k=='imp'?[{n:t('Open tasks'),i:'check',f:()=>openWin('tasks')}]:k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:k=='tim'?[{n:t('New alarm'),i:'bell',f:()=>Tmr.acts.aledit({dataset:{}})},{n:t('Open timer'),i:'timer',f:()=>Tmr.open('t')}]:k=='scr'?[{n:t('Open screen time'),i:'hour',f:()=>openWin('use')}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},...(k=='clk'?[]:['s','m','l']).map((z,i)=>({n:t(['Small','Medium','Large'][i]),on:(S.wgz[k]||'m')==z,f:()=>size([k],z)})),!SIZED.includes(k)?null:{n:t('Color'),i:'image',f(){who=k;settings();const w=S.wins.find(w=>w.app=='settings');flash(w,{n:'Size and color'})}},'-',{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
  function openNote(){const n=theNote();if(n)S.cur=n.id;openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
 

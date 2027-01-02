@@ -87,7 +87,7 @@ const Clip=(()=>{
  function add(x,s=''){x=x.replace(/\r\n?/g,'\n');if(!S.clip||!x.trim())return;const l=list(),o=l.find(y=>y.t==x);if(o){o.at=Date.now();L=[o,...l.filter(y=>y!=o)]}else L=[{id:uid(),t:x,at:Date.now(),s:s.slice(0,80),pin:false},...l];store();redraw()}
  const one=id=>list().find(x=>x.id==id),kind=x=>/^https?:\/\/\S+$/i.test(x)?'globe':/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x)?'mail':'text',color=x=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x)?x:'';
  async function take(x){if(!x)return;await copy(x.t);const o=one(x.id);if(o){o.at=Date.now();L=[o,...L.filter(y=>y!=o)];store();redraw()}}
- const back=l=>()=>{L=l;store();redraw()},del=x=>{if(!x)return;const l=[...list()];L=l.filter(y=>y!=x);store();redraw();say(t('Deleted'),back(l))},pin=x=>{if(x){x.pin=!x.pin;store();redraw()}};
+ const back=l=>()=>{/* what was copied since then stays */L=[...L.filter(x=>!l.includes(x)),...l];store();redraw()},del=x=>{if(!x)return;const l=[...list()];L=l.filter(y=>y!=x);store();redraw();say(t('Deleted'),back(l))},pin=x=>{if(x){x.pin=!x.pin;store();redraw()}};
  function clear(){const l=[...list()];L=l.filter(x=>x.pin);store();redraw();say(t(L.length?'Only the pinned ones stay':'The history is empty now'),back(l))}
  const note=x=>{const n={id:uid(),title:'',body:x.t,pin:false,at:Date.now()};S.notes.push(n);S.cur=n.id;save();refresh();openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)};
  const menuOf=id=>{const x=one(id);return x?[{n:t('Copy'),i:'copy',f:()=>take(x)},kind(x.t)=='globe'?{n:t('Open website'),i:'globe',f:()=>Launcher.web(x.t.trim())}:null,{n:t('Save as a note'),i:'note',f:()=>note(x)},{n:t(x.pin?'Unpin':'Pin'),i:'pin',f:()=>pin(x)},'-',{n:t('Delete'),i:'trash',f:()=>del(x)}].filter(Boolean):null};

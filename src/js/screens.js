@@ -5,7 +5,7 @@
    Every other monitor gets a window of its own (program/app/main.js) with
    this same page, opened as ?side=1, 2, ... SCR is that number; 0 is the
    main window. All of them share one set of data: each saves to the same
-   place and takes over what another one saved (js/data.js). S.scr says
+   place and takes over what another one saved (js/data.js). S.mon says
    what stands on another screen than the main one:
      'app:x1', 'fs:x2', ...  an icon       'wg:note'  a widget
      'no:clk1'               the clock is hidden on that screen only
@@ -35,7 +35,7 @@ const Screens=(()=>{
   const v={play:Game.play,low:Game.low,still:Game.still,quiet:Game.quiet,man:Game.man,near:document.hasFocus(),song:Widgets.song()},j=J_(v);if(j!=told){told=j;all('state',v)}}
  hear('state',v=>{const s=J_(shared.song);shared=v;if(s!=J_(v.song))Widgets.redo('mus')});hear('hello',()=>told='');
  /* which screen something stands on. What belongs to a screen that is not there stands on the main one */
- const of=k=>{const s=S.scr[k]||0;return s<=count?s:0},here=k=>of(k)==SCR,bring=(k,n=SCR)=>{if(n)S.scr[k]=n;else delete S.scr[k]};
+ const of=k=>{const s=S.mon[k]||0;return s<=count?s:0},here=k=>of(k)==SCR,bring=(k,n=SCR)=>{if(n)S.mon[k]=n;else delete S.mon[k]};
  /* the mouse outside of this window while something is dragged: on which screen, and where there. All in real pixels: the scales may differ */
  function at(e){const o=l[SCR];if(!o||!count)return null;const k=o.px.width/innerWidth,x=o.px.x+e.clientX*k,y=o.px.y+e.clientY*k,inn=b=>x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height;if(inn(o.px))return null;
   const s=l.find(s=>s!=o&&(!s.n||s.on)&&inn(s.px));return s?{n:s.n,x:(x-s.px.x)/s.px.width*s.bounds.width,y:(y-s.px.y)/s.px.height*s.bounds.height}:null}

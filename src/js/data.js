@@ -107,8 +107,8 @@ function norm(o){
  N.desk=Array.isArray(o.desk)?[...new Set(o.desk.map(String))]:['win:files','win:tasks','win:cal','win:notes','win:calc','win:settings','trash','sys:explorer','sys:claude',...PRE.map(p=>'app:'+N.apps.find(a=>a.n.toLowerCase()==p.n.toLowerCase())?.id).filter(k=>!k.endsWith('undefined'))];
  /* new in 4.2: two shortcuts, added once to a desktop saved earlier. deskKeys() places them after everything else, so nothing moves */
  if(o.sk!==1)for(const k of['sys:explorer','sys:claude'])if(!N.desk.includes(k))N.desk.push(k);N.sk=1;
- /* what stands on another screen: js/screens.js */
- N.scr={};for(const[k,v]of Object.entries(o.scr&&typeof o.scr=='object'?o.scr:{}))if(Number.isInteger(v)&&v>0&&v<10&&(/^(wg|no):/.test(k)||N.desk.includes(k)||N.fs.some(f=>'fs:'+f.id==k)))N.scr[k]=v;
+ /* what stands on another screen: js/screens.js. 5.41 kept it in scr, the name of the switch for screen time */
+ N.mon={};for(const[k,v]of Object.entries([o.mon,o.scr].find(x=>x&&typeof x=='object')||{}))if(Number.isInteger(v)&&v>0&&v<10&&(/^(wg|no):/.test(k)||N.desk.includes(k)||N.fs.some(f=>'fs:'+f.id==k)))N.mon[k]=v;
  /* 5.40 had only the background and the clock there; that was what it started with */
  if(o.tw!==1&&N.twin=='clock')N.twin='full';N.tw=1;
  N.pos={};for(const[k,v]of Object.entries(o.pos||{}))if(v&&Number.isInteger(v.c)&&Number.isInteger(v.r)&&v.c>=0&&v.r>=0)N.pos[k]={c:v.c,r:v.r};

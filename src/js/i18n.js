@@ -372,7 +372,7 @@ Object.assign(HU,{'Set to zero':'Nullázás','Timer and alarm':'Időzítő és �
 'Open website':'Weboldal megnyitása',
 'Save as a note':'Mentés jegyzetnek',
 'Pin':'Rögzítés',
-'Yesterday':'Tegnap',
+'Yesterday':'Tegnap','Deleted':'Törölve',
 'Nothing yet. What you copy appears here.':'Még üres. Itt jelenik meg, amit másolsz.',
 'Keeps the text you copy anywhere in Windows, so you can use it again later. It stays on this computer. Most password managers are left out, but a password copied from elsewhere would be kept too.':'Megőrzi a szöveget, amit a Windowsban bárhol kimásolsz, így később is elő tudod venni. Minden ezen a gépen marad. A legtöbb jelszókezelőt kihagyja, de a máshonnan kimásolt jelszót megjegyzi.',
 'Sample. In the Windows app your own copied texts are here.':'Minta. A Windows-programban itt a saját kimásolt szövegeid lesznek.',
