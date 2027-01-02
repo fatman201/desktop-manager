@@ -124,4 +124,6 @@ function Run($a){if($a[1] -ne 'icon'){throw 'unknown'};foreach($p in @(Ways $a))
     try{const u=await read(k,o);if(u)e=make(await load(u))}catch(x){if(x.code=='perm'||x.code=='ended'){bad++;h=null;break}}
     wait.delete(k);db.l[k]=e?{...e,at:Date.now()}:{at:Date.now()};if(e)soon();await new Promise(r=>setTimeout(r,20))}}finally{busy=false;keep()}}
  setInterval(go,4000);
+ /* signs that a window on another screen has read already */
+ window.addEventListener('storage',e=>{if(e.key!='dm-own')return;const o=parse(e.newValue);let n=0;if(o?.v==WAY&&o.l)for(const[k,x]of Object.entries(o.l))if(!db.l[k]?.p&&good(x)&&kinds.has(x.k)){db.l[k]=x;wait.delete(k);n++}if(n)soon()});
  return{sign,make,svg,again(){db={v:WAY,l:{}};put('dm-own',null)},get db(){return db.l}}})();

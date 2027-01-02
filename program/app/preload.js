@@ -11,7 +11,7 @@ ipcRenderer.on('kid', (e, id, k, ...a) => {
   if (k == 'exit' || k == 'error') setTimeout(() => kids.delete(id), 1000);
 });
 function spawn(cmd, args) {
-  const id = ++n + ':' + Date.now(), c = { on: {} }; kids.set(id, c);
+  const id = ++n + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 7), c = { on: {} }; kids.set(id, c);
   const on = (k, f) => { (c.on[k] ||= []).push(f) };
   const up = ask('spawn', id, cmd, args || []).catch(e => { (c.on.error || []).forEach(f => f(e)) });
   return { stdout: { on: (k, f) => on('out', f) }, stderr: { on: (k, f) => on('err', f) }, on: (k, f) => on(k == 'close' ? 'exit' : k, f),
@@ -23,6 +23,8 @@ const desktop = {
   install: { state: async () => 'installed', request: async () => 'installed' },
   permissions: { state: async k => k ? all()[k] : all(), request: async () => all(), manage: async () => {} },
   window: { setOptions: o => ask('setOptions', o), getOptions: () => ask('getOptions'), getBounds: () => ask('getBounds'), setBounds: b => ask('setBounds', b), hide: () => ask('hide') },
+  /* the windows on the other screens: asks for them (or sends them away), and hears of every change */
+  sides: { open: on => ask('sides', !!on), on: f => { ipcRenderer.on('sides', (e, l) => f(l)) } },
   app: { dock: { setIcon: async () => ({ written: false }) } },
   fs: { exists: p => ask('exists', p) },
   childProcess: { exec: (c, o) => ask('exec', c, o), spawn },

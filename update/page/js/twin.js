@@ -65,11 +65,11 @@ public static void Off(){Form r=root;if(r==null)return;try{r.BeginInvoke(new Met
 function Run($a){switch($a[1]){'list'{return [DmTwin]::List()}'back'{return [DmTwin]::Back($a[2],$a[3])}'ink'{return [DmTwin]::Ink($a[2],[int]$a[3],[int]$a[4],$a[5])}'off'{[DmTwin]::Off();return ''}default{throw 'unknown'}}};
 `+PSH_LOOP;
  let p=null,L=null,busy=false,next=0,fails=0,sent={},inked={},last=0;
- const want=()=>WinApp.on&&WinApp.perm=='granted'&&S.twin!='off';
+ const want=()=>!SCR&&WinApp.on&&WinApp.perm=='granted'&&S.twin!='off'&&!(S.twin=='full'&&Screens.can());
  /* what the background looks like; a new one is sent only when this changes */
  const look=()=>{const u=Pics.now;return[u.length+u.slice(-40),Looks.wall(),isLight(),S.acc,S.dim].join()};
- const live=()=>{const c=document.querySelector('#widget .bigclock'),d=document.querySelector('#widget .date');return[c,S.twin=='clock'&&d].filter(e=>e&&e.getBoundingClientRect().width)};
- const face=()=>S.twin!='clock'?'':[bigClock(),T(),S.lang,innerWidth,innerHeight,document.documentElement.className,...['style','ckfont','cksize','ckw','ckc','cke','ckl','ckp','mode','acc'].map(k=>S[k]),...live().flatMap(e=>{const r=e.getBoundingClientRect();return[r.left|0,r.top|0,r.width|0]})].join();
+ const live=()=>{const c=document.querySelector('#widget .bigclock'),d=document.querySelector('#widget .date');return[c,S.twin!='bg'&&d].filter(e=>e&&e.getBoundingClientRect().width)};
+ const face=()=>S.twin=='bg'?'':[bigClock(),T(),S.lang,innerWidth,innerHeight,document.documentElement.className,...['style','ckfont','cksize','ckw','ckc','cke','ckl','ckp','mode','acc'].map(k=>S[k]),...live().flatMap(e=>{const r=e.getBoundingClientRect();return[r.left|0,r.top|0,r.width|0]})].join();
  async function sync(){if(!want()){if(p&&!busy){const q=p;p=null;L=null;sent={};inked={};q.ask('off').catch(()=>{}).finally(()=>q.stop())}return}
   if(busy||Date.now()<next||Game.play)return;busy=true;
   try{if(!L){p||=Psh(BACK,{share:true,line,gone(){L=null;sent={};inked={}}});take(await p.ask('list',[],25000))}

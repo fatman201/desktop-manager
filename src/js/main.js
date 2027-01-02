@@ -36,7 +36,7 @@ const A={...CalActs,...PC.acts,...Bin.acts,...Space.acts,...Looks.acts,...Tmr.ac
  rec(e){RK=RK==e.dataset.v?'':e.dataset.v;refresh()},keysreset(){RK='';set('keys',{...KEYS})},setpin:setPin,nopin(){S.pin='';upd();say(t('PIN removed. You can set a new one in Settings.'))},
  export:exportAll,pickimp:()=>pickOne('.json,application/json',importFile),
  rset(){const w=JSON.stringify(Object.fromEntries([...Object.keys(DEF()),'wtm','wwx','wgz','wgt'].map(k=>[k,S[k]])));Object.assign(S,DEF(),{wtm:{...WTM},wwx:{...WWX},wgz:{},wgt:{}});paint();upd();say(t('Settings are back to default'),()=>{Object.assign(S,parse(w));paint();upd()})},
- rlay(){const x=snap();S.pos={};S.wgp={};S.wgs=false;S.wins=[];S.geo={};S.desk=norm({...S,desk:null}).desk;active=null;upd();say(t('The desktop is back in order'),()=>{restore(x);redo()})},
+ rlay(){const x=snap();S.pos={};S.scr={};S.wgp={};S.wgs=false;S.wins=[];S.geo={};S.desk=norm({...S,desk:null}).desk;active=null;upd();say(t('The desktop is back in order'),()=>{restore(x);redo()})},
  rall(){ask({title:t('Delete everything?'),note:t('All tasks, notes, files, apps and settings are removed from this browser. Export a backup first if you may need them.'),ok:t('Delete everything'),save:()=>{const x=snap(),old=['dm','dm-v1','dm3-damaged','dm-ok','dm-clip','dm-scr','dm-bell'].map(k=>[k,get(k)]);old.forEach(([k])=>put(k,null));Watch.reread();Bell.reread();Progs.forget();Music.forget();put('dm-spid',null);Object.keys(DR).forEach(k=>draft(k,''));CA.e='';CA.h=[];S.fs.forEach(f=>dropBlob(f.id));pic='';put('dm-pic',null);const lang=S.lang;S=norm({v:2,lang});S.lang=lang;save();redo();say(t('Everything was deleted'),()=>{old.forEach(([k,v])=>v!=null&&put(k,v));Watch.reread();Bell.reread();restore(x);redo()});return null}})},
  /* dialog */
  close:()=>$('dlg').close(),fdel(){const f=form.del;$('dlg').close();f()},more:e=>{const m=form.more[+e.dataset.n];$('dlg').close();m.f()},pick(e){e.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==e))},
@@ -108,12 +108,30 @@ document.addEventListener('pointermove',e=>{if(down&&!e.buttons&&e.pointerType==
   if(D.k=='rz'){const w=D.w;[w.x,w.y,w.w,w.h]=D.r;w.st='n';drawTitle(w)}
   if(D.out)D.g=outGhost(D.out,D.x,D.y);else if(D.k=='ico'){const r=D.e.getBoundingClientRect(),c=D.e.cloneNode(true);c.id='ghost';c.removeAttribute('data-ic');c.removeAttribute('data-fs');c.removeAttribute('data-pc');c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;$('os').append(c);D.g=c;const n=(D.ids||D.pc)?.length;if(n>1)c.insertAdjacentHTML('beforeend',`<b class="cnt">${n}</b>`)}
   if(D.k=='row')D.it.classList.add('drag')}
+ if(cross(e,dx,dy))return;
  if(D.k=='win'){const w=D.w;w.x=Math.round(D.r[0]+dx);w.y=Math.round(D.r[1]+dy);place(w);D.s=snapAt(e.clientX,e.clientY);const s=$('snap');s.classList.toggle('on',!!D.s);if(D.s){const[x,y,a,b]=rect({st:D.s});Object.assign(s.style,{left:x+6+'px',top:y+6+'px',width:a-12+'px',height:b-12+'px'})}}
  else if(D.k=='rz'){const w=D.w,[x,y,a,b]=D.r,[aw,ah]=area(),d=D.d;if(d.includes('e'))w.w=clamp(a+dx,280,aw-x);if(d.includes('s'))w.h=clamp(b+dy,200,ah-y);if(d.includes('w')){const n=clamp(x+dx,0,x+a-280);w.w=x+a-n;w.x=n}if(d.includes('n')){const n=clamp(y+dy,0,y+b-200);w.h=y+b-n;w.y=n}place(w)}
  else if(D.k=='ico'){D.g.style.transform=`translate(${dx}px,${dy}px)`;const z=target(e);if(z!=D.z){D.z?.classList.remove('over');D.z=z;z?.classList.add('over')}}
  else if(D.k=='wdg')Widgets.move(D,dx,dy);
  else if(D.k=='ev')evDrag(D,e);
  else if(D.k=='row'){const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]');if(o&&o!=D.it&&o.parentNode==D.box){const k=[...D.box.children];k.indexOf(D.it)<k.indexOf(o)?o.after(D.it):o.before(D.it)}}});
+/* over another screen: what is held is shown there, by the window of that screen (js/screens.js) */
+function cross(e,dx,dy){const d=D,to=/^(ico|wdg|win)$/.test(d.k)&&!(d.k=='wdg'&&!d.w?.r)?Screens.at(e):null,was=d.to;d.to=to;if(was&&was.n!=to?.n)Screens.send(was.n,'ghost',null);
+ if(!to){if(was){document.body.classList.remove('away');d.h?.classList.remove('going')}return false}
+ const new_=was?.n!=to.n;if(!d.h){const h=d.h=d.k=='ico'?d.g:d.k=='win'?els.get(d.w.id):d.e,r=h.getBoundingClientRect();let[x,y]=[r.left,r.top];if(d.k=='ico'){x=parseFloat(h.style.left);y=parseFloat(h.style.top)}else{const o=$('desk').getBoundingClientRect(),q=d.k=='win'?d.r:d.w.r;x=o.left+q[0];y=o.top+q[1]}d.off=[d.x-x,d.y-y,h.offsetWidth,h.offsetHeight]}
+ if(new_){document.body.classList.add('away');if(d.k!='ico')d.h.classList.add('going');d.z?.classList.remove('over');d.z=null;d.s='';$('snap').classList.remove('on')}
+ const[gx,gy,w,h]=d.off;Screens.send(to.n,'ghost',{h:new_?d.h.outerHTML:null,x:to.x-gx,y:to.y-gy,w,t:h});return true}
+Screens.hear('ghost',g=>{let e=$('far');if(!g)return e?.remove();if(g.h){e?.remove();e=document.createElement('div');e.id='far';e.inert=true;e.innerHTML=g.h;const c=e.firstElementChild;c.removeAttribute('id');c.classList.remove('going');c.style.cssText+=`;position:absolute;left:0;top:0;transform:none;width:${g.w}px;height:${g.t}px`;$('os').append(e)}if(e)e.style.translate=`${g.x}px ${g.y}px`});
+/* let go over another screen: it goes there */
+function send(d){const{n,x,y}=d.to,[gx,gy,w,h]=d.off,o={k:d.k,x:x-gx,y:y-gy,w,h,from:SCR};
+ if(d.k=='wdg'){Widgets.land(d,false);return Screens.send(n,'land',{...o,key:d.w.k})}
+ if(d.k=='win'){const{app,a,w,h}=d.w;S.wins=S.wins.filter(q=>q!=d.w);if(active==d.w.id)active=null;drawWins();drawBar();save();return Screens.send(n,'land',{...o,app,a,w,h})}
+ const q=d.out;Screens.send(n,'land',{...o,x,y,key:d.key,ids:d.ids,pc:d.pc,desk:!!d.e.dataset.ic,out:q&&(q.p?{p:{...q.p},i:q.i}:{key:q.key})})}
+Screens.hear('land',m=>{$('far')?.remove();onlyBg(false);closePanels();if(S.locked)return;
+ if(m.k=='wdg')return Widgets.arrive(m.key,m.x-$('desk').getBoundingClientRect().left,m.y-$('desk').getBoundingClientRect().top,m.w,m.h,m.from);
+ if(m.k=='win'){if(!W[m.app])return;const o=W[m.app].one&&S.wins.find(w=>w.app==m.app);if(o)closeWin(o.id);const r=$('desk').getBoundingClientRect(),w={id:uid(),app:m.app,a:m.a||{},x:Math.round(m.x-r.left),y:Math.max(0,Math.round(m.y-r.top)),w:m.w,h:m.h,st:'n',z:0,min:false};S.wins.push(w);drawWins();focusWin(w.id,true);return save()}
+ const e={clientX:m.x,clientY:m.y},z=document.elementFromPoint(m.x,m.y),i=$('icons');
+ landIcon({...m,z:m.out?(z&&$('desk').contains(z)?i:null):z?.closest('[data-drop]')||(z&&!z.closest('.win,#bar')?i:null),e:{dataset:m.desk?{ic:m.key}:{}}},e)});
 /* a program taken out of the Start menu: the menu goes away, the windows let the desktop be seen through them */
 function outGhost(h,x,y){const i=h.p?{n:h.p.n,i:h.i}:info(h.key),[w,q]=cell().map(v=>v-8),c=document.createElement('div');closePanels();document.body.classList.add('drag-out');c.className='dico b';c.id='ghost';c.style.cssText=`position:fixed;left:${x-w/2}px;top:${y-q/2}px;width:${w}px;height:${q}px`;
  c.innerHTML=`${orb(i.i,'',i.n,h.p?h.p.x||'':from_(i))}<span class="lb">${esc(i.n)}</span>`;$('os').append(c);return c}
@@ -121,18 +139,20 @@ function outGhost(h,x,y){const i=h.p?{n:h.p.n,i:h.i}:info(h.key),[w,q]=cell().ma
 function takeOut(h,e){if(h.p)return dropIcon(addProg(h.p,true),e.clientX,e.clientY);const k=h.key,on=onDesk(k);if(!on)S.desk.push(k);dropIcon(k,e.clientX,e.clientY);if(!on){refresh();say(t('“{n}” is on the desktop',{n:info(k).n}),()=>{if(onDesk(k))toggleDesk(k)})}}
 const target=e=>{if(D.out){const z=document.elementFromPoint(e.clientX,e.clientY);return z&&$('desk').contains(z)?$('icons'):null}const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');return z&&z!=D.e?z:z==D.e&&D.key.startsWith('fs:')&&D.e.dataset.fs?null:$('icons').contains(z)?$('icons'):null};
 function drop(e){clearTimeout(press);const d=D;D=null;if(!d?.on)return;document.body.classList.remove('drag-'+d.k);skip=true;setTimeout(()=>skip=false,40);
+ if(d.to){document.body.classList.remove('away');d.h.classList.remove('going');if(!e)Screens.send(d.to.n,'ghost',null);else{d.g?.remove();document.body.classList.remove('drag-out');return send(d)}}
  if(d.k=='win'){$('snap').classList.remove('on');if(e&&d.s){Object.assign(d.w,d.was);setSt(d.w.id,d.s)}else save()}
  else if(d.k=='rz'){save();if(d.w.app=='cal')drawBody(d.w)}
  else if(d.k=='wdg')Widgets.land(d,!!e);
  else if(d.k=='ev')evDrop(d,!!e);
  else if(d.k=='row'){d.it.classList.remove('drag');commit(d.box)}
- else if(d.k=='ico'){d.g.remove();d.z?.classList.remove('over');document.body.classList.remove('drag-out');if(d.out)return e&&d.z?takeOut(d.out,e):undefined;const to=e&&d.z?.dataset.drop;if(!to)return;
+ else if(d.k=='ico'){d.g.remove();d.z?.classList.remove('over');document.body.classList.remove('drag-out');landIcon(d,e)}}
+function landIcon(d,e){if(d.out)return e&&d.z?takeOut(d.out,e):undefined;const to=e&&d.z?.dataset.drop;if(!to)return;
   if(d.pc){if(PC.is(to))return PC.drop(to,d.pc,e.ctrlKey);if(to=='desk'&&d.z.id=='icons'){const k='pc:'+d.pc[0];if(!onDesk(k))toggleDesk(k);return dropIcon(k,e.clientX,e.clientY)}return say(t('Files of the computer can’t be moved here.'))}
   if(PC.is(to))return d.e.dataset.ic&&d.z.closest('.win')?undefined:say(t('To take this out to the computer, use Save to computer.'));
   const ids=d.ids||(d.key.startsWith('fs:')?[d.key.slice(3)]:null),fromDesk=!!d.e.dataset.ic;
   if(to=='desk'&&d.z.id=='icons'){if(fromDesk)return dropIcon(d.key,e.clientX,e.clientY);moveTo(ids,'desk');dropIcon('fs:'+ids[0],e.clientX,e.clientY);return}
   if(!ids){if(to=='trash'){if(d.key!='trash'){const k=d.key,p=S.pos[k];toggleDesk(k);say(t('Shortcut removed from the desktop'),()=>{if(p)S.pos[k]=p;if(!onDesk(k))toggleDesk(k)})}}else dropIcon(d.key,e.clientX,e.clientY);return}
-  if(to=='trash')trash(ids);else if(isDir(to))moveTo(ids,to)}}
+  if(to=='trash')trash(ids);else if(isDir(to))moveTo(ids,to)}
 function commit(box){const k=box.dataset.sort,ids=[...box.children].map(c=>c.dataset.id),at=S[k].map((x,i)=>ids.includes(x.id)?i:-1).filter(i=>i>=0),l=ids.map(i=>find(k,i));at.forEach((p,i)=>S[k][p]=l[i]);save();drawDesk()}
 document.addEventListener('pointerup',e=>{if(swipe!==null&&!D&&Math.abs(e.clientX-swipe)>50){skip=true;setTimeout(()=>skip=false,40);turn(e.clientX<swipe?1:-1)}swipe=null;drop(e);release()});
 document.addEventListener('pointercancel',()=>{swipe=null;drop(null);release()});document.addEventListener('dragstart',e=>e.preventDefault());
@@ -212,6 +232,8 @@ document.addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;for
 /* ---- other tabs, clock, screen size ---- */
 /* the other copy of this page saved something: show it. While a question is open or something is dragged, a little later */
 let redraw=false;function otherCopy(){if($('dlg').open||D||down){redraw=true;return}redraw=false;pic=get('dm-pic')||'';if(!pic)S.usePic=false;paint();refresh();if(S.locked&&$('lock').hidden)lock();else if(!S.locked&&!$('lock').hidden)unlock()}
+/* what the main window keeps apart from the rest */
+window.addEventListener('storage',e=>{const k=e.key||'';if(k=='dm-bell'){Bell.reread();calm(()=>{drawBar();drawCenter()})}else if(k=='dm-clip'||k=='dm-scr'){Watch.reread();calm(()=>{if(k=='dm-scr')Widgets.redo('scr');S.wins.filter(w=>w.app==(k=='dm-scr'?'use':'clip')).forEach(drawBody)})}else if(k.startsWith('dm-th-')){Pics.load();paint();refresh()}});
 window.addEventListener('storage',e=>{if(e.key=='dm3'&&e.newValue&&takeOver())otherCopy()});$('dlg').addEventListener('close',()=>{if(redraw)setTimeout(otherCopy)});
 const flush=()=>{if(lateSave)save()};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 new MutationObserver(()=>{if(S.mode=='auto'){paint();refresh()}}).observe(root,{attributes:true,attributeFilter:['data-theme']});sysLight.addEventListener('change',()=>{if(S.mode=='auto'){paint();refresh()}});
@@ -219,20 +241,21 @@ window.addEventListener('launcher-host',()=>refresh());
 /* in the Windows app the wallpaper rests while another program is in front */
 /* the background comes to rest when another program has been in front for long. Asked by time: a click into YouTube's player takes the
    focus from this page although its window is still in front, and coming back to the player gives no event */
-let gone=0;const here=()=>{gone=0;Wall.rest(Game.man&&S.gmbg)};window.addEventListener('focus',here);setInterval(()=>{if(!WinApp.on||document.hasFocus())here();else if(++gone>=45||Game.still)Wall.rest(true)},1000);
+let gone=0;const here=()=>{gone=0;Wall.rest(Game.man&&S.gmbg)};window.addEventListener('focus',here);setInterval(()=>{if(!WinApp.on||Screens.near)here();else if(++gone>=45||Game.still)Wall.rest(true)},1000);
 let day=T(),wasNarrow=narrow();
 new ResizeObserver(()=>{if(D)return;drawDesk();S.wins.forEach(place);if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar()}}).observe($('desk'));
 window.addEventListener('resize',()=>{if(wasNarrow!=narrow()){wasNarrow=narrow();drawBar();S.wins.forEach(place)}});
 function dueNote(){if(!S.ntOn||!S.ntDue||S.due==T())return;const n=S.tasks.filter(x=>!x.done&&x.d==T()).length,o=S.tasks.filter(x=>!x.done&&x.d&&x.d<T()).length;if(!n&&!o)return;S.due=T();notify(o?(n?'Due today: {n}. Overdue: {o}.':'Overdue tasks: {o}.'):'Tasks due today: {n}.',{n,o},'win:tasks')}
-setInterval(()=>{const c=clock(),b=bigClock();document.querySelectorAll('[data-clock]').forEach(e=>{const v=e.dataset.clock=='big'?b:c;if(e.innerHTML!=v)e.innerHTML=v});if(day!=T()){day=T();refresh();if(S.locked)drawLock()}dueNote();remTick();pinTick();if(S.lockMin&&!S.locked&&Date.now()-lastUse>S.lockMin*6e4)lock()},1000);
+setInterval(()=>{const c=clock(),b=bigClock();document.querySelectorAll('[data-clock]').forEach(e=>{const v=e.dataset.clock=='big'?b:c;if(e.innerHTML!=v)e.innerHTML=v});if(day!=T()){day=T();refresh();if(S.locked)drawLock()}pinTick();Screens.sync();if(SCR)return;dueNote();remTick();if(S.lockMin&&!S.locked&&Date.now()-lastUse>S.lockMin*6e4)lock()},1000);
 
 /* ---- start ---- */
 S.wins=S.wins.filter(w=>w.app!='text'&&w.app!='image'||find('fs',w.a.id)&&!inTrash(find('fs',w.a.id)));
 paint();$('os').dataset.side=side();$('os').classList.toggle('hide',S.hide);active=top_()?.id||null;refresh();save();
-for(const k of S.boot)if(k.startsWith('win:')&&info(k)&&!S.wins.some(w=>w.app==k.slice(4)))openWin(k.slice(4));
+if(SCR){document.title='Desktop Manager '+(SCR+1);Screens.send(0,'hello')}
+else for(const k of S.boot)if(k.startsWith('win:')&&info(k)&&!S.wins.some(w=>w.app==k.slice(4)))openWin(k.slice(4));
 /* Startup programs: the Windows app starts them itself, once per opening; a browser needs a click for each. */
 async function startPrograms(){while(WinApp.busy)await new Promise(r=>setTimeout(r,300));const l=S.boot.filter(k=>k.startsWith('app:')&&info(k)).map(k=>info(k).x),again=(()=>{try{const v=sessionStorage.getItem('dm-booted');sessionStorage.setItem('dm-booted','1');return v||WinApp.rebuilt}catch(e){return''}})();
  const own=x=>Launcher.plan(x)=='host'&&WinApp.perm=='granted'&&WinApp.trusted(x),h=l.filter(own),r=l.filter(x=>!own(x)&&Launcher.plan(x)!='none');if(!again)h.forEach(run);
  if(r.length)toast(Launcher.hostName?t('These need a click first.'):t('A browser starts programs only after a click.'),{title:t('Startup programs'),stay:true,kind:'boot',acts:r.map(x=>({n:x.n,hold:1,f:()=>run(x)}))})}
-Promise.race([WinApp.ready,new Promise(r=>setTimeout(r,window.claude?.use?20000:2500))]).then(startPrograms);
-if(S.locked||S.lockStart)lock();else dueNote();
+Promise.race([WinApp.ready,new Promise(r=>setTimeout(r,window.claude?.use?20000:2500))]).then(()=>SCR||startPrograms());
+if(S.locked||S.lockStart&&!SCR)lock();else if(!SCR)dueNote();

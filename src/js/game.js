@@ -24,7 +24,7 @@ const Game=(()=>{
  let man=false,now=null,since=0,over=0,soon=0,missed=0,front=null;
  const known=e=>S.gms.find(g=>g.e==e.toLowerCase());
  const is=f=>{if(!f?.e||EX.test(f.e))return false;const k=known(f.e);return k?k.on:f.dir&&!AIDE.test(f.e)||f.full||f.d3d};
- const on=()=>man||!!now,off_=()=>document.hasFocus()&&!man;
+ const on=()=>man||!!now,off_=()=>Screens.near&&!man;
  function begin(f){clearTimeout(soon);soon=0;clearTimeout(over);over=0;if(now?.e==f.e)return;const was=on();now={e:f.e,n:f.n||f.e};since=Date.now();
   if(!known(f.e)){S.gms.unshift({id:uid(),e:f.e.toLowerCase().slice(0,80),n:now.n.slice(0,80),on:true});S.gms.length=Math.min(S.gms.length,60);save()}
   if(!was)enter();redraw()}
@@ -52,11 +52,11 @@ const Game=(()=>{
  setInterval(()=>{if(document.hidden||!now)return;const e=els.get(win_()?.id)?.querySelector('[data-gmt]'),s=now.n+', '+time();if(e&&e.textContent!=s)e.textContent=s},5000);
  const acts={gmman:()=>hand(!man),gmadd:add};
  function flip(id,v){const g=list().find(x=>x.id==id);if(!g)return;if(demo()){g.on=v;redraw()}else mark(g.e,'',v)}
- return{view,acts,see,flip,script_:EX,get on(){return on()},
+ return{view,acts,see,flip,script_:EX,get on(){return SCR?!!Screens.state.play:on()},
   /* the game itself is in front: on() lasts a little longer than that */
-  get play(){return man||!!now&&!Running.raw().some(w=>w.fg&&w.exe.toLowerCase()!=now.e.toLowerCase())},get man(){return man},
+  get play(){return SCR?!!Screens.state.play:man||!!now&&!Running.raw().some(w=>w.fg&&w.exe.toLowerCase()!=now.e.toLowerCase())},get man(){return SCR?!!Screens.state.man:man},
   /* asked by the background, the widgets and the messages. While this program itself is in front, only the button counts */
-  get still(){return on()&&S.gmbg&&!off_()},get low(){return on()&&S.gmlow&&!off_()},
-  hold(){if(!on()||!S.gmnt||off_())return false;missed++;return true},get quiet(){return on()&&S.gmnt&&!off_()}}
+  get still(){return SCR?!!Screens.state.still:on()&&S.gmbg&&!off_()},get low(){return SCR?!!Screens.state.low:on()&&S.gmlow&&!off_()},
+  hold(){if(!on()||!S.gmnt||off_())return false;missed++;return true},get quiet(){return SCR?!!Screens.state.quiet:on()&&S.gmnt&&!off_()}}
 })();
 V.game=()=>Game.view();

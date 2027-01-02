@@ -97,7 +97,7 @@ if($i -eq 1){$soon=6}elseif($soon){$soon--};try{if(Look){$soon=0};if($on){[DmBel
  const KEY='dm-bell',MAX=50,OWN='hu.desktopmanager.app',W=380,PAD=26,SHOW=7000;
  let l=[];const reread=()=>{const o=parse(get(KEY));l=Array.isArray(o)?o.filter(x=>x&&typeof x.id=='string'&&typeof x.n=='string'&&typeof x.a=='string'&&Date.now()-x.at<6048e5).slice(0,MAX):[]};reread();
  let p=null,sent='',busy=false,next=0,fails=0,why='';const keep_=()=>{l.length=Math.min(l.length,MAX);put(KEY,JSON.stringify(l))},redo=()=>calm(()=>{drawBar();drawCenter()});
- const want=()=>WinApp.on&&WinApp.perm=='granted'&&S.ntOn&&S.ntwin,on=()=>!!p?.on&&sent=='1';
+ const want=()=>!SCR&&WinApp.on&&WinApp.perm=='granted'&&S.ntOn&&S.ntwin,on=()=>!!p?.on&&sent=='1';
  async function sync(){if(!want()){if(p&&!busy){p.stop();p=null;sent='';why=''}return}if(busy||on()||Date.now()<next)return;busy=true;
   try{p||=Psh(NOTE,{share:true,line,gone(){sent=''}});await p.ask('hide',[1],25000);sent='1';fails=0;why=''}catch(e){sent='';why=/noaccess/.test(e.message)?'noaccess':'err';p?.stop();next=Date.now()+Math.min(6e5,15e3*2**fails++)}busy=false}
  function line(x){const c=x[0],r=x.slice(1);
@@ -131,9 +131,12 @@ if($i -eq 1){$soon=6}elseif($soon){$soon--};try{if(Look){$soon=0};if($on){[DmBel
   if(m)return run({id:'bell',n:m.n,x:m.x,l:m.l||''});await Running.home();say(t('{n} has no window that could be opened.',{n:n.n}))}
  const find_=id=>l.find(n=>n.id==id);
  /* for reminders and alarms of this app while another program is in front */
+ if(!SCR)Screens.hear('bell',({k,v})=>k=='clear'?api.clear():k=='read'?api.read():api[k](v));const far_=(k,v)=>{const o=!v||!!find_(v);if(o)Screens.send(0,'bell',{k,v});return o};
  async function own(body){if(!on()||S.locked&&!body)return false;try{await far({id:'own'+uid(),own:true,n:t('Desktop manager'),t:String(body).slice(0,200),x:''},12000);return true}catch(e){return false}}
  function trial(){const s=S.lang=='hu'?['Discord','Bence','Szia! Jössz ma este játszani? Nyolckor kezdünk, és még egy hely van a csapatban.']:['Discord','Ben','Hi! Are you coming to play tonight? We start at eight and one place is left in the team.'];pop({id:'try'+uid(),demo:true,a:'',n:s[0],t:s[1],x:s[2],at:Date.now()})}
  setInterval(sync,1000);
- return{sync,own,trial,reread,get on(){return on()},get list(){return l},get why(){return want()?why:''},read(){l.forEach(n=>n.read=true);keep_()},clear(){const w=l.map(n=>n.wid).filter(Boolean);l=[];keep_();if(on()){p.ask('drop',['*']).catch(()=>{});if(w.length)p.ask('rm',w).catch(()=>{})}},del(id){const n=find_(id);if(n)drop(n);return!!n},open(id){const n=find_(id);if(n)open(n);return!!n},script:()=>PSH_BASE+NOTE,add,
-  row:n=>`<div class="note wnl"><button data-act="logopen" data-v="${n.id}" class="grow">${face(n)}<span class="grow"><span class="mute small">${esc(n.n)}</span><b class="cut">${esc(n.t)}</b>${n.x?`<span class="wnt3">${esc(n.x)}</span>`:''}<span class="mute small">${new Date(n.at).toLocaleDateString(locale(),{month:'short',day:'numeric'})}, ${clock(new Date(n.at))}</span></span></button>${btn('logdel','x',t('Delete'),`data-v="${n.id}"`)}</div>`}
+ const api={sync,own,trial,reread,get on(){return on()},get list(){return l},get why(){return want()?why:''},read(){l.forEach(n=>n.read=true);keep_()},clear(){const w=l.map(n=>n.wid).filter(Boolean);l=[];keep_();if(on()){p.ask('drop',['*']).catch(()=>{});if(w.length)p.ask('rm',w).catch(()=>{})}},del(id){const n=find_(id);if(n)drop(n);return!!n},open(id){const n=find_(id);if(n)open(n);return!!n},script:()=>PSH_BASE+NOTE,add,
+  row:n=>`<div class="note wnl"><button data-act="logopen" data-v="${n.id}" class="grow">${face(n)}<span class="grow"><span class="mute small">${esc(n.n)}</span><b class="cut">${esc(n.t)}</b>${n.x?`<span class="wnt3">${esc(n.x)}</span>`:''}<span class="mute small">${new Date(n.at).toLocaleDateString(locale(),{month:'short',day:'numeric'})}, ${clock(new Date(n.at))}</span></span></button>${btn('logdel','x',t('Delete'),`data-v="${n.id}"`)}</div>`};
+ /* the list belongs to the main window */
+ if(SCR)Object.assign(api,{read:()=>far_('read'),clear:()=>far_('clear'),del:id=>far_('del',id),open:id=>{const o=far_('open',id);if(o)closePanels();return o}});return api
 })();

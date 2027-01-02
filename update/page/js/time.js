@@ -66,7 +66,7 @@ const Tmr=(()=>{
  box().addEventListener('cancel',e=>{e.preventDefault();Q=[];show()});
 
  let sec=0;
- function tick(){const now=Date.now();let hit=false;
+ function tick(){const now=Date.now();let hit=false;if(SCR){if(now-sec>450){sec=now;live()}return}   /* only the main window rings */
   for(const x of[...S.tmr])if(x.end&&x.end<=now){S.tmr=S.tmr.filter(y=>y!=x);hit=true;now-x.end<6e4?ring({k:'t',n:name(x),nm:x.n}):miss('The timer “{n}” ended at {w}.',name(x),x.end)}
   for(const x of S.alm){const z=x.z&&x.z<=now,a=x.on&&x.at&&x.at<=now;if(!z&&!a)continue;hit=true;const at=a?x.at:x.z;if(z)x.z=0;if(a){if(x.d.length)x.at=next(x,now);else{x.on=false;x.at=0}}now-at<3e5?ring({k:'a',id:x.id,n:x.n||t('Alarm')}):miss('The alarm “{n}” should have rung at {w}.',x.n||t('Alarm'),at)}
   /* nobody is there: it stops by itself and stays in the list of notifications */

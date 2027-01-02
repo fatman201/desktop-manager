@@ -58,6 +58,8 @@ const PshHost=(()=>{
    return{write:l=>proc?.stdin.write('I'+c.n+'\x1f'+l+'\n'),end(quiet){if(all.get(c.n)!=c)return;all.delete(c.n);if(quiet&&script.endsWith(PSH_LOOP)&&!idle.has(script))idle.set(script,c.n);else put('X'+c.n);later()}}}}
 })();
 function Psh(script,{idle=0,line,gone,share}={}){
+ /* a window on another screen asks the main one: one helper is enough for all */
+ if(SCR&&share)return{start:async()=>{},stop(){},get on(){return true},raw(){},ask:(op,args=[],ms=30000)=>Screens.ask(0,'psh',{script,op,args,ms,idle})};
  let alone=!share,up=false,sick=false,proc=null,n=0,ready=null,timer=0;const wait=new Map();
  const stop=why=>{const p=proc,quiet=up&&!sick&&!why&&!wait.size;up=sick=false;proc=null;ready=null;clearTimeout(timer);for(const f of wait.values())f.no(Object.assign(new Error(why||'ended'),{code:'ended'}));wait.clear();p?.end(quiet)};
  function start(){return ready||=new Promise((ok,no)=>{let p;const fail=m=>{clearTimeout(guard);no(Object.assign(new Error(m),{code:/EPERM/.test(m)?'perm':'ended'}));if(proc==p||!proc){stop(m);gone?.(m)}},end=m=>{if(proc==p)fail(m)},guard=setTimeout(()=>{if(mine)alone=true;fail('PowerShell gave no answer')},25000);
@@ -81,3 +83,4 @@ function Psh(script,{idle=0,line,gone,share}={}){
 /* reads a line at a time and answers it with the function Run */
 const PSH_LOOP=String.raw`Say 'READY';$r=Feed;
 while($true){$l=$r.ReadLine();if($null -eq $l){break};$a=@($l.Split([char]31));try{$o=Run $a;Say ('R'+$a[0]+$u+'1'+$u+$o)}catch{Say ('R'+$a[0]+$u+'0'+$u+(Why $_))}}`;
+{const for_=new Map();Screens.hear('psh',({script,op,args,ms,idle})=>{let p=for_.get(script);if(!p)for_.set(script,p=Psh(script,{idle:Math.max(2e4,idle||0),share:true}));return p.ask(op,args,ms)})}

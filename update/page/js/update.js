@@ -43,13 +43,14 @@ function Run($a){switch($a[1]){'get'{if($a[2] -notmatch '^\d+(\.\d+){1,2}$'){thr
  async function look(by){if(!EXE){if(by){state='ready';next=VERSION;show();offer()}return}if(busy||!WinApp.on)return;if(state=='ready'){if(by)offer();return}busy=true;state='look';show();
   try{const[r,n]=(await ask('get',VERSION)).split('\x1f');next=n||'';state=r=='ready'?'ready':r=='shell'?'shell':'new'}catch(e){state=WHY[e.code]?e.code:'net';if(by)say(text())}busy=false;show();if(state=='ready'&&(by||told!=next))offer();else if(by&&state=='new')say(text())}
  /* a small process outside this program waits for its end and opens it again; it finds the program by its number, so no path goes into the command */
- async function restart(){if(going)return;if(PC.busy)return say(t('Files are still being worked on. Restart when that is ready.'));going=true;show();try{save();if(!EXE)return location.reload();const id=await ask('pid');if(!/^\d+$/.test(id))throw Error('pid');
+ async function restart(){if(going)return;if(SCR)return Screens.send(0,'update');if(PC.busy)return say(t('Files are still being worked on. Restart when that is ready.'));going=true;show();try{save();if(!EXE)return location.reload();const id=await ask('pid');if(!/^\d+$/.test(id))throw Error('pid');await Screens.close();
    const c=`$p=Get-Process -Id ${id} -ErrorAction Stop;$f=$p.Path;if($f -notmatch '\\.exe$'){exit};[void]$p.CloseMainWindow();if(-not $p.WaitForExit(20000)){exit};Start-Sleep -Milliseconds 700;Start-Process -FilePath $f`;
    WinApp.desk.childProcess.exec(`start "" /b powershell.exe -NoProfile -NonInteractive -Command "${c}" <nul >nul 2>&1`)?.catch?.(()=>{});setTimeout(()=>window.close(),9000);setTimeout(()=>{going=false;show()},30000)}
   catch(e){going=false;show();toast(t('It could not restart by itself. Close it with Alt+F4 and open it again: the new version starts then.'),{title:t('Update'),stay:true,kind:'upd'})}}
  const text=()=>!EXE&&!state?t('Shows how the program updates. A browser always has the newest version.'):going?t('Restarting…'):state=='look'?t('Looking for a new version…'):state=='ready'?t('Version {n} is ready. It takes a few seconds.',{n:next}):state=='new'?t('You have the newest version.'):state=='net'?t('The update could not be reached. Check the internet connection.'):WHY[state]?t(WHY[state]):t('Looks for updates by itself, too.');
  const row=()=>`<p class="mute small">${esc(text())}</p><div>${state=='ready'?`<button class="p" data-act="updgo" ${going?'disabled':''}>${ic('restart')}${t('Update and restart')}</button>`:`<button data-act="updlook" ${busy?'disabled':''}>${ic('restart')}${t('Look for updates')}</button>`}</div>`;
- const bar=()=>state=='ready'?`<button class="ic upd" data-act="updgo" aria-label="${t('Update and restart')}">${ic('restart')}</button>`:'';
- if(EXE){setTimeout(look,40000);setInterval(()=>Game.on||look(),12e5)}
+ const bar=()=>state=='ready'&&!SCR?`<button class="ic upd" data-act="updgo" aria-label="${t('Update and restart')}">${ic('restart')}</button>`:'';
+ if(EXE&&!SCR){setTimeout(look,40000);setInterval(()=>Game.on||look(),12e5)}
+ if(!SCR)Screens.hear('update',()=>look(true));
  return{row,bar,look,script:()=>PSH_BASE+PS+PSH_LOOP,acts:{updlook:()=>look(true),updgo:()=>restart()},get state(){return state}}
 })();

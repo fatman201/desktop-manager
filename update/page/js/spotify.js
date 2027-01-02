@@ -103,7 +103,7 @@ Say 'READY';$r=Feed;$t=$r.ReadLineAsync();
 while($true){try{Look}catch{};if($t.Wait(900)){$l=$t.Result;if($null -eq $l){break};try{Cmd @($l.Split([char]31))}catch{Say 'F'};$t=$r.ReadLineAsync();Start-Sleep -Milliseconds 120}}`;
 
  let st='off',now=null,tab='home',full=false,over=false,q='',proc=null,tries=0,later=0,opened=[],lib='playlist',joining=false;
- const wide=()=>innerWidth>=900,shown=()=>wide()?S.sp:over,isDemo=()=>!WinApp.on,key=s=>s.n+'\x1f'+s.a;
+ const wide=()=>innerWidth>=900,shown=()=>!SCR&&(wide()?S.sp:over),isDemo=()=>!WinApp.on,key=s=>s.n+'\x1f'+s.a;
  const pos=()=>now?Math.min(now.dur||0,now.pos+(now.play?Date.now()-now.at:0)):0,mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
  /* ---- the samples of a browser: made-up songs and lists, no sound ---- */

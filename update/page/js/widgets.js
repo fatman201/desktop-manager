@@ -27,7 +27,9 @@
 Object.assign(I,{cloud:'M7.500 18.500a4 4 0 0 1-.6-7.950 5.300 5.300 0 0 1 10.300-.9 4.450 4.450 0 0 1-.4 8.850z',widget:'M5 5h6v7.500H5zM13.500 5H19v4h-5.500zM13.500 11.500H19V19h-5.500zM5 15h6v4H5z'});
 const Widgets=(()=>{
  const box=$('wgs'),KIND={clk:['Clock','clock'],dat:['Date','cal'],imp:['Important tasks','check'],wx:['Weather','cloud'],pc:['Computer monitor','pulse'],cal:['Calendar','cal'],note:['Note','note'],mus:['Music','music'],tim:['Timer','timer'],scr:['Screen time','hour']},ALL=Object.keys(KIND),PART=ALL.slice(0,3),CARDS=ALL.slice(3),SIZED=ALL.slice(2);
- const on=k=>S['wg'+k],demo=()=>!WinApp.on,can=()=>WinApp.on&&WinApp.perm=='granted',shut=()=>document.hidden||S.locked,num=v=>v===null||v===''||!Number.isFinite(+v)?null:+v;
+ const /* the clock and the date are on every screen, the others on one (js/screens.js) */
+  each=k=>k=='clk'||k=='dat',no=(k,n=SCR)=>'no:'+k+n,on=k=>S['wg'+k]&&(each(k)?!S.scr[no(k)]:Screens.here('wg:'+k)),P_=k=>SCR&&each(k)?k+SCR:k,wg_=k=>S.wgp[P_(k)],wgs_=()=>SCR?!!S.scr['no:left'+SCR]:S.wgs,
+  demo=()=>!WinApp.on,can=()=>WinApp.on&&WinApp.perm=='granted',shut=()=>document.hidden||S.locked,num=v=>v===null||v===''||!Number.isFinite(+v)?null:+v;
  const els_={},drawn={},el=k=>els_[k]||PART.includes(k)&&document.querySelector(`#widget>[data-wg=${k}]`)||undefined;
  /* true when the card was written again */
  const put_=(k,html)=>{if(drawn[k]===html)return false;drawn[k]=html;keep(el(k).firstElementChild,html);return true};
@@ -128,12 +130,13 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  function write(a){const n=find('notes',a.dataset.wgn);if(!n)return;S.wgn=n.id;n.body=a.value;n.at=Date.now();saveSoon();note();S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
 
  /* the player at the side does the work; YouTube has to be seen while it plays, so its panel opens first */
- const yt=()=>S.mus=='yt',song=()=>{if(yt()){const p=Yt.now;return p&&p.st!='err'?{n:p.n||t('Video'),a:p.a,play:p.st=='play'||p.st=='load',f:p.d?clamp((p.t+(p.st=='play'?(Date.now()-p.at)/1000:0))/p.d,0,1):0}:null}const p=Music.now;return p?{n:p.n,a:p.a,play:p.play,f:p.dur?clamp((p.pos+(p.play?Date.now()-p.at:0))/p.dur,0,1):0}:null};
+ const yt=()=>S.mus=='yt',song=()=>{if(SCR)return Screens.state.song||null;if(yt()){const p=Yt.now;return p&&p.st!='err'?{n:p.n||t('Video'),a:p.a,play:p.st=='play'||p.st=='load',f:p.d?clamp((p.t+(p.st=='play'?(Date.now()-p.at)/1000:0))/p.d,0,1):0}:null}const p=Music.now;return p?{n:p.n,a:p.a,play:p.play,f:p.dur?clamp((p.pos+(p.play?Date.now()-p.at:0))/p.dur,0,1):0}:null};
  function music(){const x=song(),{sg}=Music.ui,mb=(v,i,n,c='')=>`<button class="ic ${c}" data-act="wgmus" data-v="${v}" aria-label="${t(n)}" aria-description="${t(n)}">${sg(i)}</button>`,name=yt()?'YouTube':'Spotify';
   if(!x)put_('mus',`<button class="wask" data-act="wgpanel">${orb('music')}<span class="grow"><b>${t('No music')}</b><small>${t('Open {n}',{n:name})}</small></span></button>`);
   else put_('mus',`<div class="wmu"><button class="wtt grow" data-act="wgpanel" aria-label="${esc(t('Open {n}',{n:name}))}"><span class="grow"><b class="cut">${esc(x.n)}</b><small class="cut mute">${esc(x.a||name)}</small></span></button><div class="ctl">${mb('prev','prev','Previous')}${mb('toggle',x.play?'pause':'play',x.play?'Pause':'Play','go')}${mb('next','next','Next')}</div></div><i class="wbar"><i></i></i>`);
   const b=el('mus').querySelector('.wbar i');if(b)b.style.width=(x.f*100).toFixed(1)+'%'}
- const panel=()=>{if(!Music.shown())Music.acts.spot()};
+ if(!SCR)Screens.hear('mus',v=>{v=='panel'?(Running.home(),panel()):acts.wgmus({dataset:{v}})});
+ const panel=()=>{if(SCR)return Screens.send(0,'mus','panel');if(!Music.shown())Music.acts.spot()};
 
  /* ================= size and color ================= */
  let who='all';const COLS=['glass','accent',...Object.keys(ACC).filter(k=>k!='auto')],aim_=()=>who!='all'&&on(who)?[who]:SIZED,one=(l,f)=>{const v=new Set(l.map(f));return v.size==1?[...v][0]:''};
@@ -152,7 +155,7 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  /* the clock, the date and the important tasks */
  function parts(){if(!PART.some(on))return'';const p=(k,c='')=>`class="${c}w-${k}" data-wg="${k}" tabindex="0" aria-label="${t(KIND[k][0])}"`,l=on('imp')?S.tasks.filter(x=>!x.done&&(x.p==2||x.d&&x.d<=T(3))).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||b.p-a.p):[];
   return`<div id="widget">${on('dat')?`<p ${p('dat','date ')}>${long(T(),{weekday:'long',month:'long',day:'numeric'})}</p>`:''}${on('clk')?`<div ${p('clk')}><div class="bigclock" data-clock="big">${bigClock()}</div>${line()}</div>`:''}${on('imp')?`<section ${p('imp','card ')}><div class="wgb"><h2>${t('Important')}</h2><div>${l.slice(0,5).map(x=>task(x)).join('')||none(t('Nothing urgent. Tasks that are high priority or due within three days show up here.'))}</div>${l.length>5?`<button data-act="open" data-v="win:tasks">${t('See {n} more',{n:l.length-5})}</button>`:''}</div></section>`:''}</div>`}
- let free_=false;const loose=()=>free_||PART.some(k=>on(k)&&S.wgp[k]);
+ let free_=false;const loose=()=>free_||PART.some(k=>on(k)&&wg_(k));
  /* what has a place of its own now, by its key */
  const mine=()=>{const m={...els_};if(loose())for(const k of PART){const e=on(k)&&el(k);if(e&&e.offsetWidth)m[k]=e}return m};
  /* the three leave the place of the style: each stays where it is seen */
@@ -168,21 +171,21 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
  let auto=new Map(),autoKey='',block=new Set();
  const hit_=(a,b,g=0)=>a[0]<b[0]+b[2]+g&&b[0]<a[0]+a[2]+g&&a[1]<b[1]+b[3]+g&&b[1]<a[1]+a[3]+g;
  const at=(p,w,h,aw,ah)=>[clamp(p.r?aw-w-p.x:p.x,0,aw-w),clamp(p.b?ah-h-p.y:p.y,0,ah-h),w,h];
- function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),K=Pics.keep(),key=[S.style,K,aw,ah,...PART.map(on),loose(),S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,S.wgs,...l.map(k=>[k,!!S.wgp[k],...sizes[k]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!S.wgp[k]);aside(S.wgs);if(!free.length)return;
+ function arrange(sizes,aw,ah){const l=ALL.filter(k=>sizes[k]),K=Pics.keep(),key=[S.style,K,aw,ah,...PART.map(on),loose(),S.cksize,S.ckl,S.ckp,S.ckfont,S.icon,S.size,wgs_(),...l.map(k=>[k,!!wg_(k),...sizes[k]])].join();if(key==autoKey)return;autoKey=key;auto.clear();const free=l.filter(k=>!wg_(k));aside(wgs_());if(!free.length)return;
   let[m,bad]=solve(l,free,sizes,aw,ah);
   /* where the clock is in the way it moves to the left, if there it still has room */
-  if(bad&&!S.wgs&&!loose()&&aw-SHIFT>660){aside(true);const[n,worse]=solve(l,free,sizes,aw,ah);if(worse<bad)m=n;else aside(false)}auto=m}
+  if(bad&&!wgs_()&&!loose()&&aw-SHIFT>660){aside(true);const[n,worse]=solve(l,free,sizes,aw,ah);if(worse<bad)m=n;else aside(false)}auto=m}
  const SHIFT=316;let left_=false;const aside=v=>{left_=v;$('desk').style.setProperty('--wr',v?SHIFT+'px':'0px')};
  function solve(l,free,sizes,aw,ah){const auto=new Map();let bad=0;const o=$('desk').getBoundingClientRect(),busy_=[];for(const e of $('icons').querySelectorAll('#widget>:not(.mv)')){const r=e.getBoundingClientRect();if(r.width)busy_.push([r.left-o.left,r.top-o.top,r.width,r.height])}
   const G=layout(deskKeys(),true),cells=Object.values(G.at).map(p=>[8+p.c*G.cw,8+p.r*G.ch,G.cw-8,G.ch-8]);layout(deskKeys());
   /* the moon of a picture theme stays free as long as there is room elsewhere; there the cards stand at the bottom */
-  const K=Pics.keep(),free_at=K=>K?[[K[0]-o.left,K[1]-o.top,K[2],K[3]]]:[],pic_=free_at(K),also=free_at(Pics.keep('also')),low=l=>also.length&&l.includes(also[0]);const put=l.filter(k=>S.wgp[k]).map(k=>at(S.wgp[k],...sizes[k],aw,ah));
+  const K=Pics.keep(),free_at=K=>K?[[K[0]-o.left,K[1]-o.top,K[2],K[3]]]:[],pic_=free_at(K),also=free_at(Pics.keep('also')),low=l=>also.length&&l.includes(also[0]);const put=l.filter(wg_).map(k=>at(wg_(k),...sizes[k],aw,ah));
   for(const k of free){const[w,h]=sizes[k];let got=null;
    /* no room left: a touch over the edge first, then over icons, which step aside, and over the clock only at last */
    for(const[all,gap]of[...(also.length?[[[...busy_,...cells,...put,...pic_,...also],12]]:[]),...(K?[[[...busy_,...cells,...put,...pic_],12]]:[]),[[...busy_,...cells,...put],12],[[...busy_,...cells,...put],-10],[[...busy_,...put],12],[[...cells,...put],12],[put,12]]){for(let x=aw-w-16;x>=8&&!got;x-=16)for(let i=16;i<=ah-h-8;i+=8){const y=K?ah-h-i:i;if(low(all)&&i>ah/4)break;if(!all.some(b=>hit_([x,y,w,h],b,put.includes(b)?12:gap))){got=[x,y,w,h];break}}if(got)break;if(!low(all))bad++}
    got||=[Math.max(0,aw-w-16-put.length*24),Math.min(16+put.length*24,Math.max(0,ah-h)),w,h];put.push(got);auto.set(k,edge(got,aw,ah))}return[auto,bad]}
  const edge=([x,y,w,h],aw,ah)=>{const r=x+w/2>aw/2,b=y+h/2>ah/2;return{r,b,x:Math.round(r?aw-w-x:x),y:Math.round(b?ah-h-y:y)}};
- const rects=()=>{const[aw,ah]=area(),R={},M=mine();for(const k in M)if(S.wgp[k]||auto.get(k))R[k]=at(S.wgp[k]||auto.get(k),M[k].offsetWidth,M[k].offsetHeight,aw,ah);return R};
+ const rects=()=>{const[aw,ah]=area(),R={},M=mine();for(const k in M)if(wg_(k)||auto.get(k))R[k]=at(wg_(k)||auto.get(k),M[k].offsetWidth,M[k].offsetHeight,aw,ah);return R};
  const setAt=(e,x,y)=>{if(e.parentNode!=box){const a=e.parentNode.getBoundingClientRect(),b=$('desk').getBoundingClientRect();x-=a.left-b.left;y-=a.top-b.top}e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px'};
  /* draws all; says whether the icons have to make room in another way than before */
  function draw(){const n=narrow();ready();home(n);if(on('imp')&&el('imp'))dress(el('imp'),'imp');if(on('dat')&&el('dat'))el('dat').dataset.z=S.wgz.dat||'m';const was=[...block].join();block=new Set();if(n){for(const k in els_)els_[k].style.left=els_[k].style.top='';return was!=''}
@@ -192,20 +195,28 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   if(!L){const o=$('desk').getBoundingClientRect();for(const k of PART){const r=on(k)&&el(k)?.getBoundingClientRect();if(r?.width)R[k]=[r.left-o.left,r.top-o.top,r.width,r.height]}}
   const[cw,ch]=cell();for(const k in R)for(let c=Math.max(0,Math.floor((R[k][0]-8)/cw));8+c*cw<R[k][0]+R[k][2];c++)for(let r=Math.max(0,Math.floor((R[k][1]-8)/ch));8+r*ch<R[k][1]+R[k][3];r++)if(hit_([8+c*cw,8+r*ch,cw-8,ch-8],R[k],-10))block.add(c+','+r);
   return[...block].join()!=was}
- const keepAll=()=>{S.wgs=left_;for(const k in mine())if(!S.wgp[k]&&auto.get(k))S.wgp[k]=auto.get(k)};
+ const keepAll=()=>{if(!SCR)S.wgs=left_;else if(left_)S.scr['no:left'+SCR]=1;for(const k in mine())if(!wg_(k)&&auto.get(k))S.wgp[P_(k)]=auto.get(k)};
 
  /* ---- dragging (js/main.js): the edges of the desktop and of the other widgets pull a little ---- */
  function lift(k){if(PART.includes(k))loosen();const R=rects();return{k,r:R[k],o:Object.keys(R).filter(x=>x!=k).map(x=>R[x])}}
  function move(d,dx,dy){if(!d.w.r)return;d.e=el(d.w.k)||d.e;const[aw,ah]=area(),[x0,y0,w,h]=d.w.r,o=d.w.o,G=12,near=(v,l)=>{let b=v,q=9;for(const c of l)if(Math.abs(c-v)<q){q=Math.abs(c-v);b=c}return b};
   const x=near(x0+dx,[16,aw-w-16,(aw-w)/2,...o.flatMap(r=>[r[0],r[0]+r[2]-w,r[0]+r[2]+G,r[0]-w-G])]),y=near(y0+dy,[16,ah-h-16,...o.flatMap(r=>[r[1],r[1]+r[3]-h,r[1]+r[3]+G,r[1]-h-G])]);
   d.at=[clamp(x,0,aw-w),clamp(y,0,ah-h),w,h];setAt(d.e,d.at[0],d.at[1]);Glass.soon(true)}
- function place(k,r){keepAll();const[aw,ah]=area();S.wgp[k]=edge(r,aw,ah);free_=false;save();drawDesk()}
+ function place(k,r){keepAll();const[aw,ah]=area();S.wgp[P_(k)]=edge(r,aw,ah);free_=false;save();drawDesk()}
  const land=(d,ok)=>{if(ok&&d.at)place(d.w.k,d.at);else{free_=false;autoKey='';drawDesk()}};
  function nudge(k,dx,dy){if(PART.includes(k))loosen();const r=rects()[k],[aw,ah]=area();if(!r)free_=false;else place(k,[clamp(r[0]+dx*16,0,aw-r[2]),clamp(r[1]+dy*16,0,ah-r[3]),r[2],r[3]])}
- const flip=(k,v)=>set('wg'+k,v),tidy=()=>{const was=S.wgp,old=S.wgs;S.wgp={};S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;autoKey='';save();refresh()})};
+ /* off: the clock goes from this screen only. On: what stood on another screen comes here */
+ const flip=(k,v)=>{if(!v&&each(k)&&Screens.count){S.scr[no(k)]=1;save();return refresh()}delete S.scr[no(k)];if(v&&!each(k))Screens.bring('wg:'+k);set('wg'+k,v)};
+ const tidy=()=>{const was=S.wgp,old=S.wgs,far=S.scr;S.wgp={...was};S.scr={...far};for(const k of ALL)if(on(k))delete S.wgp[P_(k)];if(SCR)delete S.scr['no:left'+SCR];else S.wgs=false;autoKey='';save();refresh();say(t('The widgets are back in order'),()=>{S.wgp=was;S.wgs=old;S.scr=far;autoKey='';save();refresh()})};
  const settings=()=>openWin('settings',{cat:'wid'}),list=()=>[...ALL.map(k=>({n:t(KIND[k][0]),on:on(k),f:()=>flip(k,!on(k))})),'-',{n:t('Widget settings'),i:'tune',f:settings}];
  /* back to where the style puts them */
- const settle=()=>{for(const k of PART)delete S.wgp[k]};
+ const settle=()=>{for(const k of PART)delete S.wgp[P_(k)]};
+ /* let go over this screen, taken from another one. r: where, [x,y] of the card there; w, h: how large it was */
+ function arrive(k,x,y,w,h,from){if(!KIND[k])return;if(PART.includes(k)&&!on(k))loosen();const[aw,ah]=area(),was={...S.wgp},far={...S.scr};
+  if(each(k)){delete S.scr[no(k)];S.scr[no(k,from)]=1;S['wg'+k]=true}else Screens.bring('wg:'+k);const r=rects();
+  if(PART.includes(k))for(const q of PART)if(q!=k&&r[q]&&!wg_(q))S.wgp[P_(q)]=edge(r[q],aw,ah);
+  S.wgp[P_(k)]=edge([clamp(x,0,Math.max(0,aw-w)),clamp(y,0,Math.max(0,ah-h)),w,h],aw,ah);free_=false;autoKey='';save();refresh();
+  say(t('{n} is on this screen now',{n:t(KIND[k][0])}),()=>{S.wgp=was;S.scr=far;autoKey='';save();refresh()})}
  const menuOf=k=>[...(k=='clk'||k=='dat'?[{n:t('Clock settings'),i:'clock',f:()=>openWin('settings',{cat:'clock'})}]:k=='imp'?[{n:t('Open tasks'),i:'check',f:()=>openWin('tasks')}]:k=='wx'?[{n:t('Change city'),i:'globe',f:settings}]:k=='pc'?[{n:t('Task Manager'),i:'pulse',f:()=>openKey('sys:taskmgr')}]:k=='cal'?[{n:t('Open calendar'),i:'cal',f:()=>calGo(T())}]:k=='note'?[{n:t('Open notes'),i:'note',f:openNote}]:k=='tim'?[{n:t('New alarm'),i:'bell',f:()=>Tmr.acts.aledit({dataset:{}})},{n:t('Open timer'),i:'timer',f:()=>Tmr.open('t')}]:k=='scr'?[{n:t('Open screen time'),i:'hour',f:()=>openWin('use')}]:[{n:t('Music panel'),i:'music',f:panel}]),'-',{n:t('Hide widget'),i:'x',f:()=>{flip(k,false);say(t('You can bring it back in Settings, under Widgets.'),()=>flip(k,true))}},...(k=='clk'?[]:['s','m','l']).map((z,i)=>({n:t(['Small','Medium','Large'][i]),on:(S.wgz[k]||'m')==z,f:()=>size([k],z)})),!SIZED.includes(k)?null:{n:t('Color'),i:'image',f(){who=k;settings();const w=S.wins.find(w=>w.app=='settings');flash(w,{n:'Size and color'})}},'-',{n:t('Lock the widgets in place'),on:S.wglock,f:()=>set('wglock',!S.wglock)},{n:t('Arrange widgets'),i:'grid',dis:narrow(),f:tidy},{n:t('Widget settings'),i:'tune',f:settings}];
  function openNote(){const n=theNote();if(n)S.cur=n.id;openWin('notes');S.wins.filter(w=>w.app=='notes').forEach(drawBody)}
 
@@ -224,6 +235,6 @@ function Run($a){if($a[1] -ne 'stat'){throw 'unknown'};$x='';$d='';try{$x=[DmSta
   wgtm:()=>openKey('sys:taskmgr'),wgcal(e){const n=+e.dataset.n;co=n?co+n:0;DRAW.cal();Glass.soon()},wgday:e=>calGo(e.dataset.d),
   wgnotes(e){const r=e.getBoundingClientRect(),n=theNote();menu(r.left,r.bottom+4,[...sorted().slice(0,10).map(x=>({n:noteName(x),on:x==n,f:()=>{S.wgn=x.id;save();note()}})),'-',{n:t('Open notes'),i:'note',f:openNote}])},
   wgnew(){const n={id:uid(),title:'',body:'',pin:false,at:Date.now()};S.notes.push(n);S.wgn=n.id;save();refresh();el('note')?.querySelector('textarea')?.focus()},
-  wgpanel:panel,wgmus(e){const v=e.dataset.v;if(yt()){panel();Yt.acts['yt'+v]()}else Music.acts['sp'+v]();music()}};
- return{lookRow,parts,settle,pause(){mon?.stop()},redo(k){if(on(k)&&el(k))DRAW[k]()},sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
+  wgpanel:panel,wgmus(e){const v=e.dataset.v;if(SCR)return Screens.send(0,'mus',v);if(yt()){panel();Yt.acts['yt'+v]()}else Music.acts['sp'+v]();music()}};
+ return{lookRow,parts,settle,song,arrive,pause(){mon?.stop()},redo(k){if(on(k)&&el(k))DRAW[k]()},sky(){const v=city()&&fresh();return v?{k:SKY(v.now.c)[0],day:v.now.day}:null},draw,hold,line,acts,cityRow,menuOf,list,lift,move,land,nudge,get cover(){return block},get script(){return{NET:PSH_BASE+NET+PSH_LOOP,STAT:PSH_BASE+STAT+PSH_LOOP}}}
 })();

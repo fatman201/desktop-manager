@@ -217,6 +217,7 @@ const WinApp = (() => {
   function screen(again) { if (d && perm) Running.sync(d, perm); if (!d || busy) return last; const w = S.full + '|' + S.top; return w == wish && !again ? last : last = fit(w, again) }
   async function fit(w, again) {
     const byHand = !first && !again; wish = w; first = false;
+    if (SCR) { bare = true; return setMode('full') }   /* its window has the right size already */
     if (!d.window?.setOptions) return setMode('unavailable');
     const now = (await d.window.getOptions().catch(() => null))?.applied || {}; bare = now.frame === false;
     if (byHand) put('dm-full', null);
@@ -228,9 +229,9 @@ const WinApp = (() => {
     if (Object.keys(o).some(k => now[k] !== o[k]) || !S.top && now.alwaysOnTop) { const r = await reopen(o); if (r != 'ok') return setMode(r == 'wait' ? mode : r) }
     bare = true; await cover();
   }
-  async function aside(hand) { await Running.yield(hand); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); await d.window.hide().catch(() => {}) }
+  async function aside(hand) { if (SCR) return; await Running.yield(hand); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); await d.window.hide().catch(() => {}) }
   /* minimizes this window and makes sure of it: hide() may do nothing just after the window came up */
-  async function away() { mark('minimize'); await aside(); await nap(500); if (!document.hidden && await Running.low()) mark('helper') }
+  async function away() { mark('minimize'); if (SCR) return; await aside(); await nap(500); if (!document.hidden && await Running.low()) mark('helper') }
   /* what happened to the last started program, for "Copy details"; no window titles */
   let trace = []; const mark = m => { if (trace.length < 40) trace.push(m) };
   /* The person went on before the program was up. It stays behind, but its button must not keep flashing,
@@ -283,14 +284,14 @@ const WinApp = (() => {
   /* without the list of windows: the main window of this process, if it has one */
   const poke = async n => /^[\w .()+-]+$/.test(n) && (await run_(`powershell.exe -NoProfile -NonInteractive -Command "$p=Get-Process -Name '${n}' -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowHandle -ne 0} | Select-Object -First 1;if($p -and (New-Object -ComObject WScript.Shell).AppActivate($p.Id)){exit 0}else{exit 1}"`).catch(() => null))?.code === 0;
   const ANY = { win: [] };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && d && bare && S.full) cover() });
-  document.addEventListener('fullscreenchange', () => { if (d && bare) document.fullscreenElement ? setMode('full') : cover() });
+  document.addEventListener('visibilitychange', () => { if (!SCR && !document.hidden && d && bare && S.full) cover() });
+  document.addEventListener('fullscreenchange', () => { if (!SCR && d && bare) document.fullscreenElement ? setMode('full') : cover() });
   document.addEventListener('click', e => {
     if (tap && bare && !e.target.closest?.('[data-ic],[data-act],a,.tile')) {   /* not together with a program: the switch would cover it */
       tap = false; document.documentElement.requestFullscreen?.().catch(() => {}) }   /* the second way, which needs a click */
     if (d && e.target.closest?.('a[target=_blank]')) bring(ANY, look(), lastUse);
   });
-  window.addEventListener('focus', () => { if (d && bare && S.full && mode != 'off') cover() });
+  window.addEventListener('focus', () => { if (!SCR && d && bare && S.full && mode != 'off') cover() });
 
   /* the installed Claude app: its own link first, then its Start menu entry */
   async function claude() {
@@ -335,7 +336,8 @@ const WinApp = (() => {
     if (!q.fs) { inst = await q.install.state().catch(() => 'unavailable'); api.install = q.install; refresh(); return }
     os = await q.os.platform().catch(() => ''); q.app.dock.setIcon(icon()).catch(() => {});
     if (os != 'win32') { refresh(); return }
-    d = q; await check(); Launcher.registerHost({ name: 'Windows app', can, launch }); await screen();
+    d = q; Screens.attach(q); await check(); Launcher.registerHost({ name: 'Windows app', can, launch }); await screen();
+    if (SCR) return;
     if (mode == 'ask') toast(t('The app can fill the whole screen and start your programs. Claude asks for your permission in its own window.'), { title: t('Full screen'), kind: 'full', stay: true, acts: [{ n: t('Allow'), p: 1, f: () => api.askFull() }, { n: t('Not now') }] });
     else if (perm == 'prompt' && S.runbar) toast(t('To show your open programs on the taskbar, allow starting programs again. Claude asks after every update.'), { title: t('Open programs on the taskbar'), kind: 'full', stay: true, acts: [{ n: t('Allow'), p: 1, f: () => api.allow() }, { n: t('Not now') }] });
     let n = 0; const again = setInterval(() => { if (perm != 'unavailable' && mode != 'unavailable' || ++n > 12) clearInterval(again); else { check(); if (mode == 'unavailable') screen(1) } }, 5000);

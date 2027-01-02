@@ -63,7 +63,7 @@ while($true){[DmEye]::Tick($use -eq '1');$n++;if($n -ge 10){$n=0;$o=[DmEye]::Tak
 if($game -eq '1'){$f=[DmEye]::Front();if($f -cne $g){$global:g=$f;Say ('G'+$f)}};
 if($clip -eq '1'){$q=[DmEye]::Seq();if($q -ne $seq){try{$x=[DmEye]::Copied();$global:seq=$q;$try=0;if($x -and $x.Length -le 50000){Say ('C'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($x))+$u+[DmEye]::Who()[1])}}catch{$try++;if($try -gt 4){$global:seq=$q;$try=0}}}};
 if($t.Wait(1000)){$l=$t.Result;if($null -eq $l){break};$a=@($l.Split([char]31));try{$o=Run $a;Say ('R'+$a[0]+$u+'1'+$u+$o)}catch{Say ('R'+$a[0]+$u+'0'+$u+(Why $_))};$t=$r.ReadLineAsync()}}`;
- let p=null,sent='',busy=false,next=0,fails=0;const want=()=>WinApp.on&&WinApp.perm=='granted'&&(S.clip||S.scr||S.gm);let calm_=false;
+ let p=null,sent='',busy=false,next=0,fails=0;const want=()=>!SCR&&WinApp.on&&WinApp.perm=='granted'&&(S.clip||S.scr||S.gm);let calm_=false;
  function line(l){if(l[0]=='C'){const[b,who]=l.slice(1).split('\x1f');try{Clip.add(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))),who||'')}catch(e){}}
   else if(l[0]=='G'){const[e,n,f,x,g]=l.slice(1).split('\x1f');Game.see({e,n,full:f=='1',d3d:x=='1',dir:g=='1'})}
   else if(l[0]=='U')Use.add(l.slice(1).split('\x1e').map(r=>r.split('\x1f')).filter(r=>r[0]&&+r[2]>0&&+r[2]<6e4))}

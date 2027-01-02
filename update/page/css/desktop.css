@@ -269,3 +269,7 @@ dialog [data-k=d]:has(.ck){display:grid;grid-template-columns:repeat(4,1fr);gap:
 .wnt{cursor:pointer;flex-wrap:nowrap;align-items:flex-start;gap:12px;padding:14px 10px 14px 14px;box-sizing:border-box}.wnt>.orb{width:42px;height:42px;font-size:20px;flex:none}.wnt .grow{gap:1px;min-width:0;padding-top:1px}.wnt .grow>span{white-space:nowrap;overflow:hidden}.wna{font-size:calc(12px*var(--wk,1));text-overflow:ellipsis}.wnh{font-size:calc(14.5px*var(--wk,1));font-weight:650;line-height:1.35}.wnx{font-size:calc(14px*var(--wk,1));line-height:1.4}.wnt .x{flex:none;margin-top:-4px}.wnt.hot .x{background:var(--tile)}
 .wnl>.grow{display:flex;gap:12px;align-items:flex-start}.wnl .orb{width:34px;height:34px;font-size:16px;flex:none;margin-top:2px}.wnl .grow .grow{padding:0;min-width:0;overflow-wrap:anywhere}
 .wnl .wnt3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.wnl>.ic{align-self:flex-start}
+/* something held over another screen (js/screens.js): pale here, and shown there */
+.going{opacity:.35!important}.away #ghost{visibility:hidden}#far{position:fixed;left:0;top:0;z-index:950;pointer-events:none;opacity:.9}#far>*{margin:0!important}
+/* another screen starts without icons, so no side has to be left free for them */
+@media(min-width:700px){[data-c] .bare #widget{left:0}}
