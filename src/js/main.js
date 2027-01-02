@@ -126,6 +126,8 @@ Screens.hear('ghost',g=>{let e=$('far');if(!g)return e?.remove();if(g.h){e?.remo
 function send(d){const{n,x,y}=d.to,[gx,gy,w,h]=d.off,o={k:d.k,x:x-gx,y:y-gy,w,h,from:SCR};
  if(d.k=='wdg'){Widgets.land(d,false);return Screens.send(n,'land',{...o,key:d.w.k})}
  if(d.k=='win'){const{app,a,w,h}=d.w;S.wins=S.wins.filter(q=>q!=d.w);if(active==d.w.id)active=null;drawWins();drawBar();save();return Screens.send(n,'land',{...o,app,a,w,h})}
+ /* the icons that stay keep their places, so none of them moves into the gap */
+ if(d.e.dataset.ic){const g=layout(deskKeys());for(const k in g.at)if(!g.away.has(k))S.pos[k]={c:g.at[k].c,r:g.at[k].r};save()}
  const q=d.out;Screens.send(n,'land',{...o,x,y,key:d.key,ids:d.ids,pc:d.pc,desk:!!d.e.dataset.ic,out:q&&(q.p?{p:{...q.p},i:q.i}:{key:q.key})})}
 Screens.hear('land',m=>{$('far')?.remove();onlyBg(false);closePanels();if(S.locked)return;
  if(m.k=='wdg')return Widgets.arrive(m.key,m.x-$('desk').getBoundingClientRect().left,m.y-$('desk').getBoundingClientRect().top,m.w,m.h,m.from);

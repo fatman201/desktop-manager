@@ -69,7 +69,7 @@ function spots() {
 }
 const handle = w => { const b = w.getNativeWindowHandle(); return String(b.length == 8 ? b.readBigInt64LE() : b.readInt32LE()) };
 function side(d, n) {
-  const w = new BrowserWindow({ ...d.bounds, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false, roundedCorners: false, skipTaskbar: true,
+  const w = new BrowserWindow({ ...d.bounds, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false, thickFrame: false, roundedCorners: false, skipTaskbar: true,
     ...(WIN ? { type: 'toolbar' } : {}), title: 'Desktop Manager ' + (n + 1), icon: path.join(__dirname, 'icon.png'), backgroundColor: look?.backgroundColor || '#05070f', webPreferences: PREFS }), o = { w, n };
   w.once('ready-to-show', () => { w.setBounds(d.bounds); w.showInactive(); w.setBounds(d.bounds) });
   fence(w); w.webContents.on('will-frame-navigate', e => { if (!e.isMainFrame) e.preventDefault() });

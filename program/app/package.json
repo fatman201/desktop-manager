@@ -1,7 +1,7 @@
 {
  "name": "desktop-manager",
  "productName": "Desktop Manager",
- "version": "5.11.0",
+ "version": "5.11.1",
  "description": "Desktop Manager",
  "author": "Desktop Manager",
  "main": "main.js"
