@@ -41,7 +41,7 @@ function open(at) {
   look ||= clean(read());
   const { dragHeight, ...o } = look, full = o.frame === false, d = at ? screen.getDisplayMatching(at) : screen.getPrimaryDisplay();
   const size = full ? d.bounds : { width: Math.min(o.width || 1280, d.workArea.width), height: Math.min(o.height || 820, d.workArea.height) };
-  const w = new BrowserWindow({ ...o, ...size, center: !full, show: false, title: 'Desktop Manager', icon: path.join(__dirname, 'icon.png'), backgroundColor: o.backgroundColor || '#05070f',
+  const w = new BrowserWindow({ ...o, ...size, ...(full ? { thickFrame: false } : {}), center: !full, show: false, title: 'Desktop Manager', icon: path.join(__dirname, 'icon.png'), backgroundColor: o.backgroundColor || '#05070f',
     webPreferences: PREFS });
   w.once('ready-to-show', () => { if (full) w.setBounds(d.bounds); w.show() });
   fence(w); /* the frame of the player stays with the player; what YouTube puts inside it, such as its ads, is left alone */

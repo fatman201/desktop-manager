@@ -18,7 +18,7 @@ const EXE=true;
 const Upd=(()=>{
  const PS=String.raw`Add-Type -AssemblyName System.Net.Http;[Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072;
 $c=New-Object Net.Http.HttpClient;$c.Timeout=[TimeSpan]::FromSeconds(40);$web='https://raw.githubusercontent.com/fatman201/desktop-manager/main/update/';
-$own=Join-Path $env:APPDATA 'Desktop Manager';$dir=Join-Path $own 'pages';$state=Join-Path $dir 'state.json';$utf=New-Object Text.UTF8Encoding $false;
+$own=$(if($env:DM_DATA){$env:DM_DATA}else{Join-Path $env:APPDATA 'Desktop Manager'});$dir=Join-Path $own 'pages';$state=Join-Path $dir 'state.json';$utf=New-Object Text.UTF8Encoding $false;
 function Load($p){$b=$c.GetByteArrayAsync($web+$p).GetAwaiter().GetResult();if($b.Length -gt 8000000){throw 'large'};,$b};
 function Sha($b){$h=[Security.Cryptography.SHA256]::Create();try{([BitConverter]::ToString($h.ComputeHash($b)) -replace '-','').ToLower()}finally{$h.Dispose()}};
 function State{try{[IO.File]::ReadAllText($state)|ConvertFrom-Json}catch{$null}};
