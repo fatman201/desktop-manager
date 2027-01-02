@@ -32,6 +32,7 @@ const SET=[
  {c:'desk',k:'deskup',n:'This desktop instead of the Windows one',d:'When the desktop of Windows would come up, for example with Win+D, this app comes up instead. To reach the Windows desktop, choose Minimize in the Start menu. Works only in the Windows app.',w:'windows asztal win d háttér minimalizálás'},
  {c:'desk',k:'edgebar',n:'This taskbar over other programs',d:'While another program is in front, move the mouse to the side of the screen where this taskbar is set to be, and it comes up. The hidden Windows taskbar stays away. Not over full-screen videos and games. Works only in the Windows app.',w:'tálca windows egér széle taskbar'},
  {c:'desk',k:'peek',n:'Preview on the taskbar',d:'Rest the mouse on the button of an open program: a small picture of its window comes up. Click it to open the window, or its X to close it.',w:'tálca előnézet kis kép bezárás x windows'},
+ {c:'desk',k:'twin',n:'Other screens',d:'With more than one screen: what is shown there instead of the Windows desktop. Icons and widgets stay on the main screen. Works only in the Windows app.',w:'monitor képernyő kijelző második másik több háttér óra',o:[['clock','Background and clock'],['bg','Background only'],['off','Windows desktop']]},
  {c:'desk',k:'icon',n:'Icon size',w:'ikon',o:[['s','Small'],['m','Medium'],['l','Large']]},
  {c:'desk',k:'dbl',n:'Open icons with a double click',d:'When off, one click opens them',w:'dupla kattintás egér mouse'},
  {c:'wid',k:'wgclk',n:'Clock',d:'The large clock on the desktop',w:'óra widget'},
