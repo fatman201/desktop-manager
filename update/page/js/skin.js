@@ -47,17 +47,22 @@ const Skin=(()=>{
    return{w,h,d:c.toDataURL(type,.9).split(',')[1]}})();
   if(made.size>240||heavy>6e6){made.clear();heavy=0}made.set(id,job);job.then(r=>heavy+=r.d.length+2*id.length,()=>{});job.catch(()=>made.delete(id));return job}
  /* ---- the wallpaper as seen through the glass, small, for the whole screen ---- */
+ const ground=(x,a,b)=>{const p=(WALLS[Looks.wall()]||WALLS.silk)[isLight()?'light':'dark'],q=x.createLinearGradient(0,0,0,b);q.addColorStop(0,p[0]);q.addColorStop(1,p[1]);x.fillStyle=q;x.fillRect(0,0,a,b);const r=x.createRadialGradient(a*.85,b*.95,0,a*.85,b*.95,a*.55);r.addColorStop(0,p[4]);r.addColorStop(1,'transparent');x.fillStyle=r;x.fillRect(0,0,a,b)};
  let wall=null,wkey='',wat=0,img=null,iof='';
  async function behind(W,H){const p=Pics.now,g=getComputedStyle(document.documentElement).getPropertyValue('--glass'),f=/blur\(([\d.]+)px\)/.exec(g),sat=/saturate\([^)]*\)/.exec(g)?.[0]||'',key=[p.length+p.slice(-40),Looks.wall(),isLight(),g,S.dim,W,H].join();
   if(wall&&key==wkey&&(p||Date.now()-wat<4000))return wall;const ik=p.length+p.slice(-40);if(p&&ik!=iof){img=await load(p);iof=ik}else if(!p){img=null;iof=''}
   const k=f?1/3:1,a=Math.round(W*k),b=Math.round(H*k),c=document.createElement('canvas');c.width=a;c.height=b;const x=c.getContext('2d'),src=p?img:Wall.snap(a,b);x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,a,b);
-  if(!src){const p=(WALLS[Looks.wall()]||WALLS.silk)[isLight()?'light':'dark'],q=x.createLinearGradient(0,0,0,b);q.addColorStop(0,p[0]);q.addColorStop(1,p[1]);x.fillStyle=q;x.fillRect(0,0,a,b);const r=x.createRadialGradient(a*.85,b*.95,0,a*.85,b*.95,a*.55);r.addColorStop(0,p[4]);r.addColorStop(1,'transparent');x.fillStyle=r;x.fillRect(0,0,a,b)}
+  if(!src)ground(x,a,b);
   if(src){const s=Math.max(a/src.width,b/src.height),w=src.width*s,h=src.height*s,put=()=>x.drawImage(src,(a-w)/2,(b-h)/2,w,h);put();if(f){x.filter=`blur(${f[1]*k}px) ${sat}`;put();x.filter='none'}}
   if(S.dim){x.fillStyle=`rgb(0 0 0/${S.dim/100})`;x.fillRect(0,0,a,b)}
   wkey=key;wat=Date.now();img=null;iof='';return wall={c,k}}
+ /* the wallpaper sharp, at any size, for another screen (js/twin.js) */
+ async function scene(a,b){const p=Pics.now,c=document.createElement('canvas');c.width=a;c.height=b;const x=c.getContext('2d'),src=p?await load(p):Wall.snap(a,b);x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,a,b);
+  if(src){const s=Math.max(a/src.width,b/src.height);x.imageSmoothingQuality='high';x.drawImage(src,(a-src.width*s)/2,(b-src.height*s)/2,src.width*s,src.height*s)}else ground(x,a,b);
+  if(S.dim){x.fillStyle=`rgb(0 0 0/${S.dim/100})`;x.fillRect(0,0,a,b)}return c}
  /* a place outside of everything where a copy can be measured. It is gone before anything is shown */
  function stage(html,f,side='bottom'){const o=document.createElement('div');o.dataset.side=side;o.inert=true;o.style.cssText=`position:fixed;left:0;top:0;width:${screen.width}px;height:${screen.height}px;pointer-events:none;overflow:hidden;contain:strict;z-index:-1`;if(typeof html=='string')o.innerHTML=html;else o.append(html);document.body.append(o);try{return f(o)}finally{o.remove()}}
  /* a color with its own density as one number, for the helper */
  const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d',{willReadFrequently:true});
  function argb(v){cx.clearRect(0,0,1,1);cx.fillStyle='#000';cx.fillStyle=v;cx.fillRect(0,0,1,1);const[r,g,b,a]=cx.getImageData(0,0,1,1).data;return a<<24|r<<16|g<<8|b}
- return{read,draw,behind,stage,argb,get k(){return devicePixelRatio||1}}})();
+ return{read,draw,behind,scene,stage,argb,get k(){return devicePixelRatio||1}}})();
